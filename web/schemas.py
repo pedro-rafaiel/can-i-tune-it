@@ -1,0 +1,26 @@
+from typing import Optional
+from pydantic import BaseModel, Field
+
+
+class DetectGpuRequest(BaseModel):
+    renderer: str
+
+
+class RigConfig(BaseModel):
+    gpu_id: int
+    cpu_id: Optional[int] = None
+    motherboard_id: Optional[int] = None
+    ram_type: str = Field(default="DDR4", pattern="^(DDR3|DDR4|DDR5)$")
+    ram_sticks: int = Field(default=2, ge=1, le=4)
+    ram_stick_gb: int = Field(default=8, ge=2, le=64)
+    is_dual_channel: bool = True
+    has_ssd: bool = True
+    is_laptop: bool = False
+
+    @property
+    def total_ram_gb(self) -> int:
+        return self.ram_sticks * self.ram_stick_gb
+
+
+class EvaluateRequest(RigConfig):
+    game_slug: str

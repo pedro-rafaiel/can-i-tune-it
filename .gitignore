@@ -1,0 +1,23 @@
+# Ambientes e cache Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+
+# Dados pesados / dumps / logs
+*.csv
+*.sql
+*.dump
+*.log
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
