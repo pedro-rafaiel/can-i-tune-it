@@ -1,0 +1,278 @@
+import re
+from pathlib import Path
+from fastapi import FastAPI, Query
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from web.db import get_conn
+from web.schemas import DetectGpuRequest, EvaluateRequest, RigConfig
+from web.services.evaluator import evaluate_game_for_rig, run_single_evaluation
+from web.services.steam_importer import import_steam_game, search_steam_store
+
+app = FastAPI(title="Can I Tune It API")
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+def normalize(text: str) -> str:
+    s = text.lower()
+    s = re.sub(r"\(.*?\)", "", s)
+    s = re.sub(r"[^a-z0-9]+", " ", s).strip()
+    return s
+
+
+def infer_mobo_ram_type(name: str | None, socket: str | None) -> str | None:
+    low = (name or "").lower()
+    sock = (socket or "").upper().replace(" ", "")
+    if "ddr5" in low or sock in ("AM5", "LGA1851"):
+        return "DDR5"
+    if "ddr4" in low or re.search(r"\bd4\b", low) or sock in ("AM4", "LGA1200", "LGA1151"):
+        return "DDR4"
+    if "ddr3" in low or re.search(r"\bd3\b", low) or sock in ("AM3+", "AM3", "FM2+", "FM2", "LGA1150", "LGA1155"):
+        return "DDR3"
+    return None
+
+
+@app.get("/")
+def serve_home():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/games")
+def serve_games():
+    return FileResponse(STATIC_DIR / "games.html")
+
+
+@app.get("/report")
+def serve_report():
+    return FileResponse(STATIC_DIR / "report.html")
+
+
+@app.get("/api/games")
+def list_games():
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT g.id, g.slug, g.title, g.steam_appid, g.min_gpu_score,
+                   g.rec_gpu_score, g.min_ram_gb, g.requires_ssd,
+                   EXISTS(SELECT 1 FROM game_profiles gp WHERE gp.game_id = g.id) AS has_verified_profile
+            FROM games g
+            ORDER BY g.title
+            """
+        )
+        return cur.fetchall()
+
+
+@app.get("/api/games/search")
+def search_games_hybrid(q: str = Query(..., min_length=2)):
+    """Busca primeiro no Postgres local e complementa ao vivo com a Steam Store."""
+    like = f"%{q.strip()}%"
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT slug, title, steam_appid,
+                   EXISTS(SELECT 1 FROM game_profiles gp WHERE gp.game_id = games.id) AS verified
+            FROM games
+            WHERE title ILIKE %s
+            ORDER BY title ASC
+            LIMIT 8
+            """,
+            (like,),
+        )
+        local_rows = cur.fetchall()
+
+    results = []
+    seen_appids = set()
+    for r in local_rows:
+        if r["steam_appid"]:
+            seen_appids.add(r["steam_appid"])
+        results.append({
+            "slug": r["slug"],
+            "title": r["title"],
+            "steam_appid": r["steam_appid"],
+            "cover_url": (
+                f"https://cdn.cloudflare.steamstatic.com/steam/apps/{r['steam_appid']}/header.jpg"
+                if r["steam_appid"] else None
+            ),
+            "in_db": True,
+            "verified": r["verified"],
+        })
+
+    try:
+        steam_items = search_steam_store(q, limit=8)
+        for item in steam_items:
+            if item["steam_appid"] not in seen_appids:
+                results.append(item)
+    except Exception:
+        pass
+
+    return results[:12]
+
+
+@app.post("/api/games/import/steam/{appid}")
+def import_from_steam(appid: int):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            game = import_steam_game(cur, appid)
+        conn.commit()
+    return {
+        "slug": game["slug"],
+        "title": game["title"],
+        "steam_appid": game["steam_appid"],
+        "min_gpu_score": game["min_gpu_score"],
+        "rec_gpu_score": game["rec_gpu_score"],
+        "min_ram_gb": game["min_ram_gb"],
+        "requires_ssd": game["requires_ssd"],
+    }
+
+
+@app.post("/api/catalog/evaluate")
+def evaluate_catalog(rig: RigConfig):
+    """Calcula FPS estimado para todos os jogos do catálogo com base no PC atual."""
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute("SELECT * FROM gpus WHERE id = %s", (rig.gpu_id,))
+        gpu = cur.fetchone()
+        if not gpu:
+            return []
+        cpu = None
+        if rig.cpu_id:
+            cur.execute("SELECT * FROM cpus WHERE id = %s", (rig.cpu_id,))
+            cpu = cur.fetchone()
+        mobo = None
+        if rig.motherboard_id:
+            cur.execute("SELECT * FROM motherboards WHERE id = %s", (rig.motherboard_id,))
+            mobo = cur.fetchone()
+
+        cur.execute("SELECT * FROM games ORDER BY title")
+        games = cur.fetchall()
+        results = []
+        for g in games:
+            ev = evaluate_game_for_rig(cur, g, gpu, cpu, rig, motherboard=mobo)
+            results.append({
+                "slug": g["slug"],
+                "title": g["title"],
+                "steam_appid": g["steam_appid"],
+                "estimated_fps": ev["estimated_fps"],
+                "resolution": ev["resolution"],
+                "verdict": ev["verdict"],
+                "verdict_level": ev["verdict_level"],
+                "graphics_api": ev["graphics_api"],
+                "requires_ssd": g["requires_ssd"],
+                "min_gpu_score": g["min_gpu_score"],
+            })
+        return results
+
+
+@app.get("/api/hardware/search")
+def search_hardware(
+    type: str = Query(..., pattern="^(gpu|cpu|motherboard)$"),
+    q: str = Query("", min_length=1),
+):
+    tokens = [t for t in normalize(q).split() if t]
+    if not tokens:
+        return []
+
+    with get_conn() as conn, conn.cursor() as cur:
+        if type == "gpu":
+            where_clauses = " AND ".join(["normalized_name LIKE %s"] * len(tokens))
+            params = [f"%{t}%" for t in tokens]
+            cur.execute(
+                f"""
+                SELECT id, chipset AS label, manufacturer, vram_gb, benchmark_score,
+                       is_laptop, is_integrated
+                FROM gpus
+                WHERE {where_clauses}
+                ORDER BY benchmark_score DESC NULLS LAST, chipset ASC
+                LIMIT 20
+                """,
+                params,
+            )
+            return cur.fetchall()
+
+        if type == "cpu":
+            where_clauses = " AND ".join(["normalized_name LIKE %s"] * len(tokens))
+            params = [f"%{t}%" for t in tokens]
+            cur.execute(
+                f"""
+                SELECT id, name AS label, core_count, boost_clock_ghz,
+                       benchmark_score, is_laptop
+                FROM cpus
+                WHERE {where_clauses}
+                ORDER BY benchmark_score DESC NULLS LAST, name ASC
+                LIMIT 20
+                """,
+                params,
+            )
+            return cur.fetchall()
+
+        where_clauses = " AND ".join(["(name ILIKE %s OR COALESCE(socket, '') ILIKE %s)"] * len(tokens))
+        params = []
+        for t in tokens:
+            params.extend([f"%{t}%", f"%{t}%"])
+
+        cur.execute(
+            f"""
+            SELECT id, name, socket, form_factor, max_memory_gb, memory_slots
+            FROM motherboards
+            WHERE {where_clauses}
+            ORDER BY name ASC
+            LIMIT 20
+            """,
+            params,
+        )
+        rows = cur.fetchall()
+        return [
+            {
+                "id": r["id"],
+                "label": r["name"],
+                "socket": r["socket"],
+                "form_factor": r["form_factor"],
+                "memory_slots": r["memory_slots"],
+                "max_memory_gb": r["max_memory_gb"],
+                "ram_type": infer_mobo_ram_type(r["name"], r["socket"]),
+            }
+            for r in rows
+        ]
+
+
+@app.post("/api/hardware/detect-gpu")
+def detect_gpu(payload: DetectGpuRequest):
+    raw = payload.renderer
+    cleaned = raw
+    m = re.search(r"ANGLE\s*\([^,]+,\s*([^,(]+)", raw, re.IGNORECASE)
+    if m:
+        cleaned = m.group(1)
+    cleaned = re.sub(
+        r"\b(direct3d\d*|opengl|vulkan|d3d\d*|vs_\d+_\d+|ps_\d+_\d+|family|graphics)\b",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"\(r\)|\(tm\)", "", cleaned, flags=re.IGNORECASE)
+    tokens = [t for t in normalize(cleaned).split() if len(t) >= 2]
+    if not tokens:
+        return {"matched": False, "raw": raw, "gpu": None}
+
+    with get_conn() as conn, conn.cursor() as cur:
+        for size in range(min(len(tokens), 4), 1, -1):
+            pattern = "%" + "%".join(tokens[:size]) + "%"
+            cur.execute(
+                """
+                SELECT id, chipset AS label, vram_gb, benchmark_score, is_laptop, is_integrated
+                FROM gpus
+                WHERE normalized_name LIKE %s
+                ORDER BY benchmark_score DESC NULLS LAST
+                LIMIT 1
+                """,
+                (pattern,),
+            )
+            row = cur.fetchone()
+            if row:
+                return {"matched": True, "raw": raw, "gpu": row}
+
+    return {"matched": False, "raw": raw, "gpu": None}
+
+
+@app.post("/api/evaluate")
+def evaluate_setup(req: EvaluateRequest):
+    with get_conn() as conn, conn.cursor() as cur:
+        return run_single_evaluation(cur, req)
