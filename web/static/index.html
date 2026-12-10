@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It — Configurações Exatas para o Seu Hardware</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#0B0E14',
+            'on-surface': '#EFF0F9',
+            'surface-container-low': '#10141D',
+            'surface-container': '#131822',
+            'surface-container-high': '#19202D',
+            'surface-container-highest': '#1F2737',
+            'on-surface-variant': '#A7ABB9',
+            'outline': '#595E6A',
+            'outline-variant': '#232B3A',
+            'electric-blue': '#3B82F6',
+            'on-electric-blue': '#0B0E14',
+            'electric-blue-hover': '#4D8EFF',
+            'electric-blue-muted': '#132342',
+            'on-electric-blue-muted': '#ADC6FF',
+            'success': '#22C55E',
+            'warning': '#FF8E33',
+            'error': '#FF5449',
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <style>
+    .glow-electric { box-shadow: 0 0 28px -6px rgba(59, 130, 246, 0.55); }
+    .card-ambient { box-shadow: 0 24px 64px -24px rgba(0,0,0,0.75), 0 0 0 1px rgba(35,43,58,0.9); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/30 inline-flex items-center justify-center text-on-electric-blue-muted">
+            <span class="material-symbols-outlined text-[18px]">tune</span>
+          </span>
+          <span class="text-base font-semibold tracking-tight">Can I Tune It</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 justify-self-center text-sm font-medium">
+          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="#hardware-setup" class="text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+        </nav>
+
+        <div class="justify-self-end">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
+            <span id="my-rig-dot" class="w-2 h-2 rounded-full bg-outline"></span>
+            <span id="my-rig-text" class="font-mono text-xs text-on-surface-variant tabular-nums">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-12 flex flex-col gap-12">
+
+      <!-- Hero -->
+      <section class="max-w-2xl mx-auto text-center flex flex-col items-center gap-4">
+        <h1 class="text-3xl md:text-[44px] md:leading-[50px] font-bold tracking-tight">
+          Configurações Exatas para o Seu Hardware.
+        </h1>
+        <p class="text-base text-on-surface-variant max-w-xl">
+          Benchmark sem anúncios e ajustes por opção de menu calibrados para sua GPU, CPU, largura de banda da RAM (Single/Dual Channel) e SSD.
+        </p>
+      </section>
+
+      <!-- Card Principal de Configuração -->
+      <section id="hardware-setup" class="w-full max-w-4xl mx-auto">
+        <div class="bg-surface-container border border-outline-variant rounded-2xl p-6 md:p-8 flex flex-col gap-6 card-ambient">
+
+          <!-- Barra de Auto-detecção -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="btn-webgl-detect" type="button" class="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
+                <span class="material-symbols-outlined text-[18px]">memory</span>
+                <span>Auto-detectar GPU (WebGL)</span>
+              </button>
+              <button type="button" title="Em breve: utilitário local para ler CPU, RAM, Placa-Mãe e SSD automaticamente" class="inline-flex items-center gap-2 px-3.5 h-10 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-xs font-medium hover:border-outline transition-colors">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
+                <span>Scanner Local (.exe)</span>
+              </button>
+            </div>
+            <span id="detect-status" class="font-mono text-xs text-on-surface-variant tabular-nums">
+              Pronto para busca na base (31k+ peças)
+            </span>
+          </div>
+
+          <form id="rig-form" class="flex flex-col gap-6" onsubmit="return false;">
+            <!-- GPU e CPU (Busca Real no Postgres) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="relative flex flex-col gap-1.5">
+                <label for="gpu-input" class="text-xs font-medium text-on-surface-variant">Placa de Vídeo (GPU)</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                  <input id="gpu-input" type="search" autocomplete="off" placeholder="Digite 3060, RX 7600, Iris Xe..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                </div>
+                <div id="gpu-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-64 overflow-y-auto"></div>
+              </div>
+
+              <div class="relative flex flex-col gap-1.5">
+                <label for="cpu-input" class="text-xs font-medium text-on-surface-variant">Processador (CPU — opcional)</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">developer_board</span>
+                  <input id="cpu-input" type="search" autocomplete="off" placeholder="Digite 5600, i7-13700, 12400F..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                </div>
+                <div id="cpu-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-64 overflow-y-auto"></div>
+              </div>
+            </div>
+
+            <!-- Placa-Mãe Opcional (Expansível) -->
+            <div class="flex flex-col gap-2">
+              <button id="btn-toggle-mobo" type="button" class="self-start inline-flex items-center gap-1.5 text-xs font-medium text-on-electric-blue-muted hover:text-electric-blue transition-colors">
+                <span id="mobo-toggle-icon" class="material-symbols-outlined text-[16px]">add_circle</span>
+                <span>Adicionar Placa-Mãe (opcional — melhora checagem de slots, PCIe e upgrades)</span>
+              </button>
+
+              <div id="mobo-panel" class="hidden relative flex-col gap-1.5 p-4 rounded-xl bg-surface-container-low border border-outline-variant">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="mobo-input" class="text-xs font-medium text-on-surface-variant">Placa-Mãe (Motherboard)</label>
+                  <button id="btn-clear-mobo" type="button" class="hidden text-xs text-on-surface-variant hover:text-error transition-colors">Remover placa-mãe</button>
+                </div>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">dns</span>
+                  <input id="mobo-input" type="search" autocomplete="off" placeholder="Ex: B550M, B450M Steel Legend, A520M, Z790..." class="w-full rounded-lg bg-surface-container border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                </div>
+                <div id="mobo-dropdown" class="hidden absolute left-4 right-4 top-[84px] z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-64 overflow-y-auto"></div>
+                <span id="mobo-meta-info" class="font-mono text-[11px] text-on-surface-variant"></span>
+              </div>
+            </div>
+
+            <!-- Bloco de Memória RAM + Dual Channel -->
+            <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-electric-blue">view_column</span>
+                  <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Memória RAM &amp; Dual Channel</span>
+                </div>
+                <div id="ram-summary-badge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-success/10 border border-success/30 font-mono text-xs text-success tabular-nums">
+                  16GB (2x8GB) DDR4 • Dual Channel Ativo
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-xs text-on-surface-variant">Geração</span>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-ram-type="DDR3" class="ram-type-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">DDR3</button>
+                    <button type="button" data-ram-type="DDR4" class="ram-type-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">DDR4</button>
+                    <button type="button" data-ram-type="DDR5" class="ram-type-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">DDR5</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-xs text-on-surface-variant">Quantos pentes?</span>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-ram-sticks="1" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">1 pente</button>
+                    <button type="button" data-ram-sticks="2" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">2 pentes</button>
+                    <button type="button" data-ram-sticks="4" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">4 pentes</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                  <span class="text-xs text-on-surface-variant">Tamanho de cada pente</span>
+                  <div class="grid grid-cols-4 gap-1.5">
+                    <button type="button" data-stick-gb="4" class="stick-gb-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">4GB</button>
+                    <button type="button" data-stick-gb="8" class="stick-gb-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">8GB</button>
+                    <button type="button" data-stick-gb="16" class="stick-gb-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">16GB</button>
+                    <button type="button" data-stick-gb="32" class="stick-gb-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">32GB</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-outline-variant flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs text-on-surface-variant">Slots populados:</span>
+                  <div id="ram-slots-visual" class="flex items-center gap-1.5"></div>
+                </div>
+                <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                  <span class="text-xs text-on-surface">Dual Channel ativo?</span>
+                  <input id="chk-dual-channel" type="checkbox" checked class="rounded border-outline-variant bg-surface-container text-electric-blue focus:ring-electric-blue">
+                </label>
+              </div>
+            </div>
+
+            <!-- Ambiente + Busca Híbrida de Jogos (Local + Steam) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant cursor-pointer hover:border-outline">
+                  <span class="text-sm">Jogo em SSD</span>
+                  <input id="chk-ssd" type="checkbox" checked class="rounded border-outline-variant bg-surface-container text-electric-blue focus:ring-electric-blue">
+                </label>
+                <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant cursor-pointer hover:border-outline">
+                  <span class="text-sm">Notebook</span>
+                  <input id="chk-laptop" type="checkbox" class="rounded border-outline-variant bg-surface-container text-electric-blue focus:ring-electric-blue">
+                </label>
+              </div>
+
+              <div class="relative flex flex-col gap-1.5">
+                <label for="game-search-input" class="text-xs font-medium text-on-surface-variant">Jogo alvo (Base Local + Steam ao vivo)</label>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">sports_esports</span>
+                  <input id="game-search-input" type="search" autocomplete="off" placeholder="Digite qualquer jogo da Steam (ex: Hogwarts, Witcher 3)..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                </div>
+                <div id="game-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-72 overflow-y-auto"></div>
+              </div>
+            </div>
+
+            <!-- CTA -->
+            <button id="btn-analyze" type="button" class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
+              <span class="material-symbols-outlined text-[20px]">bolt</span>
+              <span>Analisar Desempenho &amp; Abrir Relatório</span>
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/rig.js"></script>
+  <script>
+    const state = RigStore.load();
+    const ACTIVE = "border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted";
+    const INACTIVE = "border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface";
+
+    function paintGroup(selector, attr, val) {
+      document.querySelectorAll(selector).forEach(b => {
+        const match = String(b.getAttribute(attr)) === String(val);
+        b.className = b.className.replace(ACTIVE, "").replace(INACTIVE, "").trim() + " " + (match ? ACTIVE : INACTIVE);
+      });
+    }
+
+    function syncUI() {
+      RigStore.save(state);
+      const badge = document.getElementById("my-rig-text");
+      const dot = document.getElementById("my-rig-dot");
+      badge.textContent = RigStore.formatSummary(state);
+      dot.className = state.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
+
+      paintGroup(".ram-type-btn", "data-ram-type", state.ram_type);
+      paintGroup(".ram-sticks-btn", "data-ram-sticks", state.ram_sticks);
+      paintGroup(".stick-gb-btn", "data-stick-gb", state.ram_stick_gb);
+
+      const total = state.ram_sticks * state.ram_stick_gb;
+      const ramBadge = document.getElementById("ram-summary-badge");
+      if (state.is_dual_channel) {
+        ramBadge.className = "inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-success/10 border border-success/30 font-mono text-xs text-success tabular-nums";
+        ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • Dual Channel Ativo`;
+      } else {
+        ramBadge.className = "inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-warning/10 border border-warning/30 font-mono text-xs text-warning tabular-nums";
+        ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • Single Channel`;
+      }
+
+      // Quantidade visual de slots (prioriza o número real da placa-mãe selecionada)
+      const slotsEl = document.getElementById("ram-slots-visual");
+      const totalSlots = state.motherboard_slots
+        ? Math.min(4, Math.max(2, state.motherboard_slots))
+        : (state.ram_sticks === 4 ? 4 : (state.is_laptop ? 2 : 4));
+
+      const populatedIdx = state.ram_sticks === 1
+        ? [totalSlots === 4 ? 1 : 0]
+        : (state.ram_sticks === 2 ? (totalSlots === 4 ? [1, 3] : [0, 1]) : [0, 1, 2, 3]);
+
+      slotsEl.innerHTML = Array.from({ length: totalSlots }, (_, i) => {
+        const filled = populatedIdx.includes(i);
+        const cls = filled
+          ? (state.is_dual_channel ? "bg-electric-blue border-electric-blue" : "bg-warning border-warning")
+          : "bg-surface-container border-outline-variant";
+        return `<span title="Slot ${i + 1}${filled ? ' (ocupado)' : ' (vazio)'}" class="w-3.5 h-6 rounded-sm border ${cls} inline-block"></span>`;
+      }).join("");
+
+      // Atualiza estado visual do painel de placa-mãe
+      const clearMoboBtn = document.getElementById("btn-clear-mobo");
+      const moboMeta = document.getElementById("mobo-meta-info");
+      if (state.motherboard_id) {
+        clearMoboBtn.classList.remove("hidden");
+        const parts = [
+          state.motherboard_socket ? `Socket ${state.motherboard_socket}` : null,
+          state.motherboard_slots ? `${state.motherboard_slots} slots de RAM` : null,
+        ].filter(Boolean);
+        moboMeta.textContent = parts.length ? `Especificações detectadas: ${parts.join(" · ")}` : "";
+      } else {
+        clearMoboBtn.classList.add("hidden");
+        moboMeta.textContent = "";
+      }
+
+      document.getElementById("chk-dual-channel").checked = state.is_dual_channel;
+      document.getElementById("chk-ssd").checked = state.has_ssd;
+      document.getElementById("chk-laptop").checked = state.is_laptop;
+    }
+
+    function bindGroup(selector, attr, onChange) {
+      document.querySelectorAll(selector).forEach(b => b.addEventListener("click", () => {
+        onChange(b.getAttribute(attr));
+        syncUI();
+      }));
+    }
+
+    bindGroup(".ram-type-btn", "data-ram-type", v => state.ram_type = v);
+    bindGroup(".ram-sticks-btn", "data-ram-sticks", v => {
+      state.ram_sticks = parseInt(v, 10);
+      state.is_dual_channel = state.ram_sticks >= 2;
+    });
+    bindGroup(".stick-gb-btn", "data-stick-gb", v => state.ram_stick_gb = parseInt(v, 10));
+
+    document.getElementById("chk-dual-channel").addEventListener("change", e => { state.is_dual_channel = e.target.checked; syncUI(); });
+    document.getElementById("chk-ssd").addEventListener("change", e => { state.has_ssd = e.target.checked; syncUI(); });
+    document.getElementById("chk-laptop").addEventListener("change", e => { state.is_laptop = e.target.checked; syncUI(); });
+
+    // Toggle do painel opcional de Placa-Mãe
+    const moboPanel = document.getElementById("mobo-panel");
+    const moboToggleIcon = document.getElementById("mobo-toggle-icon");
+    function setMoboPanelOpen(open) {
+      moboPanel.classList.toggle("hidden", !open);
+      moboPanel.classList.toggle("flex", open);
+      moboToggleIcon.textContent = open ? "remove_circle" : "add_circle";
+    }
+    if (state.motherboard_id) setMoboPanelOpen(true);
+
+    document.getElementById("btn-toggle-mobo").addEventListener("click", () => {
+      setMoboPanelOpen(moboPanel.classList.contains("hidden"));
+    });
+
+    document.getElementById("btn-clear-mobo").addEventListener("click", () => {
+      state.motherboard_id = null;
+      state.motherboard_label = "";
+      state.motherboard_socket = null;
+      state.motherboard_slots = null;
+      document.getElementById("mobo-input").value = "";
+      syncUI();
+    });
+
+    function setupDbAutocomplete(inputId, dropdownId, hwType) {
+      const input = document.getElementById(inputId);
+      const dd = document.getElementById(dropdownId);
+      if (hwType === "gpu" && state.gpu_label) input.value = state.gpu_label;
+      if (hwType === "cpu" && state.cpu_label) input.value = state.cpu_label;
+      if (hwType === "motherboard" && state.motherboard_label) input.value = state.motherboard_label;
+
+      const doSearch = debounce(async () => {
+        const q = input.value.trim();
+        if (hwType === "gpu") { state.gpu_id = null; state.gpu_label = ""; }
+        else if (hwType === "cpu") { state.cpu_id = null; state.cpu_label = ""; }
+        else { state.motherboard_id = null; state.motherboard_label = ""; state.motherboard_socket = null; state.motherboard_slots = null; }
+        syncUI();
+
+        if (q.length < 2) { dd.classList.add("hidden"); return; }
+        const res = await fetch(`/api/hardware/search?type=${hwType}&q=${encodeURIComponent(q)}`);
+        const items = await res.json();
+        if (!items.length) {
+          dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Nenhuma peça encontrada para "${q}".</div>`;
+          dd.classList.remove("hidden");
+          return;
+        }
+        dd.innerHTML = items.map(i => {
+          let meta = "";
+          if (hwType === "gpu") {
+            meta = [i.vram_gb ? `${i.vram_gb}GB` : null, i.is_laptop ? "Notebook" : null, i.is_integrated ? "Integrada" : null, i.benchmark_score ? `Score ${i.benchmark_score}` : null].filter(Boolean).join(" · ");
+          } else if (hwType === "cpu") {
+            meta = [i.core_count ? `${i.core_count}C` : null, i.is_laptop ? "Notebook" : null, i.benchmark_score ? `Score ${i.benchmark_score}` : null].filter(Boolean).join(" · ");
+          } else {
+            meta = [i.socket || null, i.ram_type || null, i.memory_slots ? `${i.memory_slots} slots` : null, i.form_factor || null].filter(Boolean).join(" · ");
+          }
+          return `
+            <button type="button"
+              data-id="${i.id}"
+              data-label="${i.label}"
+              data-laptop="${i.is_laptop || false}"
+              data-socket="${i.socket || ''}"
+              data-slots="${i.memory_slots || ''}"
+              data-ram-type="${i.ram_type || ''}"
+              class="w-full text-left px-3.5 py-2 hover:bg-surface-container-highest flex items-center justify-between gap-3 border-b border-outline-variant/50 last:border-0">
+              <span class="font-mono text-xs text-on-surface">${i.label}</span>
+              <span class="font-mono text-[11px] text-on-surface-variant shrink-0">${meta}</span>
+            </button>
+          `;
+        }).join("");
+        dd.classList.remove("hidden");
+      }, 200);
+
+      input.addEventListener("input", doSearch);
+      dd.addEventListener("click", e => {
+        const btn = e.target.closest("button[data-id]");
+        if (!btn) return;
+        input.value = btn.dataset.label;
+        if (hwType === "gpu") {
+          state.gpu_id = parseInt(btn.dataset.id, 10);
+          state.gpu_label = btn.dataset.label;
+          if (btn.dataset.laptop === "true") state.is_laptop = true;
+        } else if (hwType === "cpu") {
+          state.cpu_id = parseInt(btn.dataset.id, 10);
+          state.cpu_label = btn.dataset.label;
+        } else {
+          state.motherboard_id = parseInt(btn.dataset.id, 10);
+          state.motherboard_label = btn.dataset.label;
+          state.motherboard_socket = btn.dataset.socket || null;
+          state.motherboard_slots = btn.dataset.slots ? parseInt(btn.dataset.slots, 10) : null;
+          if (btn.dataset.ramType && ["DDR3", "DDR4", "DDR5"].includes(btn.dataset.ramType)) {
+            state.ram_type = btn.dataset.ramType;
+          }
+          state.is_laptop = false;
+        }
+        dd.classList.add("hidden");
+        syncUI();
+      });
+      document.addEventListener("click", e => {
+        if (!dd.contains(e.target) && e.target !== input) dd.classList.add("hidden");
+      });
+    }
+
+    function setupGameSearch() {
+      const input = document.getElementById("game-search-input");
+      const dd = document.getElementById("game-dropdown");
+      if (state.game_title) input.value = state.game_title;
+
+      const doSearch = debounce(async () => {
+        const q = input.value.trim();
+        if (q.length < 2) { dd.classList.add("hidden"); return; }
+
+        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Buscando na base e na Steam...</div>`;
+        dd.classList.remove("hidden");
+
+        const res = await fetch(`/api/games/search?q=${encodeURIComponent(q)}`);
+        const items = await res.json();
+        if (!items.length) {
+          dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Nenhum jogo encontrado para "${q}".</div>`;
+          return;
+        }
+
+        dd.innerHTML = items.map(g => {
+          const tag = g.in_db
+            ? `<span class="px-1.5 py-0.5 rounded bg-success/15 text-success font-mono text-[10px]">${g.verified ? "Verificado" : "No Banco"}</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-electric-blue-muted text-on-electric-blue-muted font-mono text-[10px]">Steam</span>`;
+          const thumb = g.cover_url
+            ? `<img src="${g.cover_url}" alt="" class="w-12 h-6 rounded object-cover shrink-0 border border-outline-variant">`
+            : `<span class="w-12 h-6 rounded bg-surface-container shrink-0 inline-block"></span>`;
+          return `
+            <button type="button" data-slug="${g.slug || ''}" data-appid="${g.steam_appid || ''}" data-title="${g.title}" class="w-full text-left px-3 py-2 hover:bg-surface-container-highest flex items-center justify-between gap-3 border-b border-outline-variant/50 last:border-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${thumb}
+                <span class="text-sm text-on-surface truncate">${g.title}</span>
+              </div>
+              ${tag}
+            </button>
+          `;
+        }).join("");
+      }, 280);
+
+      input.addEventListener("input", doSearch);
+
+      dd.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-title]");
+        if (!btn) return;
+        const title = btn.dataset.title;
+        const slug = btn.dataset.slug;
+        const appid = btn.dataset.appid;
+        dd.classList.add("hidden");
+
+        if (slug) {
+          state.game_slug = slug;
+          state.game_title = title;
+          input.value = title;
+          syncUI();
+          return;
+        }
+
+        input.value = `Importando requisitos de "${title}"...`;
+        input.disabled = true;
+        try {
+          const res = await fetch(`/api/games/import/steam/${appid}`, { method: "POST" });
+          const imported = await res.json();
+          state.game_slug = imported.slug;
+          state.game_title = imported.title;
+          input.value = imported.title;
+          syncUI();
+        } catch {
+          alert("Não foi possível importar os requisitos desse jogo da Steam.");
+          input.value = title;
+        } finally {
+          input.disabled = false;
+        }
+      });
+
+      document.addEventListener("click", e => {
+        if (!dd.contains(e.target) && e.target !== input) dd.classList.add("hidden");
+      });
+    }
+
+    document.getElementById("btn-webgl-detect").addEventListener("click", async () => {
+      const status = document.getElementById("detect-status");
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        if (!ext) { status.textContent = "WebGL bloqueado — use a busca manual."; return; }
+        const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "";
+        if (/^brave$/i.test(renderer.trim())) {
+          status.textContent = "Brave ocultou a GPU por privacidade — use a busca manual ou o Scanner Local.";
+          return;
+        }
+        const res = await fetch("/api/hardware/detect-gpu", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ renderer }),
+        });
+        const data = await res.json();
+        if (data.matched && data.gpu) {
+          state.gpu_id = data.gpu.id;
+          state.gpu_label = data.gpu.label;
+          if (data.gpu.is_laptop) state.is_laptop = true;
+          document.getElementById("gpu-input").value = data.gpu.label;
+          status.textContent = `WebGL vinculado: ${data.gpu.label}`;
+          status.classList.add("text-on-electric-blue-muted");
+          syncUI();
+        } else {
+          status.textContent = `Detectado "${renderer}" — selecione na busca.`;
+        }
+      } catch {
+        status.textContent = "Falha na detecção WebGL.";
+      }
+    });
+
+    document.getElementById("btn-analyze").addEventListener("click", () => {
+      if (!state.gpu_id) {
+        alert("Selecione uma GPU na lista de busca (ex: digite 3060) ou clique em Auto-detectar GPU.");
+        document.getElementById("gpu-input").focus();
+        return;
+      }
+      if (!state.game_slug) {
+        alert("Pesquise e selecione um jogo antes de analisar.");
+        document.getElementById("game-search-input").focus();
+        return;
+      }
+      RigStore.save(state);
+      window.location.href = `/report?game=${encodeURIComponent(state.game_slug)}`;
+    });
+
+    setupDbAutocomplete("gpu-input", "gpu-dropdown", "gpu");
+    setupDbAutocomplete("cpu-input", "cpu-dropdown", "cpu");
+    setupDbAutocomplete("mobo-input", "mobo-dropdown", "motherboard");
+    setupGameSearch();
+    syncUI();
+  </script>
+</body>
+</html>

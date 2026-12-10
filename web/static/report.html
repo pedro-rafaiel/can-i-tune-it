@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It — Relatório de Desempenho</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#0B0E14',
+            'on-surface': '#EFF0F9',
+            'surface-container-low': '#10141D',
+            'surface-container': '#131822',
+            'surface-container-high': '#19202D',
+            'surface-container-highest': '#1F2737',
+            'on-surface-variant': '#A7ABB9',
+            'outline': '#595E6A',
+            'outline-variant': '#232B3A',
+            'electric-blue': '#3B82F6',
+            'on-electric-blue': '#0B0E14',
+            'electric-blue-hover': '#4D8EFF',
+            'electric-blue-muted': '#132342',
+            'on-electric-blue-muted': '#ADC6FF',
+            'success': '#22C55E',
+            'warning': '#FF8E33',
+            'error': '#FF5449',
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <style>
+    .card-ambient { box-shadow: 0 20px 48px -24px rgba(0,0,0,0.7), 0 0 0 1px rgba(35,43,58,0.9); }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/30 inline-flex items-center justify-center text-on-electric-blue-muted">
+            <span class="material-symbols-outlined text-[18px]">tune</span>
+          </span>
+          <span class="text-base font-semibold tracking-tight">Can I Tune It</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 justify-self-center text-sm font-medium">
+          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" class="text-on-surface transition-colors">Relatório</a>
+        </nav>
+
+        <div class="justify-self-end">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="report-root" class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
+      <div class="p-10 rounded-2xl bg-surface-container border border-outline-variant text-center text-on-surface-variant">
+        Carregando relatório de telemetria...
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/rig.js"></script>
+  <script>
+    function steamCover(appid, title) {
+      if (!appid) {
+        return `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-electric-blue-muted to-surface-container-high font-mono text-xs text-on-electric-blue-muted px-3 text-center">${title}</div>`;
+      }
+      const primary = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
+      const fallback = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+      return `<img src="${primary}" alt="${title}" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fallback}';}else{this.style.display='none';}">`;
+    }
+
+    async function initReport() {
+      const rig = RigStore.load();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("game")) {
+        rig.game_slug = params.get("game");
+        RigStore.save(rig);
+      }
+
+      document.getElementById("nav-rig").textContent = RigStore.formatSummary(rig);
+      document.getElementById("nav-dot").className = rig.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
+
+      const root = document.getElementById("report-root");
+      if (!rig.gpu_id) {
+        root.innerHTML = `
+          <div class="p-10 rounded-2xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-4">
+            <span class="material-symbols-outlined text-4xl text-on-surface-variant">memory</span>
+            <h1 class="text-xl font-semibold">Nenhum hardware configurado ainda</h1>
+            <p class="text-sm text-on-surface-variant max-w-md">Selecione sua GPU e memória RAM na tela inicial para gerar o relatório de desempenho e configurações do jogo.</p>
+            <a href="/" class="px-5 py-2.5 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm hover:bg-electric-blue-hover">Configurar Meu PC</a>
+          </div>
+        `;
+        return;
+      }
+
+      const res = await fetch("/api/evaluate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(rig),
+      });
+      if (!res.ok) {
+        root.innerHTML = `<div class="p-8 rounded-2xl bg-surface-container border border-error/40 text-error">Erro ao gerar relatório. Verifique se o jogo e a GPU são válidos.</div>`;
+        return;
+      }
+      const data = await res.json();
+      document.title = `Can I Tune It — ${data.game}`;
+      renderReport(data);
+    }
+
+    function renderReport(data) {
+      const root = document.getElementById("report-root");
+      const badgeStyles = {
+        great: "bg-success/10 border-success/30 text-success",
+        playable: "bg-warning/10 border-warning/30 text-warning",
+        low: "bg-error/10 border-error/30 text-error",
+      }[data.verdict_level] || "bg-surface-container-high border-outline-variant text-on-surface";
+
+      const fpsColor = data.verdict_level === "great"
+        ? "text-success"
+        : (data.verdict_level === "playable" ? "text-warning" : "text-error");
+
+      const settingsRows = Object.entries(data.settings).map(([k, v]) => `
+        <tr class="hover:bg-surface-container-low/60 transition-colors">
+          <td class="px-6 py-3 text-sm text-on-surface">${k}</td>
+          <td class="px-4 py-3 text-right">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-electric-blue-muted border border-electric-blue/30 font-mono text-xs text-on-electric-blue-muted">${v}</span>
+          </td>
+        </tr>
+      `).join("");
+
+      const checksHtml = data.health_checks.map(h => {
+        const icon = h.status === "ok" ? "check_circle" : "warning";
+        const color = h.status === "ok" ? "text-success" : (h.status === "warning" ? "text-warning" : "text-error");
+        return `
+          <li class="p-3 rounded-lg bg-surface-container-low border border-outline-variant flex items-start gap-2.5">
+            <span class="material-symbols-outlined text-[18px] ${color} shrink-0 mt-0.5">${icon}</span>
+            <div class="flex flex-col gap-0.5">
+              <span class="font-mono text-xs text-on-surface">${h.component}: ${h.label}</span>
+              <span class="text-xs text-on-surface-variant">${h.detail}</span>
+            </div>
+          </li>
+        `;
+      }).join("");
+
+      const upgradesHtml = data.upgrades.length ? data.upgrades.map(u => `
+        <article class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-2 hover:border-outline transition-colors">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-mono text-[13px] text-on-surface">${u.product_name}</h3>
+              <span class="text-xs text-on-surface-variant">Categoria: ${u.category.toUpperCase()} · Tier: ${u.tier}</span>
+            </div>
+            <a href="${u.affiliate_url}" target="_blank" rel="noopener" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue">
+              Ver preço →
+            </a>
+          </div>
+        </article>
+      `).join("") : `
+        <div class="p-4 rounded-lg bg-success/10 border border-success/30 text-xs text-success">
+          Seu setup já atende bem aos requisitos recomendados deste jogo — nenhum upgrade urgente necessário.
+        </div>
+      `;
+
+      root.innerHTML = `
+        <!-- 1. Barra Resumo do Rig -->
+        <section class="w-full rounded-xl bg-surface-container border border-outline-variant px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-on-surface-variant pr-1">Rig Ativo:</span>
+            <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.gpu_name}</span>
+            ${data.rig_summary.cpu_name ? `<span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.cpu_name}</span>` : ""}
+            ${data.rig_summary.motherboard_name ? `<span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.motherboard_name}</span>` : ""}
+            <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.ram_label}</span>
+            <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.has_ssd ? "SSD" : "HDD"}</span>
+          </div>
+          <a href="/" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium hover:border-electric-blue transition-colors">
+            <span class="material-symbols-outlined text-[15px]">edit</span>
+            Editar PC
+          </a>
+        </section>
+
+        <!-- 2. Header de Veredito + KPIs -->
+        <section class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 card-ambient">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-full sm:w-44 aspect-video rounded-lg overflow-hidden border border-outline-variant bg-surface-container-high shrink-0">
+              ${steamCover(data.steam_appid, data.game)}
+            </div>
+            <div class="flex flex-col items-start gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-xs ${badgeStyles}">${data.verdict}</span>
+              <h1 class="text-2xl font-bold tracking-tight">${data.game}</h1>
+              <p class="text-xs text-on-surface-variant">
+                ${data.exact_profile ? "Perfil verificado exatamente para esta GPU" : "Perfil calibrado dinamicamente para o tier do seu hardware"}
+              </p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[500px]">
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <span class="block text-xs text-on-surface-variant">FPS Estimado</span>
+              <strong class="font-mono text-lg ${fpsColor} tabular-nums">~${data.estimated_fps} FPS</strong>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <span class="block text-xs text-on-surface-variant">Resolução</span>
+              <strong class="font-mono text-base tabular-nums">${data.resolution}</strong>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <span class="block text-xs text-on-surface-variant">API Gráfica</span>
+              <strong class="font-mono text-base">${data.graphics_api}</strong>
+            </div>
+            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+              <span class="block text-xs text-on-surface-variant">Upscaler</span>
+              <strong class="font-mono text-xs text-on-electric-blue-muted">${data.upscaler}</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Duas Colunas: Settings (esquerda) + Saúde & Upgrades (direita) -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1.8fr_1fr] gap-6 items-start">
+          <div class="flex flex-col gap-6">
+            <section class="bg-surface-container border border-outline-variant rounded-2xl overflow-hidden">
+              <div class="px-6 py-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-lg font-semibold">Configurações Recomendadas no Menu</h2>
+                  <p class="text-xs text-on-surface-variant">Ajuste cada opção abaixo dentro do jogo para estabilidade de frametime</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="btn-copy" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium hover:border-electric-blue">
+                    <span class="material-symbols-outlined text-[16px]">content_copy</span>
+                    <span id="copy-txt">Copiar Settings</span>
+                  </button>
+                  <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-electric-blue-muted border border-electric-blue/40 text-on-electric-blue-muted text-xs font-medium hover:border-electric-blue">
+                    <span class="material-symbols-outlined text-[16px]">code</span>
+                    <span>Exportar .ini</span>
+                  </button>
+                </div>
+              </div>
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-surface-container-low border-b border-outline-variant text-xs text-on-surface-variant">
+                  <tr><th class="px-6 py-2.5 font-medium">Opção do Menu</th><th class="px-4 py-2.5 font-medium text-right">Valor Sugerido</th></tr>
+                </thead>
+                <tbody class="divide-y divide-outline-variant">${settingsRows}</tbody>
+              </table>
+            </section>
+
+            <aside class="rounded-2xl bg-electric-blue-muted/40 border border-electric-blue/35 p-5 flex items-start gap-3.5">
+              <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/40 inline-flex items-center justify-center text-on-electric-blue-muted shrink-0">
+                <span class="material-symbols-outlined text-[18px]">tips_and_updates</span>
+              </span>
+              <div>
+                <h3 class="text-sm font-semibold text-on-electric-blue-muted mb-1">Dica Técnica de Otimização</h3>
+                <p class="text-sm text-on-surface-variant">${data.tweaks_notes}</p>
+              </div>
+            </aside>
+          </div>
+
+          <div class="flex flex-col gap-6">
+            <section class="bg-surface-container border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5">
+              <h2 class="text-lg font-semibold">Gargalos &amp; Saúde do PC</h2>
+              <ul class="flex flex-col gap-2.5">${checksHtml}</ul>
+            </section>
+
+            <section class="bg-surface-container border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5">
+              <h2 class="text-lg font-semibold">Upgrades Compatíveis</h2>
+              <div class="flex flex-col gap-2.5">${upgradesHtml}</div>
+            </section>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-copy").addEventListener("click", () => {
+        const lines = [
+          `Can I Tune It — ${data.game} (${data.rig_summary.gpu_name} | ${data.rig_summary.ram_label})`,
+          `Veredito: ${data.verdict} (~${data.estimated_fps} FPS @ ${data.resolution}) | API: ${data.graphics_api} | Upscaler: ${data.upscaler}`,
+          "---",
+          ...Object.entries(data.settings).map(([k, v]) => `${k}: ${v}`),
+        ].join("\n");
+        navigator.clipboard?.writeText(lines);
+        const lbl = document.getElementById("copy-txt");
+        lbl.textContent = "Copiado!";
+        setTimeout(() => { lbl.textContent = "Copiar Settings"; }, 1800);
+      });
+
+      document.getElementById("btn-export").addEventListener("click", () => {
+        const ini = [
+          `[${data.game_slug}]`,
+          `Resolution=${data.resolution}`,
+          `GraphicsAPI=${data.graphics_api}`,
+          `Upscaler=${data.upscaler}`,
+          ...Object.entries(data.settings).map(([k, v]) => `${k.replace(/\s+/g, "")}=${v}`),
+        ].join("\n");
+        const blob = new Blob([ini], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${data.game_slug}-tuned.ini`;
+        a.click();
+      });
+    }
+
+    initReport();
+  </script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It — Catálogo de Jogos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#0B0E14',
+            'on-surface': '#EFF0F9',
+            'surface-container-low': '#10141D',
+            'surface-container': '#131822',
+            'surface-container-high': '#19202D',
+            'surface-container-highest': '#1F2737',
+            'on-surface-variant': '#A7ABB9',
+            'outline': '#595E6A',
+            'outline-variant': '#232B3A',
+            'electric-blue': '#3B82F6',
+            'electric-blue-muted': '#132342',
+            'on-electric-blue-muted': '#ADC6FF',
+            'success': '#22C55E',
+            'warning': '#FF8E33',
+            'error': '#FF5449',
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/90 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/30 inline-flex items-center justify-center text-on-electric-blue-muted">
+            <span class="material-symbols-outlined text-[18px]">tune</span>
+          </span>
+          <span class="text-base font-semibold tracking-tight">Can I Tune It</span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 justify-self-center text-sm font-medium">
+          <a href="/games" class="text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+        </nav>
+
+        <div class="justify-self-end">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Barra Sticky de Filtros + Busca Steam -->
+    <section class="sticky top-16 z-20 w-full border-b border-outline-variant bg-surface-container-low/95 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto px-6 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="relative flex-1 lg:max-w-md">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 top-2 pointer-events-none">search</span>
+          <input id="game-search" type="search" placeholder="Buscar no catálogo ou qualquer jogo da Steam..." class="w-full h-9 rounded-lg bg-surface-container border border-outline-variant pl-9 pr-3 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-filter="all" class="filter-pill px-3 h-8 rounded-full border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs font-medium">Todos</button>
+          <button type="button" data-filter="60plus" class="filter-pill px-3 h-8 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium">60+ FPS</button>
+          <button type="button" data-filter="30plus" class="filter-pill px-3 h-8 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium">30+ FPS</button>
+          <button type="button" data-filter="lowend" class="filter-pill px-3 h-8 rounded-full border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-medium">PC Modesto</button>
+        </div>
+
+        <select id="sort-select" class="h-9 rounded-lg bg-surface-container border border-outline-variant px-3 text-xs text-on-surface">
+          <option value="fps">Maior FPS</option>
+          <option value="title">Ordem Alfabética</option>
+        </select>
+      </div>
+    </section>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-6 flex flex-col gap-6">
+      <!-- Banner do Hardware Ativo -->
+      <section class="rounded-xl bg-surface-container border border-outline-variant px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-sm">
+          <span class="material-symbols-outlined text-[18px] text-electric-blue">speed</span>
+          <span class="text-on-surface-variant">FPS calculado ao vivo para:</span>
+          <span id="banner-rig" class="font-mono text-xs text-on-surface"></span>
+        </div>
+        <a href="/" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium hover:border-electric-blue">
+          Trocar PC
+        </a>
+      </section>
+
+      <!-- Resultados ao vivo da Steam -->
+      <section id="steam-results-section" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-semibold text-on-electric-blue-muted flex items-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">cloud_download</span>
+            <span>Resultados ao vivo da Steam (clique para importar e testar)</span>
+          </h2>
+          <span id="steam-status" class="font-mono text-xs text-on-surface-variant"></span>
+        </div>
+        <div id="steam-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <div class="flex items-center justify-between">
+        <h1 class="text-xl font-semibold">O que roda no meu PC?</h1>
+        <span id="catalog-count" class="font-mono text-xs text-on-surface-variant"></span>
+      </div>
+
+      <section id="game-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></section>
+    </main>
+  </div>
+
+  <script src="/static/js/rig.js"></script>
+  <script>
+    const rig = RigStore.load();
+    let catalog = [];
+    let activeFilter = "all";
+    let query = "";
+    let sortBy = "fps";
+
+    document.getElementById("nav-rig").textContent = RigStore.formatSummary(rig);
+    document.getElementById("nav-dot").className = rig.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
+    document.getElementById("banner-rig").textContent = rig.gpu_id
+      ? RigStore.formatSummary(rig)
+      : "Nenhum PC configurado (configure na aba Configurar PC para ver FPS real)";
+
+    function steamCover(appid, title) {
+      if (!appid) {
+        return `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-electric-blue-muted to-surface-container-high font-mono text-xs text-on-electric-blue-muted px-3 text-center">${title}</div>`;
+      }
+      const primary = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
+      const fallback = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
+      return `<img src="${primary}" alt="${title}" loading="lazy" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fallback}';}else{this.style.display='none';}">`;
+    }
+
+    async function loadCatalog() {
+      if (rig.gpu_id) {
+        const res = await fetch("/api/catalog/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(rig),
+        });
+        catalog = await res.json();
+      } else {
+        const res = await fetch("/api/games");
+        const raw = await res.json();
+        catalog = raw.map(g => ({ ...g, estimated_fps: null, resolution: "—", verdict_level: "playable", graphics_api: "DX12" }));
+      }
+      render();
+    }
+
+    function render() {
+      let items = catalog.filter(g => {
+        if (query && !g.title.toLowerCase().includes(query)) return false;
+        if (activeFilter === "60plus") return (g.estimated_fps || 0) >= 60;
+        if (activeFilter === "30plus") return (g.estimated_fps || 0) >= 30;
+        if (activeFilter === "lowend") return (g.min_gpu_score || 99) <= 20;
+        return true;
+      });
+
+      items.sort((a, b) => sortBy === "fps" ? (b.estimated_fps || 0) - (a.estimated_fps || 0) : a.title.localeCompare(b.title));
+      document.getElementById("catalog-count").textContent = `Exibindo ${items.length} jogos no banco`;
+
+      const grid = document.getElementById("game-grid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full p-8 rounded-xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant">Nenhum jogo local corresponde — veja os resultados da Steam acima.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(g => {
+        const badgeCls = g.verdict_level === "great"
+          ? "border-success/40 text-success"
+          : (g.verdict_level === "playable" ? "border-warning/40 text-warning" : "border-error/40 text-error");
+        const fpsLabel = g.estimated_fps ? `~${g.estimated_fps} FPS · ${g.resolution}` : "Configurar PC";
+
+        return `
+          <a href="/report?game=${encodeURIComponent(g.slug)}" class="group bg-surface-container border border-outline-variant rounded-xl overflow-hidden flex flex-col hover:border-electric-blue transition-colors">
+            <div class="relative aspect-video bg-surface-container-high overflow-hidden">
+              ${steamCover(g.steam_appid, g.title)}
+              <div class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-md bg-surface/90 backdrop-blur-sm border font-mono text-xs tabular-nums ${badgeCls}">
+                ${fpsLabel}
+              </div>
+            </div>
+            <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-on-surface mb-2">${g.title}</h2>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">${g.graphics_api}</span>
+                  ${g.requires_ssd ? `<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">SSD</span>` : ""}
+                </div>
+              </div>
+              <div class="pt-2.5 border-t border-outline-variant flex items-center justify-between text-xs text-on-electric-blue-muted">
+                <span>Ver configurações</span>
+                <span class="material-symbols-outlined text-[16px] group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    const searchSteamLive = debounce(async (term) => {
+      const section = document.getElementById("steam-results-section");
+      const steamGrid = document.getElementById("steam-grid");
+      const status = document.getElementById("steam-status");
+
+      if (term.length < 2) {
+        section.classList.add("hidden");
+        section.classList.remove("flex");
+        return;
+      }
+
+      section.classList.remove("hidden");
+      section.classList.add("flex");
+      status.textContent = "Consultando Steam...";
+
+      try {
+        const res = await fetch(`/api/games/search?q=${encodeURIComponent(term)}`);
+        const items = (await res.json()).filter(i => !i.in_db);
+        if (!items.length) {
+          status.textContent = "Todos os resultados já estão no banco local.";
+          steamGrid.innerHTML = "";
+          return;
+        }
+        status.textContent = `${items.length} novos jogos encontrados`;
+        steamGrid.innerHTML = items.map(g => `
+          <button type="button" data-appid="${g.steam_appid}" data-title="${g.title}" class="steam-import-btn text-left group bg-surface-container border border-electric-blue/35 rounded-xl overflow-hidden flex flex-col hover:border-electric-blue transition-colors">
+            <div class="relative aspect-video bg-surface-container-high overflow-hidden w-full">
+              ${steamCover(g.steam_appid, g.title)}
+              <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-electric-blue-muted border border-electric-blue/40 font-mono text-[11px] text-on-electric-blue-muted">Steam</span>
+            </div>
+            <div class="p-3.5 flex flex-col gap-2 w-full">
+              <span class="text-sm font-semibold text-on-surface truncate">${g.title}</span>
+              <span class="text-xs text-on-electric-blue-muted">Importar requisitos &amp; testar →</span>
+            </div>
+          </button>
+        `).join("");
+      } catch {
+        status.textContent = "Erro ao consultar a Steam.";
+      }
+    }, 320);
+
+    document.getElementById("steam-grid").addEventListener("click", async (e) => {
+      const btn = e.target.closest("button.steam-import-btn");
+      if (!btn) return;
+      const appid = btn.dataset.appid;
+      btn.disabled = true;
+      btn.querySelector(".text-on-electric-blue-muted").textContent = "Importando da Steam...";
+      try {
+        const res = await fetch(`/api/games/import/steam/${appid}`, { method: "POST" });
+        const imported = await res.json();
+        window.location.href = `/report?game=${encodeURIComponent(imported.slug)}`;
+      } catch {
+        alert("Falha ao importar requisitos deste jogo.");
+        btn.disabled = false;
+      }
+    });
+
+    const PILL_ON = "border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted";
+    const PILL_OFF = "border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface";
+
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-pill").forEach(b => {
+          b.className = b.className.replace(PILL_ON, PILL_OFF);
+        });
+        btn.className = btn.className.replace(PILL_OFF, PILL_ON);
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("game-search").addEventListener("input", e => {
+      query = e.target.value.trim().toLowerCase();
+      render();
+      searchSteamLive(query);
+    });
+    document.getElementById("sort-select").addEventListener("change", e => {
+      sortBy = e.target.value;
+      render();
+    });
+
+    loadCatalog();
+  </script>
+</body>
+</html>
