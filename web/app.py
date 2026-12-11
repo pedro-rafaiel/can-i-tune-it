@@ -4,7 +4,12 @@ from fastapi import FastAPI, Query
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from web.db import get_conn
-from web.schemas import DetectGpuRequest, EvaluateRequest, RigConfig
+from web.schemas import (
+    DetectGpuRequest,
+    EvaluateRequest,
+    RigConfig,
+    ScannerResolveRequest,
+)
 from web.services.evaluator import evaluate_game_for_rig, run_single_evaluation
 from web.services.steam_importer import import_steam_game, search_steam_store
 
@@ -29,6 +34,95 @@ def infer_mobo_ram_type(name: str | None, socket: str | None) -> str | None:
         return "DDR4"
     if "ddr3" in low or re.search(r"\bd3\b", low) or sock in ("AM3+", "AM3", "FM2+", "FM2", "LGA1150", "LGA1155"):
         return "DDR3"
+    return None
+
+
+def _match_gpu_by_name(cur, raw_name: str):
+    cleaned = re.sub(
+        r"\b(nvidia|amd|intel|geforce|radeon|graphics|family|corporation)\b",
+        " ",
+        raw_name,
+        flags=re.IGNORECASE,
+    )
+    tokens = [t for t in normalize(cleaned).split() if len(t) >= 2]
+    if not tokens:
+        return None
+
+    for size in range(min(len(tokens), 4), 0, -1):
+        pattern = "%" + "%".join(tokens[:size]) + "%"
+        cur.execute(
+            """
+            SELECT id, chipset AS label, vram_gb, benchmark_score, is_laptop, is_integrated
+            FROM gpus
+            WHERE normalized_name LIKE %s
+            ORDER BY benchmark_score DESC NULLS LAST, id ASC
+            LIMIT 1
+            """,
+            (pattern,),
+        )
+        row = cur.fetchone()
+        if row:
+            return row
+    return None
+
+
+def _match_cpu_by_name(cur, raw_name: str):
+    cleaned = re.sub(r"\b\d+(st|nd|rd|th)\s+gen\b", " ", raw_name, flags=re.IGNORECASE)
+    cleaned = re.sub(
+        r"\b(cpu|processor|with|radeon|graphics|intel|amd|core)\b",
+        " ",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    tokens = [t for t in normalize(cleaned).split() if len(t) >= 2]
+    if not tokens:
+        return None
+
+    for size in range(min(len(tokens), 4), 0, -1):
+        pattern = "%" + "%".join(tokens[:size]) + "%"
+        cur.execute(
+            """
+            SELECT id, name AS label, core_count, boost_clock_ghz, benchmark_score, is_laptop
+            FROM cpus
+            WHERE normalized_name LIKE %s
+            ORDER BY benchmark_score DESC NULLS LAST, id ASC
+            LIMIT 1
+            """,
+            (pattern,),
+        )
+        row = cur.fetchone()
+        if row:
+            return row
+    return None
+
+
+def _match_motherboard_by_name(cur, raw_name: str):
+    tokens = [t for t in normalize(raw_name).split() if len(t) >= 2]
+    if not tokens:
+        return None
+
+    model_tokens = [
+        t for t in tokens
+        if t not in ("asustek", "computer", "inc", "msi", "gigabyte", "asrock", "biostar", "lenovo", "dell", "hp")
+    ]
+    search_tokens = model_tokens if model_tokens else tokens
+
+    for size in range(min(len(search_tokens), 3), 0, -1):
+        where_clauses = " AND ".join(["name ILIKE %s"] * size)
+        params = [f"%{t}%" for t in search_tokens[:size]]
+        cur.execute(
+            f"""
+            SELECT id, name, socket, form_factor, max_memory_gb, memory_slots
+            FROM motherboards
+            WHERE {where_clauses}
+            ORDER BY LENGTH(name) ASC
+            LIMIT 1
+            """,
+            params,
+        )
+        row = cur.fetchone()
+        if row:
+            return row
     return None
 
 
@@ -232,6 +326,49 @@ def search_hardware(
             }
             for r in rows
         ]
+
+
+@app.post("/api/scanner/resolve")
+def resolve_scanner_payload(payload: ScannerResolveRequest):
+    """Recebe telemetria bruta do Scanner Local e resolve os IDs nas tabelas do Postgres."""
+    with get_conn() as conn, conn.cursor() as cur:
+        best_gpu = None
+        for raw_gpu in payload.gpu_candidates:
+            candidate = _match_gpu_by_name(cur, raw_gpu)
+            if candidate:
+                if best_gpu is None or (candidate["benchmark_score"] or 0) > (best_gpu["benchmark_score"] or 0):
+                    best_gpu = candidate
+
+        cpu = _match_cpu_by_name(cur, payload.cpu_name) if payload.cpu_name else None
+        mobo = _match_motherboard_by_name(cur, payload.motherboard_name) if payload.motherboard_name else None
+
+    ram_type = payload.ram_type
+    if mobo and not payload.ram_type:
+        inferred = infer_mobo_ram_type(mobo["name"], mobo["socket"])
+        if inferred:
+            ram_type = inferred
+
+    return {
+        "gpu_id": best_gpu["id"] if best_gpu else None,
+        "gpu_label": best_gpu["label"] if best_gpu else "",
+        "cpu_id": cpu["id"] if cpu else None,
+        "cpu_label": cpu["label"] if cpu else "",
+        "motherboard_id": mobo["id"] if mobo else None,
+        "motherboard_label": mobo["name"] if mobo else "",
+        "motherboard_socket": mobo["socket"] if mobo else None,
+        "motherboard_slots": mobo["memory_slots"] if mobo else None,
+        "ram_type": ram_type,
+        "ram_sticks": payload.ram_sticks,
+        "ram_stick_gb": payload.ram_stick_gb,
+        "is_dual_channel": payload.is_dual_channel,
+        "has_ssd": payload.has_ssd,
+        "is_laptop": bool(payload.is_laptop or (best_gpu and best_gpu["is_laptop"])),
+        "raw_detected": {
+            "gpu_candidates": payload.gpu_candidates,
+            "cpu_name": payload.cpu_name,
+            "motherboard_name": payload.motherboard_name,
+        },
+    }
 
 
 @app.post("/api/hardware/detect-gpu")
