@@ -1,0 +1,127 @@
+/* Tema padrão: Obsidian (Escuro) */
+:root,
+[data-theme="dark"] {
+  --surface: 11 14 20;
+  --on-surface: 239 240 249;
+  --surface-container-low: 16 20 29;
+  --surface-container: 19 24 34;
+  --surface-container-high: 25 32 45;
+  --surface-container-highest: 31 39 55;
+  --on-surface-variant: 167 171 185;
+  --outline: 89 94 106;
+  --outline-variant: 35 43 58;
+  --electric-blue: 59 130 246;
+  --on-electric-blue: 11 14 20;
+  --electric-blue-hover: 77 142 255;
+  --electric-blue-muted: 19 35 66;
+  --on-electric-blue-muted: 173 198 255;
+  --success: 34 197 94;
+  --warning: 255 142 51;
+  --error: 255 84 73;
+  --card-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
+}
+
+/* Tema 2: Daylight (Claro) */
+[data-theme="light"] {
+  --surface: 244 246 250;
+  --on-surface: 15 23 42;
+  --surface-container-low: 248 250 252;
+  --surface-container: 255 255 255;
+  --surface-container-high: 241 245 249;
+  --surface-container-highest: 226 232 240;
+  --on-surface-variant: 71 85 105;
+  --outline: 148 163 184;
+  --outline-variant: 203 213 225;
+  --electric-blue: 37 99 235;
+  --on-electric-blue: 255 255 255;
+  --electric-blue-hover: 29 78 216;
+  --electric-blue-muted: 219 234 254;
+  --on-electric-blue-muted: 29 78 216;
+  --success: 21 128 61;
+  --warning: 194 65 12;
+  --error: 220 38 38;
+  --card-shadow: 0 20px 48px -24px rgba(15, 23, 42, 0.14);
+  color-scheme: light;
+}
+
+/* Tema 3: Crimson (ROG) */
+[data-theme="crimson"] {
+  --surface: 13 9 11;
+  --on-surface: 249 240 242;
+  --surface-container-low: 20 14 17;
+  --surface-container: 26 18 22;
+  --surface-container-high: 36 24 30;
+  --surface-container-highest: 48 31 39;
+  --on-surface-variant: 184 162 169;
+  --outline: 112 88 96;
+  --outline-variant: 54 36 44;
+  --electric-blue: 244 63 94;
+  --on-electric-blue: 255 255 255;
+  --electric-blue-hover: 251 113 133;
+  --electric-blue-muted: 64 18 29;
+  --on-electric-blue-muted: 253 164 175;
+  --success: 34 197 94;
+  --warning: 251 146 60;
+  --error: 248 113 113;
+  --card-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+/* Tema 4: Emerald (Matrix) */
+[data-theme="emerald"] {
+  --surface: 7 14 11;
+  --on-surface: 236 250 243;
+  --surface-container-low: 11 21 17;
+  --surface-container: 15 27 22;
+  --surface-container-high: 21 37 30;
+  --surface-container-highest: 28 49 40;
+  --on-surface-variant: 152 179 167;
+  --outline: 79 107 95;
+  --outline-variant: 31 54 44;
+  --electric-blue: 16 185 129;
+  --on-electric-blue: 5 18 12;
+  --electric-blue-hover: 52 211 153;
+  --electric-blue-muted: 13 48 36;
+  --on-electric-blue-muted: 110 231 183;
+  --success: 74 222 128;
+  --warning: 250 204 21;
+  --error: 248 113 113;
+  --card-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+/* Tema 5: Amber (OLED) */
+[data-theme="amber"] {
+  --surface: 14 12 9;
+  --on-surface: 250 245 235;
+  --surface-container-low: 21 18 13;
+  --surface-container: 27 23 17;
+  --surface-container-high: 38 32 23;
+  --surface-container-highest: 51 43 31;
+  --on-surface-variant: 184 173 154;
+  --outline: 112 101 84;
+  --outline-variant: 54 46 34;
+  --electric-blue: 245 158 11;
+  --on-electric-blue: 20 15 5;
+  --electric-blue-hover: 251 191 36;
+  --electric-blue-muted: 56 39 10;
+  --on-electric-blue-muted: 252 211 77;
+  --success: 34 197 94;
+  --warning: 251 146 60;
+  --error: 248 113 113;
+  --card-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.8);
+  color-scheme: dark;
+}
+
+.glow-electric {
+  box-shadow: 0 0 28px -6px rgb(var(--electric-blue) / 0.5);
+}
+
+.card-ambient {
+  box-shadow: var(--card-shadow), 0 0 0 1px rgb(var(--outline-variant) / 0.9);
+}
+
+body {
+  transition: background-color 180ms ease, color 180ms ease;
+}

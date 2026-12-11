@@ -1,6 +1,7 @@
 import re
 from fastapi import HTTPException
 from web.schemas import EvaluateRequest, RigConfig
+from web.services.upgrades import recommend_upgrades
 
 PCIE_X8_GPU_PATTERN = re.compile(
     r"\b(rx\s*6400|rx\s*6500|rx\s*6600|rx\s*6650|rx\s*7600|rtx\s*4060|rtx\s*5060)\b",
@@ -19,6 +20,7 @@ def evaluate_game_for_rig(
     cpu: dict | None,
     rig: RigConfig,
     motherboard: dict | None = None,
+    include_upgrades: bool = True,
 ):
     gpu_score = gpu["benchmark_score"] or 20
     cpu_score = (cpu["benchmark_score"] or 45) if cpu else 50
@@ -234,49 +236,19 @@ def evaluate_game_for_rig(
     if ram_below_min:
         notes += f" Atenção: com apenas {total_ram}GB de RAM (mínimo {game['min_ram_gb']}GB), o jogo sofrerá com travamentos severos e pode fechar sozinho — feche todos os programas em segundo plano."
 
-    # Recomendações de upgrade compatíveis
-    upgrades = []
-    if rig.is_laptop:
-        form_factor = "laptop"
-    elif motherboard is not None:
-        form_factor = "desktop"
-    elif cpu is not None:
-        form_factor = "laptop" if cpu["is_laptop"] else "desktop"
-    else:
-        form_factor = "laptop" if gpu["is_laptop"] else "desktop"
-
-    if effective_gpu < game["rec_gpu_score"]:
-        if form_factor == "desktop":
-            cur.execute(
-                """
-                SELECT * FROM upgrade_recommendations
-                WHERE category = 'gpu' AND min_score_provided >= %s
-                ORDER BY min_score_provided ASC LIMIT 2
-                """,
-                (game["rec_gpu_score"],),
-            )
-        else:
-            cur.execute("SELECT * FROM upgrade_recommendations WHERE category = 'laptop' LIMIT 1")
-        upgrades.extend(cur.fetchall())
-
-    if total_ram < max(16, game["min_ram_gb"]) or not rig.is_dual_channel:
-        cur.execute(
-            """
-            SELECT * FROM upgrade_recommendations
-            WHERE category = 'ram' AND target_ram_type = %s AND target_form_factor = %s
-            LIMIT 1
-            """,
-            (rig.ram_type, form_factor),
+    # Recomendações de upgrade compatíveis (Amazon, Mercado Livre e Shopee)
+    upgrades = (
+        recommend_upgrades(
+            cur=cur,
+            rig=rig,
+            game=game,
+            gpu=gpu,
+            cpu=cpu,
+            motherboard=motherboard,
         )
-        ram_up = cur.fetchone()
-        if ram_up:
-            upgrades.append(ram_up)
-
-    if game["requires_ssd"] and not rig.has_ssd:
-        cur.execute("SELECT * FROM upgrade_recommendations WHERE category = 'ssd' LIMIT 1")
-        ssd_up = cur.fetchone()
-        if ssd_up:
-            upgrades.append(ssd_up)
+        if include_upgrades
+        else []
+    )
 
     return {
         "game_slug": game["slug"],
@@ -331,4 +303,4 @@ def run_single_evaluation(cur, req: EvaluateRequest):
         cur.execute("SELECT * FROM motherboards WHERE id = %s", (req.motherboard_id,))
         mobo = cur.fetchone()
 
-    return evaluate_game_for_rig(cur, game, gpu, cpu, req, motherboard=mobo)
+    return evaluate_game_for_rig(cur, game, gpu, cpu, req, motherboard=mobo, include_upgrades=True)
