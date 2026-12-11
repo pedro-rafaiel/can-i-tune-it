@@ -4,28 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Can I Tune It — Catálogo de Jogos</title>
+  <link rel="stylesheet" href="/static/css/themes.css?v=1">
+  <script src="/static/js/theme.js?v=1"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script>
+    const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            'surface': '#0B0E14',
-            'on-surface': '#EFF0F9',
-            'surface-container-low': '#10141D',
-            'surface-container': '#131822',
-            'surface-container-high': '#19202D',
-            'surface-container-highest': '#1F2737',
-            'on-surface-variant': '#A7ABB9',
-            'outline': '#595E6A',
-            'outline-variant': '#232B3A',
-            'electric-blue': '#3B82F6',
-            'electric-blue-muted': '#132342',
-            'on-electric-blue-muted': '#ADC6FF',
-            'success': '#22C55E',
-            'warning': '#FF8E33',
-            'error': '#FF5449',
+            'surface': cv('surface'),
+            'on-surface': cv('on-surface'),
+            'surface-container-low': cv('surface-container-low'),
+            'surface-container': cv('surface-container'),
+            'surface-container-high': cv('surface-container-high'),
+            'surface-container-highest': cv('surface-container-highest'),
+            'on-surface-variant': cv('on-surface-variant'),
+            'outline': cv('outline'),
+            'outline-variant': cv('outline-variant'),
+            'electric-blue': cv('electric-blue'),
+            'on-electric-blue': cv('on-electric-blue'),
+            'electric-blue-hover': cv('electric-blue-hover'),
+            'electric-blue-muted': cv('electric-blue-muted'),
+            'on-electric-blue-muted': cv('on-electric-blue-muted'),
+            'success': cv('success'),
+            'warning': cv('warning'),
+            'error': cv('error'),
           },
           fontFamily: {
             'sans': ['"Inter"', 'sans-serif'],
@@ -38,7 +42,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
 </head>
-<body class="bg-surface text-on-surface font-sans antialiased">
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
   <div class="min-h-screen flex flex-col">
 
     <!-- Navbar -->
@@ -122,7 +126,7 @@
     </main>
   </div>
 
-  <script src="/static/js/rig.js"></script>
+  <script src="/static/js/rig.js?v=2"></script>
   <script>
     const rig = RigStore.load();
     let catalog = [];

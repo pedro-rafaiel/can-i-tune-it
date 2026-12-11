@@ -4,30 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Can I Tune It — Configurações Exatas para o Seu Hardware</title>
+  <link rel="stylesheet" href="/static/css/themes.css?v=1">
+  <script src="/static/js/theme.js?v=1"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script>
+    const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            'surface': '#0B0E14',
-            'on-surface': '#EFF0F9',
-            'surface-container-low': '#10141D',
-            'surface-container': '#131822',
-            'surface-container-high': '#19202D',
-            'surface-container-highest': '#1F2737',
-            'on-surface-variant': '#A7ABB9',
-            'outline': '#595E6A',
-            'outline-variant': '#232B3A',
-            'electric-blue': '#3B82F6',
-            'on-electric-blue': '#0B0E14',
-            'electric-blue-hover': '#4D8EFF',
-            'electric-blue-muted': '#132342',
-            'on-electric-blue-muted': '#ADC6FF',
-            'success': '#22C55E',
-            'warning': '#FF8E33',
-            'error': '#FF5449',
+            'surface': cv('surface'),
+            'on-surface': cv('on-surface'),
+            'surface-container-low': cv('surface-container-low'),
+            'surface-container': cv('surface-container'),
+            'surface-container-high': cv('surface-container-high'),
+            'surface-container-highest': cv('surface-container-highest'),
+            'on-surface-variant': cv('on-surface-variant'),
+            'outline': cv('outline'),
+            'outline-variant': cv('outline-variant'),
+            'electric-blue': cv('electric-blue'),
+            'on-electric-blue': cv('on-electric-blue'),
+            'electric-blue-hover': cv('electric-blue-hover'),
+            'electric-blue-muted': cv('electric-blue-muted'),
+            'on-electric-blue-muted': cv('on-electric-blue-muted'),
+            'success': cv('success'),
+            'warning': cv('warning'),
+            'error': cv('error'),
           },
           fontFamily: {
             'sans': ['"Inter"', 'sans-serif'],
@@ -39,10 +41,6 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
-  <style>
-    .glow-electric { box-shadow: 0 0 28px -6px rgba(59, 130, 246, 0.55); }
-    .card-ambient { box-shadow: 0 24px 64px -24px rgba(0,0,0,0.75), 0 0 0 1px rgba(35,43,58,0.9); }
-  </style>
 </head>
 <body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
   <div class="min-h-screen flex flex-col">
@@ -95,10 +93,10 @@
                 <span class="material-symbols-outlined text-[18px]">memory</span>
                 <span>Auto-detectar GPU (WebGL)</span>
               </button>
-              <button type="button" title="Em breve: utilitário local para ler CPU, RAM, Placa-Mãe e SSD automaticamente" class="inline-flex items-center gap-2 px-3.5 h-10 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-xs font-medium hover:border-outline transition-colors">
-                <span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
+              <a href="/static/downloads/CanITuneIt-Scanner.exe" download title="Baixe e execute para detectar GPU, CPU, Placa-Mãe, RAM (Dual Channel) e SSD automaticamente" class="inline-flex items-center gap-2 px-3.5 h-10 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-xs font-medium hover:border-electric-blue transition-colors">
+                <span class="material-symbols-outlined text-[18px] text-on-electric-blue-muted">download</span>
                 <span>Scanner Local (.exe)</span>
-              </button>
+              </a>
             </div>
             <span id="detect-status" class="font-mono text-xs text-on-surface-variant tabular-nums">
               Pronto para busca na base (31k+ peças)
@@ -236,8 +234,9 @@
     </main>
   </div>
 
-  <script src="/static/js/rig.js"></script>
+  <script src="/static/js/rig.js?v=2"></script>
   <script>
+    const scanResult = RigStore.applyUrlScan();
     const state = RigStore.load();
     const ACTIVE = "border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted";
     const INACTIVE = "border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface";
@@ -270,7 +269,6 @@
         ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • Single Channel`;
       }
 
-      // Quantidade visual de slots (prioriza o número real da placa-mãe selecionada)
       const slotsEl = document.getElementById("ram-slots-visual");
       const totalSlots = state.motherboard_slots
         ? Math.min(4, Math.max(2, state.motherboard_slots))
@@ -288,7 +286,6 @@
         return `<span title="Slot ${i + 1}${filled ? ' (ocupado)' : ' (vazio)'}" class="w-3.5 h-6 rounded-sm border ${cls} inline-block"></span>`;
       }).join("");
 
-      // Atualiza estado visual do painel de placa-mãe
       const clearMoboBtn = document.getElementById("btn-clear-mobo");
       const moboMeta = document.getElementById("mobo-meta-info");
       if (state.motherboard_id) {
@@ -326,7 +323,6 @@
     document.getElementById("chk-ssd").addEventListener("change", e => { state.has_ssd = e.target.checked; syncUI(); });
     document.getElementById("chk-laptop").addEventListener("change", e => { state.is_laptop = e.target.checked; syncUI(); });
 
-    // Toggle do painel opcional de Placa-Mãe
     const moboPanel = document.getElementById("mobo-panel");
     const moboToggleIcon = document.getElementById("mobo-toggle-icon");
     function setMoboPanelOpen(open) {
@@ -553,6 +549,15 @@
       RigStore.save(state);
       window.location.href = `/report?game=${encodeURIComponent(state.game_slug)}`;
     });
+
+    if (scanResult.imported) {
+      const status = document.getElementById("detect-status");
+      status.textContent = state.gpu_label
+        ? `Scanner Local aplicado: ${state.gpu_label}`
+        : "Scanner Local aplicado (confira sua GPU na busca)";
+      status.classList.remove("text-on-surface-variant");
+      status.classList.add("text-success");
+    }
 
     setupDbAutocomplete("gpu-input", "gpu-dropdown", "gpu");
     setupDbAutocomplete("cpu-input", "cpu-dropdown", "cpu");
