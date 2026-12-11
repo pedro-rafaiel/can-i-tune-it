@@ -21,3 +21,11 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# PyInstaller / Execut�veis
+build/
+dist/
+*.spec
+web/static/downloads/*.exe
+
+raw/
