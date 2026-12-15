@@ -6,8 +6,10 @@ from tkinter import ttk
 import urllib.parse
 import urllib.request
 import webbrowser
+import os
 
-API_BASE = "http://127.0.0.1:8000"
+API_BASE = os.getenv("CITI_API_BASE", "https://canituneit.com.br").rstrip("/")
+
 VIRTUAL_GPU_KEYWORDS = (
     "parsec",
     "virtual",
@@ -175,11 +177,15 @@ def resolve_on_server(payload: dict) -> dict:
     req = urllib.request.Request(
         f"{API_BASE}/api/scanner/resolve",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "CanITuneIt-Scanner/1.0",
+        },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=10) as resp:
+    with urllib.request.urlopen(req, timeout=15) as resp:
         return json.loads(resp.read().decode("utf-8"))
+
 
 
 class ScannerApp:
