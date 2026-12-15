@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It? — Sobre nós</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23132342'/%3E%3Cpath d='M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22' stroke='%233B82F6' stroke-opacity='0.35' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='6.5' y1='4.5' x2='6.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='4' y='12.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='12' y1='4.5' x2='12' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='9.5' y='9.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='17.5' y1='4.5' x2='17.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='15' y='7' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/themes.css?v=1">
+  <script src="/static/js/theme.js?v=1"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': cv('surface'),
+            'on-surface': cv('on-surface'),
+            'surface-container-low': cv('surface-container-low'),
+            'surface-container': cv('surface-container'),
+            'surface-container-high': cv('surface-container-high'),
+            'surface-container-highest': cv('surface-container-highest'),
+            'on-surface-variant': cv('on-surface-variant'),
+            'outline': cv('outline'),
+            'outline-variant': cv('outline-variant'),
+            'electric-blue': cv('electric-blue'),
+            'on-electric-blue': cv('on-electric-blue'),
+            'electric-blue-hover': cv('electric-blue-hover'),
+            'electric-blue-muted': cv('electric-blue-muted'),
+            'on-electric-blue-muted': cv('on-electric-blue-muted'),
+            'success': cv('success'),
+            'warning': cv('warning'),
+            'error': cv('error'),
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <style>
+    .title-theme-glow {
+      background: radial-gradient(ellipse 65% 60% at 50% 50%, rgb(var(--electric-blue) / 0.24) 0%, rgb(var(--electric-blue) / 0) 75%);
+    }
+  </style>
+</head>
+<script src="/static/js/auth.js?v=1"></script>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105" style="box-shadow: 0 0 18px -2px rgb(var(--electric-blue) / 0.45);">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-glow text-base font-semibold tracking-tight text-on-surface whitespace-nowrap">Can I Tune It?</span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium whitespace-nowrap">
+          <a href="/games" data-i18n="nav.catalog" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" data-i18n="nav.setup" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" data-i18n="nav.report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="text-on-surface-variant hover:text-on-surface transition-colors">Fórum</a>
+          <a href="/about" data-i18n="nav.about" class="text-on-surface transition-colors">Sobre nós</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant shrink-0">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap max-w-[190px] truncate">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Centered Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 py-12 flex flex-col justify-center">
+      <article class="bg-surface-container border border-outline-variant rounded-2xl p-6 sm:p-8 flex flex-col gap-8">
+        <header class="flex flex-col items-start gap-4">
+          <span data-i18n="about.badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-electric-blue-muted border border-electric-blue/30 font-mono text-xs text-on-electric-blue-muted">
+            Sobre nós
+          </span>
+
+          <div class="relative py-1">
+            <div aria-hidden="true" class="pointer-events-none absolute -inset-x-6 -inset-y-3 title-theme-glow"></div>
+            <h1 data-i18n="about.title" class="brand-glow relative text-3xl md:text-[44px] md:leading-[50px] font-bold tracking-tight text-on-surface">
+              Por que criamos o Can I Tune It?
+            </h1>
+          </div>
+
+          <div class="flex flex-col gap-4 max-w-3xl">
+            <p class="text-base text-on-surface leading-relaxed">
+              <span data-i18n="about.p1_before">Quem joga no PC sabe o quanto é difícil ter certeza se aquele jogo vai rodar bem no próprio setup. Mesmo quando as especificações aparecem na loja, fica a dúvida real: </span>
+              <strong data-i18n="about.p1_strong" class="text-on-surface font-semibold">será que ele roda mesmo? Com quais configurações?</strong>
+              <span data-i18n="about.p1_after"> Muitas vezes o jogo abre, mas entrega engasgos, queda de frametime, falta de VRAM ou exige ajustes que ninguém resume de forma direta.</span>
+            </p>
+            <p data-i18n="about.p2" class="text-base text-on-surface-variant leading-relaxed">
+              A nossa motivação é simples: ajudar você a checar antes de comprar. E se o seu PC ou notebook não rodar bem como está hoje, nós mostramos o que realmente faz diferença — seja ativar Dual Channel, colocar um SSD, ajustar opções gráficas específicas ou escolher um upgrade compatível — para você não jogar dinheiro fora.
+            </p>
+          </div>
+        </header>
+
+        <section aria-label="Pilares do projeto" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <article class="h-full rounded-xl bg-surface-container-low border border-outline-variant p-6 flex flex-col gap-2">
+            <span data-i18n="about.c1_title" class="font-mono text-xs font-medium text-on-electric-blue-muted">01 · Vai rodar mesmo?</span>
+            <p data-i18n="about.c1_desc" class="text-sm text-on-surface-variant leading-relaxed">
+              Comparamos seu hardware com os requisitos e o tier de desempenho do jogo para estimar o FPS antes da compra.
+            </p>
+          </article>
+
+          <article class="h-full rounded-xl bg-surface-container-low border border-outline-variant p-6 flex flex-col gap-2">
+            <span data-i18n="about.c2_title" class="font-mono text-xs font-medium text-on-electric-blue-muted">02 · Com quais ajustes?</span>
+            <p data-i18n="about.c2_desc" class="text-sm text-on-surface-variant leading-relaxed">
+              Indicamos valores práticos para as opções do menu e upscaler, evitando horas de teste manual.
+            </p>
+          </article>
+
+          <article class="h-full rounded-xl bg-surface-container-low border border-outline-variant p-6 flex flex-col gap-2">
+            <span data-i18n="about.c3_title" class="font-mono text-xs font-medium text-on-electric-blue-muted">03 · Sem jogar dinheiro fora</span>
+            <p data-i18n="about.c3_desc" class="text-sm text-on-surface-variant leading-relaxed">
+              Apontamos gargalos reais e sugerimos apenas upgrades compatíveis com o seu setup para rodar bem.
+            </p>
+          </article>
+        </section>
+
+        <footer class="pt-4 border-t border-outline-variant flex flex-wrap items-center gap-4">
+          <a href="/" class="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-lg bg-electric-blue text-on-electric-blue text-sm font-semibold hover:bg-electric-blue-hover transition-colors">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bolt</span>
+            <span data-i18n="about.cta_primary">Testar Meu PC Agora</span>
+          </a>
+
+          <a href="/games" class="inline-flex items-center justify-center gap-2 px-6 h-11 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-sm font-medium hover:bg-surface-container-highest hover:border-electric-blue transition-colors">
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">apps</span>
+            <span data-i18n="about.cta_secondary">Explorar Catálogo</span>
+          </a>
+        </footer>
+      </article>
+    </main>
+
+  </div>
+
+  <script src="/static/js/rig.js?v=2"></script>
+  <script>
+    const tr = (key) => (window.CitiI18n ? window.CitiI18n.t(key) : key);
+    function syncRigBadge() {
+      const rig = RigStore.load();
+      const summary = RigStore.formatSummary(rig);
+      document.getElementById("my-rig-text").textContent = /não definido|not set/i.test(summary) ? tr("rig.not_set") : summary;
+      document.getElementById("my-rig-dot").className = rig.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
+    }
+    window.addEventListener("citi:langchange", syncRigBadge);
+    syncRigBadge();
+  </script>
+</body>
+</html>

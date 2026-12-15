@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Can I Tune It — Configurações Exatas para o Seu Hardware</title>
+  <title>Can I Tune It? — Verifique se Roda Antes de Comprar Seu Jogo</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23132342'/%3E%3Cpath d='M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22' stroke='%233B82F6' stroke-opacity='0.35' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='6.5' y1='4.5' x2='6.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='4' y='12.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='12' y1='4.5' x2='12' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='9.5' y='9.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='17.5' y1='4.5' x2='17.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='15' y='7' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/css/themes.css?v=1">
   <script src="/static/js/theme.js?v=1"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script>
     const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -42,26 +44,37 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
 </head>
+<script src="/static/js/auth.js?v=1"></script>
 <body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
   <div class="min-h-screen flex flex-col">
 
     <!-- Navbar -->
     <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
       <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
-        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start">
-          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/30 inline-flex items-center justify-center text-on-electric-blue-muted">
-            <span class="material-symbols-outlined text-[18px]">tune</span>
+        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start group">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105" style="box-shadow: 0 0 18px -2px rgb(var(--electric-blue) / 0.45);">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+            </svg>
           </span>
-          <span class="text-base font-semibold tracking-tight">Can I Tune It</span>
+          <span class="brand-glow text-base font-semibold tracking-tight text-on-surface">Can I Tune It?</span>
         </a>
 
-        <nav class="hidden md:flex items-center gap-8 justify-self-center text-sm font-medium">
-          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
-          <a href="#hardware-setup" class="text-on-surface transition-colors">Configurar PC</a>
-          <a href="/report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+        <nav class="hidden md:flex items-center gap-7 justify-self-center text-sm font-medium">
+          <a href="/games" data-i18n="nav.catalog" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="#hardware-setup" data-i18n="nav.setup" class="text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" data-i18n="nav.report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="text-on-surface-variant hover:text-on-surface transition-colors">Fórum</a>
+          <a href="/about" data-i18n="nav.about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
         </nav>
 
-        <div class="justify-self-end">
+        <div class="justify-self-end flex items-center gap-2">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
             <span id="my-rig-dot" class="w-2 h-2 rounded-full bg-outline"></span>
             <span id="my-rig-text" class="font-mono text-xs text-on-surface-variant tabular-nums">Meu PC: Não definido</span>
@@ -70,15 +83,15 @@
       </div>
     </header>
 
-    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-12 flex flex-col gap-12">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-10 flex flex-col gap-8">
 
-      <!-- Hero -->
-      <section class="max-w-2xl mx-auto text-center flex flex-col items-center gap-4">
-        <h1 class="text-3xl md:text-[44px] md:leading-[50px] font-bold tracking-tight">
-          Configurações Exatas para o Seu Hardware.
+      <!-- Título Principal Evidente + Subtítulo -->
+      <section class="w-full max-w-4xl mx-auto text-center flex flex-col items-center gap-3 py-2">
+        <h1 class="brand-glow text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-on-surface">
+          Can I Tune It?
         </h1>
-        <p class="text-base text-on-surface-variant max-w-xl">
-          Benchmark sem anúncios e ajustes por opção de menu calibrados para sua GPU, CPU, largura de banda da RAM (Single/Dual Channel) e SSD.
+        <p data-i18n="home.subtitle" class="text-base md:text-lg text-on-surface-variant max-w-2xl">
+          Verifique se roda antes de comprar seu jogo — veja FPS estimado, configurações ideais e upgrades compatíveis para não jogar dinheiro fora.
         </p>
       </section>
 
@@ -86,20 +99,16 @@
       <section id="hardware-setup" class="w-full max-w-4xl mx-auto">
         <div class="bg-surface-container border border-outline-variant rounded-2xl p-6 md:p-8 flex flex-col gap-6 card-ambient">
 
-          <!-- Barra de Auto-detecção -->
+          <!-- Barra de Scanner Local -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
             <div class="flex flex-wrap items-center gap-3">
-              <button id="btn-webgl-detect" type="button" class="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
-                <span class="material-symbols-outlined text-[18px]">memory</span>
-                <span>Auto-detectar GPU (WebGL)</span>
-              </button>
-              <a href="/static/downloads/CanITuneIt-Scanner.exe" download title="Baixe e execute para detectar GPU, CPU, Placa-Mãe, RAM (Dual Channel) e SSD automaticamente" class="inline-flex items-center gap-2 px-3.5 h-10 rounded-lg bg-surface-container-high border border-outline-variant text-on-surface text-xs font-medium hover:border-electric-blue transition-colors">
-                <span class="material-symbols-outlined text-[18px] text-on-electric-blue-muted">download</span>
-                <span>Scanner Local (.exe)</span>
+              <a href="/static/downloads/CanITuneIt-Scanner.exe" download title="Baixe e execute para detectar GPU, CPU, Placa-Mãe, RAM (Dual Channel) e SSD automaticamente" class="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                <span data-i18n="home.download_scanner">Baixar Scanner Local (.exe)</span>
               </a>
             </div>
-            <span id="detect-status" class="font-mono text-xs text-on-surface-variant tabular-nums">
-              Pronto para busca na base (31k+ peças)
+            <span id="detect-status" data-i18n="home.scanner_hint" class="font-mono text-xs text-on-surface-variant tabular-nums">
+              Use o scanner ou digite suas peças abaixo
             </span>
           </div>
 
@@ -107,19 +116,19 @@
             <!-- GPU e CPU (Busca Real no Postgres) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div class="relative flex flex-col gap-1.5">
-                <label for="gpu-input" class="text-xs font-medium text-on-surface-variant">Placa de Vídeo (GPU)</label>
+                <label for="gpu-input" data-i18n="home.gpu_label" class="text-xs font-medium text-on-surface-variant">Placa de Vídeo (GPU)</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
-                  <input id="gpu-input" type="search" autocomplete="off" placeholder="Digite 3060, RX 7600, Iris Xe..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                  <input id="gpu-input" type="search" autocomplete="off" data-i18n-placeholder="home.gpu_placeholder" placeholder="Digite 3060, RX 7600, Iris Xe..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
                 </div>
                 <div id="gpu-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-64 overflow-y-auto"></div>
               </div>
 
               <div class="relative flex flex-col gap-1.5">
-                <label for="cpu-input" class="text-xs font-medium text-on-surface-variant">Processador (CPU — opcional)</label>
+                <label for="cpu-input" data-i18n="home.cpu_label" class="text-xs font-medium text-on-surface-variant">Processador (CPU — opcional)</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">developer_board</span>
-                  <input id="cpu-input" type="search" autocomplete="off" placeholder="Digite 5600, i7-13700, 12400F..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                  <input id="cpu-input" type="search" autocomplete="off" data-i18n-placeholder="home.cpu_placeholder" placeholder="Digite 5600, i7-13700, 12400F..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
                 </div>
                 <div id="cpu-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-64 overflow-y-auto"></div>
               </div>
@@ -129,17 +138,17 @@
             <div class="flex flex-col gap-2">
               <button id="btn-toggle-mobo" type="button" class="self-start inline-flex items-center gap-1.5 text-xs font-medium text-on-electric-blue-muted hover:text-electric-blue transition-colors">
                 <span id="mobo-toggle-icon" class="material-symbols-outlined text-[16px]">add_circle</span>
-                <span>Adicionar Placa-Mãe (opcional — melhora checagem de slots, PCIe e upgrades)</span>
+                <span data-i18n="home.toggle_mobo">Adicionar Placa-Mãe (opcional — melhora checagem de slots, PCIe e upgrades)</span>
               </button>
 
               <div id="mobo-panel" class="hidden relative flex-col gap-1.5 p-4 rounded-xl bg-surface-container-low border border-outline-variant">
                 <div class="flex items-center justify-between gap-2">
-                  <label for="mobo-input" class="text-xs font-medium text-on-surface-variant">Placa-Mãe (Motherboard)</label>
-                  <button id="btn-clear-mobo" type="button" class="hidden text-xs text-on-surface-variant hover:text-error transition-colors">Remover placa-mãe</button>
+                  <label for="mobo-input" data-i18n="home.mobo_label" class="text-xs font-medium text-on-surface-variant">Placa-Mãe (Motherboard)</label>
+                  <button id="btn-clear-mobo" type="button" data-i18n="home.clear_mobo" class="hidden text-xs text-on-surface-variant hover:text-error transition-colors">Remover placa-mãe</button>
                 </div>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">dns</span>
-                  <input id="mobo-input" type="search" autocomplete="off" placeholder="Ex: B550M, B450M Steel Legend, A520M, Z790..." class="w-full rounded-lg bg-surface-container border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                  <input id="mobo-input" type="search" autocomplete="off" data-i18n-placeholder="home.mobo_placeholder" placeholder="Ex: B550M, B450M Steel Legend, A520M, Z790..." class="w-full rounded-lg bg-surface-container border border-outline-variant pl-10 pr-4 py-2.5 font-mono text-[13px] text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
                 </div>
                 <div id="mobo-dropdown" class="hidden absolute left-4 right-4 top-[84px] z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-64 overflow-y-auto"></div>
                 <span id="mobo-meta-info" class="font-mono text-[11px] text-on-surface-variant"></span>
@@ -151,7 +160,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-[18px] text-electric-blue">view_column</span>
-                  <span class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Memória RAM &amp; Dual Channel</span>
+                  <span data-i18n="home.ram_title" class="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Memória RAM &amp; Dual Channel</span>
                 </div>
                 <div id="ram-summary-badge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-success/10 border border-success/30 font-mono text-xs text-success tabular-nums">
                   16GB (2x8GB) DDR4 • Dual Channel Ativo
@@ -160,7 +169,7 @@
 
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div class="flex flex-col gap-1.5">
-                  <span class="text-xs text-on-surface-variant">Geração</span>
+                  <span data-i18n="home.ram_gen" class="text-xs text-on-surface-variant">Geração</span>
                   <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" data-ram-type="DDR3" class="ram-type-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">DDR3</button>
                     <button type="button" data-ram-type="DDR4" class="ram-type-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">DDR4</button>
@@ -169,16 +178,16 @@
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                  <span class="text-xs text-on-surface-variant">Quantos pentes?</span>
+                  <span data-i18n="home.ram_sticks" class="text-xs text-on-surface-variant">Quantos pentes?</span>
                   <div class="grid grid-cols-3 gap-1.5">
-                    <button type="button" data-ram-sticks="1" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">1 pente</button>
-                    <button type="button" data-ram-sticks="2" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">2 pentes</button>
-                    <button type="button" data-ram-sticks="4" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">4 pentes</button>
+                    <button type="button" data-ram-sticks="1" data-i18n="home.ram_stick_1" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">1 pente</button>
+                    <button type="button" data-ram-sticks="2" data-i18n="home.ram_stick_2" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">2 pentes</button>
+                    <button type="button" data-ram-sticks="4" data-i18n="home.ram_stick_4" class="ram-sticks-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">4 pentes</button>
                   </div>
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                  <span class="text-xs text-on-surface-variant">Tamanho de cada pente</span>
+                  <span data-i18n="home.ram_stick_size" class="text-xs text-on-surface-variant">Tamanho de cada pente</span>
                   <div class="grid grid-cols-4 gap-1.5">
                     <button type="button" data-stick-gb="4" class="stick-gb-btn py-2 rounded-md font-mono text-xs border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface">4GB</button>
                     <button type="button" data-stick-gb="8" class="stick-gb-btn py-2 rounded-md font-mono text-xs border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted">8GB</button>
@@ -190,11 +199,11 @@
 
               <div class="pt-3 border-t border-outline-variant flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs text-on-surface-variant">Slots populados:</span>
+                  <span data-i18n="home.ram_slots" class="text-xs text-on-surface-variant">Slots populados:</span>
                   <div id="ram-slots-visual" class="flex items-center gap-1.5"></div>
                 </div>
                 <label class="inline-flex items-center gap-2.5 cursor-pointer">
-                  <span class="text-xs text-on-surface">Dual Channel ativo?</span>
+                  <span data-i18n="home.ram_dual_chk" class="text-xs text-on-surface">Dual Channel ativo?</span>
                   <input id="chk-dual-channel" type="checkbox" checked class="rounded border-outline-variant bg-surface-container text-electric-blue focus:ring-electric-blue">
                 </label>
               </div>
@@ -204,20 +213,20 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-end">
               <div class="grid grid-cols-2 gap-3">
                 <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant cursor-pointer hover:border-outline">
-                  <span class="text-sm">Jogo em SSD</span>
+                  <span data-i18n="home.ssd" class="text-sm">Jogo em SSD</span>
                   <input id="chk-ssd" type="checkbox" checked class="rounded border-outline-variant bg-surface-container text-electric-blue focus:ring-electric-blue">
                 </label>
                 <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-surface-container-low border border-outline-variant cursor-pointer hover:border-outline">
-                  <span class="text-sm">Notebook</span>
+                  <span data-i18n="home.laptop" class="text-sm">Notebook</span>
                   <input id="chk-laptop" type="checkbox" class="rounded border-outline-variant bg-surface-container text-electric-blue focus:ring-electric-blue">
                 </label>
               </div>
 
               <div class="relative flex flex-col gap-1.5">
-                <label for="game-search-input" class="text-xs font-medium text-on-surface-variant">Jogo alvo (Base Local + Steam ao vivo)</label>
+                <label for="game-search-input" data-i18n="home.game_label" class="text-xs font-medium text-on-surface-variant">Jogo alvo (Base Local + Steam ao vivo)</label>
                 <div class="relative flex items-center">
                   <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">sports_esports</span>
-                  <input id="game-search-input" type="search" autocomplete="off" placeholder="Digite qualquer jogo da Steam (ex: Hogwarts, Witcher 3)..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
+                  <input id="game-search-input" type="search" autocomplete="off" data-i18n-placeholder="home.game_placeholder" placeholder="Digite qualquer jogo da Steam (ex: Hogwarts, Witcher 3)..." class="w-full rounded-lg bg-surface-container-low border border-outline-variant pl-10 pr-4 py-2.5 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue focus:outline-none">
                 </div>
                 <div id="game-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-surface-container-high border border-outline-variant py-1 shadow-2xl max-h-72 overflow-y-auto"></div>
               </div>
@@ -226,7 +235,7 @@
             <!-- CTA -->
             <button id="btn-analyze" type="button" class="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
               <span class="material-symbols-outlined text-[20px]">bolt</span>
-              <span>Analisar Desempenho &amp; Abrir Relatório</span>
+              <span data-i18n="home.analyze">Analisar Desempenho &amp; Abrir Relatório</span>
             </button>
           </form>
         </div>
@@ -236,6 +245,7 @@
 
   <script src="/static/js/rig.js?v=2"></script>
   <script>
+    const tr = (key, params) => (window.CitiI18n ? window.CitiI18n.t(key, params) : key);
     const scanResult = RigStore.applyUrlScan();
     const state = RigStore.load();
     const ACTIVE = "border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted";
@@ -252,7 +262,8 @@
       RigStore.save(state);
       const badge = document.getElementById("my-rig-text");
       const dot = document.getElementById("my-rig-dot");
-      badge.textContent = RigStore.formatSummary(state);
+      const summary = RigStore.formatSummary(state);
+      badge.textContent = /não definido|not set/i.test(summary) ? tr("rig.not_set") : summary;
       dot.className = state.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
 
       paintGroup(".ram-type-btn", "data-ram-type", state.ram_type);
@@ -263,10 +274,10 @@
       const ramBadge = document.getElementById("ram-summary-badge");
       if (state.is_dual_channel) {
         ramBadge.className = "inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-success/10 border border-success/30 font-mono text-xs text-success tabular-nums";
-        ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • Dual Channel Ativo`;
+        ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • ${tr("home.dual_active")}`;
       } else {
         ramBadge.className = "inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-warning/10 border border-warning/30 font-mono text-xs text-warning tabular-nums";
-        ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • Single Channel`;
+        ramBadge.textContent = `${total}GB (${state.ram_sticks}x${state.ram_stick_gb}GB) ${state.ram_type} • ${tr("home.single_active")}`;
       }
 
       const slotsEl = document.getElementById("ram-slots-visual");
@@ -283,7 +294,7 @@
         const cls = filled
           ? (state.is_dual_channel ? "bg-electric-blue border-electric-blue" : "bg-warning border-warning")
           : "bg-surface-container border-outline-variant";
-        return `<span title="Slot ${i + 1}${filled ? ' (ocupado)' : ' (vazio)'}" class="w-3.5 h-6 rounded-sm border ${cls} inline-block"></span>`;
+        return `<span title="Slot ${i + 1}" class="w-3.5 h-6 rounded-sm border ${cls} inline-block"></span>`;
       }).join("");
 
       const clearMoboBtn = document.getElementById("btn-clear-mobo");
@@ -291,10 +302,10 @@
       if (state.motherboard_id) {
         clearMoboBtn.classList.remove("hidden");
         const parts = [
-          state.motherboard_socket ? `Socket ${state.motherboard_socket}` : null,
-          state.motherboard_slots ? `${state.motherboard_slots} slots de RAM` : null,
+          state.motherboard_socket ? `${tr("home.mobo_socket")} ${state.motherboard_socket}` : null,
+          state.motherboard_slots ? `${state.motherboard_slots} ${tr("home.mobo_slots")}` : null,
         ].filter(Boolean);
-        moboMeta.textContent = parts.length ? `Especificações detectadas: ${parts.join(" · ")}` : "";
+        moboMeta.textContent = parts.length ? `${tr("home.mobo_specs")} ${parts.join(" · ")}` : "";
       } else {
         clearMoboBtn.classList.add("hidden");
         moboMeta.textContent = "";
@@ -303,6 +314,15 @@
       document.getElementById("chk-dual-channel").checked = state.is_dual_channel;
       document.getElementById("chk-ssd").checked = state.has_ssd;
       document.getElementById("chk-laptop").checked = state.is_laptop;
+
+      if (scanResult.imported) {
+        const status = document.getElementById("detect-status");
+        status.textContent = state.gpu_label
+          ? `${tr("home.scanner_applied_gpu")} ${state.gpu_label}`
+          : tr("home.scanner_applied_check");
+        status.classList.remove("text-on-surface-variant");
+        status.classList.add("text-success");
+      }
     }
 
     function bindGroup(selector, attr, onChange) {
@@ -363,16 +383,16 @@
         const res = await fetch(`/api/hardware/search?type=${hwType}&q=${encodeURIComponent(q)}`);
         const items = await res.json();
         if (!items.length) {
-          dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Nenhuma peça encontrada para "${q}".</div>`;
+          dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">"${q}"</div>`;
           dd.classList.remove("hidden");
           return;
         }
         dd.innerHTML = items.map(i => {
           let meta = "";
           if (hwType === "gpu") {
-            meta = [i.vram_gb ? `${i.vram_gb}GB` : null, i.is_laptop ? "Notebook" : null, i.is_integrated ? "Integrada" : null, i.benchmark_score ? `Score ${i.benchmark_score}` : null].filter(Boolean).join(" · ");
+            meta = [i.vram_gb ? `${i.vram_gb}GB` : null, i.is_laptop ? tr("home.laptop") : null, i.benchmark_score ? `Score ${i.benchmark_score}` : null].filter(Boolean).join(" · ");
           } else if (hwType === "cpu") {
-            meta = [i.core_count ? `${i.core_count}C` : null, i.is_laptop ? "Notebook" : null, i.benchmark_score ? `Score ${i.benchmark_score}` : null].filter(Boolean).join(" · ");
+            meta = [i.core_count ? `${i.core_count}C` : null, i.is_laptop ? tr("home.laptop") : null, i.benchmark_score ? `Score ${i.benchmark_score}` : null].filter(Boolean).join(" · ");
           } else {
             meta = [i.socket || null, i.ram_type || null, i.memory_slots ? `${i.memory_slots} slots` : null, i.form_factor || null].filter(Boolean).join(" · ");
           }
@@ -432,19 +452,19 @@
         const q = input.value.trim();
         if (q.length < 2) { dd.classList.add("hidden"); return; }
 
-        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Buscando na base e na Steam...</div>`;
+        dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Steam...</div>`;
         dd.classList.remove("hidden");
 
         const res = await fetch(`/api/games/search?q=${encodeURIComponent(q)}`);
         const items = await res.json();
         if (!items.length) {
-          dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Nenhum jogo encontrado para "${q}".</div>`;
+          dd.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">"${q}"</div>`;
           return;
         }
 
         dd.innerHTML = items.map(g => {
           const tag = g.in_db
-            ? `<span class="px-1.5 py-0.5 rounded bg-success/15 text-success font-mono text-[10px]">${g.verified ? "Verificado" : "No Banco"}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-success/15 text-success font-mono text-[10px]">DB</span>`
             : `<span class="px-1.5 py-0.5 rounded bg-electric-blue-muted text-on-electric-blue-muted font-mono text-[10px]">Steam</span>`;
           const thumb = g.cover_url
             ? `<img src="${g.cover_url}" alt="" class="w-12 h-6 rounded object-cover shrink-0 border border-outline-variant">`
@@ -479,7 +499,7 @@
           return;
         }
 
-        input.value = `Importando requisitos de "${title}"...`;
+        input.value = title;
         input.disabled = true;
         try {
           const res = await fetch(`/api/games/import/steam/${appid}`, { method: "POST" });
@@ -489,7 +509,6 @@
           input.value = imported.title;
           syncUI();
         } catch {
-          alert("Não foi possível importar os requisitos desse jogo da Steam.");
           input.value = title;
         } finally {
           input.disabled = false;
@@ -501,48 +520,14 @@
       });
     }
 
-    document.getElementById("btn-webgl-detect").addEventListener("click", async () => {
-      const status = document.getElementById("detect-status");
-      try {
-        const canvas = document.createElement("canvas");
-        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-        const ext = gl && gl.getExtension("WEBGL_debug_renderer_info");
-        if (!ext) { status.textContent = "WebGL bloqueado — use a busca manual."; return; }
-        const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "";
-        if (/^brave$/i.test(renderer.trim())) {
-          status.textContent = "Brave ocultou a GPU por privacidade — use a busca manual ou o Scanner Local.";
-          return;
-        }
-        const res = await fetch("/api/hardware/detect-gpu", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ renderer }),
-        });
-        const data = await res.json();
-        if (data.matched && data.gpu) {
-          state.gpu_id = data.gpu.id;
-          state.gpu_label = data.gpu.label;
-          if (data.gpu.is_laptop) state.is_laptop = true;
-          document.getElementById("gpu-input").value = data.gpu.label;
-          status.textContent = `WebGL vinculado: ${data.gpu.label}`;
-          status.classList.add("text-on-electric-blue-muted");
-          syncUI();
-        } else {
-          status.textContent = `Detectado "${renderer}" — selecione na busca.`;
-        }
-      } catch {
-        status.textContent = "Falha na detecção WebGL.";
-      }
-    });
-
     document.getElementById("btn-analyze").addEventListener("click", () => {
       if (!state.gpu_id) {
-        alert("Selecione uma GPU na lista de busca (ex: digite 3060) ou clique em Auto-detectar GPU.");
+        alert(tr("home.alert_gpu"));
         document.getElementById("gpu-input").focus();
         return;
       }
       if (!state.game_slug) {
-        alert("Pesquise e selecione um jogo antes de analisar.");
+        alert(tr("home.alert_game"));
         document.getElementById("game-search-input").focus();
         return;
       }
@@ -550,14 +535,7 @@
       window.location.href = `/report?game=${encodeURIComponent(state.game_slug)}`;
     });
 
-    if (scanResult.imported) {
-      const status = document.getElementById("detect-status");
-      status.textContent = state.gpu_label
-        ? `Scanner Local aplicado: ${state.gpu_label}`
-        : "Scanner Local aplicado (confira sua GPU na busca)";
-      status.classList.remove("text-on-surface-variant");
-      status.classList.add("text-success");
-    }
+    window.addEventListener("citi:langchange", () => syncUI());
 
     setupDbAutocomplete("gpu-input", "gpu-dropdown", "gpu");
     setupDbAutocomplete("cpu-input", "cpu-dropdown", "cpu");

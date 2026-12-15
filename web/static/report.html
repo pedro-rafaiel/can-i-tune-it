@@ -6,6 +6,7 @@
   <title>Can I Tune It — Relatório de Desempenho</title>
   <link rel="stylesheet" href="/static/css/themes.css?v=1">
   <script src="/static/js/theme.js?v=1"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script>
     const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -41,27 +42,39 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23132342'/%3E%3Cpath d='M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22' stroke='%233B82F6' stroke-opacity='0.35' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='6.5' y1='4.5' x2='6.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='4' y='12.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='12' y1='4.5' x2='12' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='9.5' y='9.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='17.5' y1='4.5' x2='17.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='15' y='7' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3C/svg%3E">
 </head>
+<script src="/static/js/auth.js?v=1"></script>
 <body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
   <div class="min-h-screen flex flex-col">
 
     <!-- Navbar -->
     <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
       <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
-        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start">
-          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/30 inline-flex items-center justify-center text-on-electric-blue-muted">
-            <span class="material-symbols-outlined text-[18px]">tune</span>
+        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start group">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105" style="box-shadow: 0 0 18px -2px rgb(var(--electric-blue) / 0.45);">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+            </svg>
           </span>
-          <span class="text-base font-semibold tracking-tight">Can I Tune It</span>
+          <span class="brand-glow text-base font-semibold tracking-tight text-on-surface">Can I Tune It?</span>
         </a>
 
         <nav class="hidden md:flex items-center gap-8 justify-self-center text-sm font-medium">
-          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
-          <a href="/" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
-          <a href="/report" class="text-on-surface transition-colors">Relatório</a>
+          <a href="/games" data-i18n="nav.catalog" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" data-i18n="nav.setup" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" data-i18n="nav.report" class="text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="text-on-surface-variant hover:text-on-surface transition-colors">Fórum</a>
+          <a href="/about" data-i18n="nav.about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
         </nav>
 
-        <div class="justify-self-end">
+        <div class="justify-self-end flex items-center gap-2">
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
             <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline"></span>
             <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums">Meu PC: Não definido</span>
@@ -79,34 +92,468 @@
 
   <script src="/static/js/rig.js?v=2"></script>
   <script>
+    const tr = (key, params) => (window.CitiI18n ? window.CitiI18n.t(key, params) : key);
+    const isEn = () => (window.CitiI18n ? window.CitiI18n.getLang() === "en" : false);
+    const VALID_TARGETS = new Set(["quality", "balanced", "competitive"]);
+
+    let activeRig = null;
+    let isSharedLink = false;
+    let activeTarget = "balanced";
+    let lastReportData = null;
+    let lastTelemetryResult = null;
+
+    // Cache do catálogo local para a Troca Rápida de Jogo
+    let localGamesCache = null;
+    let quickSearchTimer = null;
+
+    // Estado do Simulador de Configurações em Tempo Real
+    let baseSimState = null;
+    let currentSimState = null;
+    let currentSimFps = 0;
+
+    const RESOLUTION_OPTIONS = [
+      { value: "1280x720", label: "720p", factor: 1.42, vramBase: 2.2 },
+      { value: "1600x900", label: "900p", factor: 1.18, vramBase: 2.6 },
+      { value: "1920x1080", label: "1080p", factor: 1.00, vramBase: 3.3 },
+      { value: "2560x1440", label: "1440p", factor: 0.72, vramBase: 4.6 },
+      { value: "3840x2160", label: "4K", factor: 0.44, vramBase: 6.8 },
+    ];
+
+    const UPSCALER_OPTIONS = [
+      { id: "native", labelPt: "Nativo", labelEn: "Native", factor: 1.00 },
+      { id: "quality", labelPt: "FSR/DLSS Quality", labelEn: "FSR/DLSS Quality", factor: 1.22 },
+      { id: "balanced", labelPt: "FSR/DLSS Balanced", labelEn: "FSR/DLSS Balanced", factor: 1.36 },
+      { id: "performance", labelPt: "FSR/DLSS Performance", labelEn: "FSR/DLSS Performance", factor: 1.52 },
+    ];
+
+    function normalizeResolution(raw) {
+      const s = String(raw || "1920x1080").toLowerCase();
+      if (s.includes("720")) return "1280x720";
+      if (s.includes("900")) return "1600x900";
+      if (s.includes("1440")) return "2560x1440";
+      if (s.includes("2160") || s.includes("4k")) return "3840x2160";
+      return "1920x1080";
+    }
+
+    function normalizeUpscaler(raw) {
+      const s = String(raw || "").toLowerCase();
+      if (s.includes("performance")) return "performance";
+      if (s.includes("balanced")) return "balanced";
+      if (s.includes("quality")) return "quality";
+      return "native";
+    }
+
+    function upscalerDisplayLabel(id, en) {
+      const opt = UPSCALER_OPTIONS.find(o => o.id === id) || UPSCALER_OPTIONS[0];
+      return en ? opt.labelEn : opt.labelPt;
+    }
+
+    function normalizeQualityLevel(raw) {
+      const s = String(raw || "").toLowerCase();
+      if (s.includes("ultra")) return "Ultra";
+      if (s.includes("high")) return "High";
+      if (s.includes("medium")) return "Medium";
+      if (s.includes("low")) return "Low";
+      return null;
+    }
+
+    function normalizeRtLevel(raw) {
+      const s = String(raw || "").toLowerCase();
+      if (s.includes("high") || s.includes("ultra")) return "On (High)";
+      if (s.includes("medium") || s === "on") return "On (Medium)";
+      return "Off";
+    }
+
+    function getSettingMeta(key, rawValue, en, totalSettingsCount) {
+      const k = key.toLowerCase();
+      const valStr = String(rawValue || "").trim();
+      const valLow = valStr.toLowerCase();
+
+      if (k.includes("ray tracing")) {
+        return {
+          type: "rt",
+          options: ["Off", "On (Medium)", "On (High)"],
+          weights: { "Off": 1.00, "On (Medium)": 0.74, "On (High)": 0.62 },
+          impactLabel: en ? "GPU + VRAM · High" : "GPU + VRAM · Alto",
+          impactTone: "text-error bg-error/10 border-error/25",
+          normalized: normalizeRtLevel(valStr),
+        };
+      }
+
+      if (k.includes("preset")) {
+        const norm = normalizeQualityLevel(valStr);
+        if (norm) {
+          return {
+            type: "preset",
+            options: ["Low", "Medium", "High", "Ultra"],
+            weights: totalSettingsCount > 1
+              ? { "Low": 1.00, "Medium": 1.00, "High": 1.00, "Ultra": 1.00 }
+              : { "Low": 1.18, "Medium": 1.06, "High": 0.96, "Ultra": 0.85 },
+            impactLabel: en ? "Master Preset" : "Predefinição Geral",
+            impactTone: "text-on-electric-blue-muted bg-electric-blue-muted border-electric-blue/30",
+            normalized: norm,
+          };
+        }
+      }
+
+      const normLvl = normalizeQualityLevel(valStr);
+      if (normLvl) {
+        if (k.includes("texture")) {
+          return {
+            type: "texture",
+            options: ["Low", "Medium", "High", "Ultra"],
+            weights: { "Low": 1.03, "Medium": 1.01, "High": 0.99, "Ultra": 0.96 },
+            impactLabel: en ? "VRAM Impact" : "Consome VRAM",
+            impactTone: "text-warning bg-warning/10 border-warning/25",
+            normalized: normLvl,
+          };
+        }
+        if (k.includes("shadow")) {
+          return {
+            type: "standard",
+            options: ["Low", "Medium", "High", "Ultra"],
+            weights: { "Low": 1.13, "Medium": 1.04, "High": 0.96, "Ultra": 0.88 },
+            impactLabel: en ? "GPU · High" : "GPU · Alto",
+            impactTone: "text-error bg-error/10 border-error/25",
+            normalized: normLvl,
+          };
+        }
+        if (k.includes("volumetric") || k.includes("fog") || k.includes("cloud") || k.includes("lighting")) {
+          return {
+            type: "standard",
+            options: ["Low", "Medium", "High", "Ultra"],
+            weights: { "Low": 1.11, "Medium": 1.03, "High": 0.96, "Ultra": 0.88 },
+            impactLabel: en ? "GPU · High" : "GPU · Alto",
+            impactTone: "text-error bg-error/10 border-error/25",
+            normalized: normLvl,
+          };
+        }
+        if (k.includes("reflection") || k.includes("ambient") || k.includes("water") || k.includes("global")) {
+          return {
+            type: "standard",
+            options: ["Low", "Medium", "High", "Ultra"],
+            weights: { "Low": 1.07, "Medium": 1.02, "High": 0.97, "Ultra": 0.91 },
+            impactLabel: en ? "GPU · Medium" : "GPU · Médio",
+            impactTone: "text-warning bg-warning/10 border-warning/25",
+            normalized: normLvl,
+          };
+        }
+        return {
+          type: "standard",
+          options: ["Low", "Medium", "High", "Ultra"],
+          weights: { "Low": 1.05, "Medium": 1.01, "High": 0.98, "Ultra": 0.94 },
+          impactLabel: en ? "GPU · Light" : "GPU · Leve",
+          impactTone: "text-on-surface-variant bg-surface-container-high border-outline-variant",
+          normalized: normLvl,
+        };
+      }
+
+      if (valLow === "on" || valLow === "off") {
+        return {
+          type: "toggle",
+          options: ["Off", "On"],
+          weights: { "Off": 1.02, "On": 0.98 },
+          impactLabel: en ? "Light" : "Leve",
+          impactTone: "text-on-surface-variant bg-surface-container-high border-outline-variant",
+          normalized: valLow === "on" ? "On" : "Off",
+        };
+      }
+
+      return {
+        type: "static",
+        options: null,
+        weights: null,
+        impactLabel: null,
+        impactTone: "",
+        normalized: valStr,
+      };
+    }
+
+    function computeStateFactor(state, settingsMetaMap) {
+      const resOpt = RESOLUTION_OPTIONS.find(r => r.value === state.resolution) || RESOLUTION_OPTIONS[2];
+      const upOpt = UPSCALER_OPTIONS.find(u => u.id === state.upscaler) || UPSCALER_OPTIONS[0];
+      let factor = resOpt.factor * upOpt.factor;
+
+      for (const [key, val] of Object.entries(state.settings)) {
+        const meta = settingsMetaMap[key];
+        if (meta && meta.weights && meta.weights[val] != null) {
+          factor *= meta.weights[val];
+        }
+      }
+      return factor;
+    }
+
+    function estimateVramDemandGb(state) {
+      const resOpt = RESOLUTION_OPTIONS.find(r => r.value === state.resolution) || RESOLUTION_OPTIONS[2];
+      let vram = resOpt.vramBase;
+
+      for (const [key, val] of Object.entries(state.settings)) {
+        const k = key.toLowerCase();
+        if (k.includes("texture")) {
+          if (val === "Low") vram -= 0.6;
+          else if (val === "High") vram += 1.3;
+          else if (val === "Ultra") vram += 2.7;
+        } else if (k.includes("ray tracing")) {
+          if (val === "On (Medium)") vram += 1.4;
+          else if (val === "On (High)") vram += 2.4;
+        }
+      }
+      return Math.max(1.5, Math.round(vram * 10) / 10);
+    }
+
+    function isStateCustomized() {
+      if (!baseSimState || !currentSimState) return false;
+      if (baseSimState.resolution !== currentSimState.resolution) return true;
+      if (baseSimState.upscaler !== currentSimState.upscaler) return true;
+      for (const k of Object.keys(baseSimState.settings)) {
+        if (baseSimState.settings[k] !== currentSimState.settings[k]) return true;
+      }
+      return false;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function parseBoolParam(val, fallback) {
+      if (val === null || val === "") return fallback;
+      return val === "1" || val === "true";
+    }
+
+    function parseIntParam(val, fallback) {
+      if (val === null || val === "") return fallback;
+      const n = parseInt(val, 10);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function resolveRigAndTarget() {
+      const params = new URLSearchParams(window.location.search);
+      const saved = RigStore.load();
+
+      const urlTarget = (params.get("target") || "").toLowerCase();
+      if (VALID_TARGETS.has(urlTarget)) {
+        activeTarget = urlTarget;
+      }
+
+      if (params.has("gpu") && parseIntParam(params.get("gpu"), null)) {
+        isSharedLink = true;
+        return {
+          game_slug: params.get("game") || saved.game_slug || "red-dead-redemption-2",
+          gpu_id: parseIntParam(params.get("gpu"), null),
+          cpu_id: parseIntParam(params.get("cpu"), null),
+          motherboard_id: parseIntParam(params.get("mobo"), null),
+          ram_sticks: Math.max(1, parseIntParam(params.get("sticks"), 2)),
+          ram_stick_gb: Math.max(2, parseIntParam(params.get("stick_gb"), 8)),
+          ram_type: (params.get("ram_type") || "DDR4").toUpperCase(),
+          is_dual_channel: parseBoolParam(params.get("dc"), true),
+          has_ssd: parseBoolParam(params.get("ssd"), true),
+          is_laptop: parseBoolParam(params.get("laptop"), false),
+        };
+      }
+
+      isSharedLink = false;
+      if (params.get("game")) {
+        saved.game_slug = params.get("game");
+        RigStore.save(saved);
+      }
+      return saved;
+    }
+
+    function buildShareUrl(rig, gameSlug, target) {
+      const p = new URLSearchParams();
+      if (gameSlug) p.set("game", gameSlug);
+      if (rig.gpu_id) p.set("gpu", String(rig.gpu_id));
+      if (rig.cpu_id) p.set("cpu", String(rig.cpu_id));
+      if (rig.motherboard_id) p.set("mobo", String(rig.motherboard_id));
+      p.set("sticks", String(rig.ram_sticks || 2));
+      p.set("stick_gb", String(rig.ram_stick_gb || 8));
+      p.set("ram_type", String(rig.ram_type || "DDR4"));
+      p.set("dc", rig.is_dual_channel ? "1" : "0");
+      p.set("ssd", rig.has_ssd ? "1" : "0");
+      p.set("laptop", rig.is_laptop ? "1" : "0");
+      if (target && target !== "balanced") p.set("target", target);
+      return `${window.location.origin}/report?${p.toString()}`;
+    }
+
+    async function ensureLocalGamesLoaded() {
+      if (Array.isArray(localGamesCache)) return localGamesCache;
+      try {
+        const res = await fetch("/api/games");
+        if (res.ok) {
+          localGamesCache = await res.json();
+          return localGamesCache;
+        }
+      } catch {}
+      localGamesCache = [];
+      return localGamesCache;
+    }
+
+    function switchToGameSlug(slug) {
+      if (!slug) return;
+      lastTelemetryResult = null;
+      const url = new URL(window.location.href);
+      url.searchParams.set("game", slug);
+      window.history.replaceState({}, "", url.toString());
+      if (!isSharedLink && activeRig) {
+        activeRig.game_slug = slug;
+        RigStore.save(activeRig);
+      }
+      initReport();
+    }
+
+    async function readTextFileSmart(file) {
+      const buf = await file.arrayBuffer();
+      try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+      } catch {
+        return new TextDecoder("windows-1252").decode(buf);
+      }
+    }
+
     function steamCover(appid, title) {
       if (!appid) {
-        return `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-electric-blue-muted to-surface-container-high font-mono text-xs text-on-electric-blue-muted px-3 text-center">${title}</div>`;
+        return `<div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-electric-blue-muted to-surface-container-high font-mono text-xs text-on-electric-blue-muted px-3 text-center">${escapeHtml(title)}</div>`;
       }
       const primary = `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
       const fallback = `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${appid}/header.jpg`;
-      return `<img src="${primary}" alt="${title}" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fallback}';}else{this.style.display='none';}">`;
+      return `<img src="${primary}" alt="${escapeHtml(title)}" class="w-full h-full object-cover" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${fallback}';}else{this.style.display='none';}">`;
+    }
+
+    function syncNavbarRig() {
+      const saved = RigStore.load();
+      const summary = RigStore.formatSummary(saved);
+      document.getElementById("nav-rig").textContent = saved.gpu_id ? summary : tr("rig.not_set");
+      document.getElementById("nav-dot").className = saved.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
+    }
+
+    function renderTelemetryResult(res) {
+      const box = document.getElementById("telemetry-result");
+      if (!box) return;
+      const en = isEn();
+
+      if (!res) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      const m = res.metrics || {};
+      const vBadge = {
+        great: "bg-success/10 border-success/30 text-success",
+        playable: "bg-warning/10 border-warning/30 text-warning",
+        low: "bg-error/10 border-error/30 text-error",
+      }[res.verdict_level] || "bg-surface-container-high border-outline-variant text-on-surface";
+
+      const hasGpuSensor = m.avg_gpu_usage != null || m.max_gpu_temp != null;
+      const loadTempCard = hasGpuSensor
+        ? {
+            label: en ? "GPU Load / Temp" : "Uso / Temp. GPU",
+            value: m.avg_gpu_usage != null ? `${m.avg_gpu_usage}%` : (m.max_gpu_temp != null ? `${m.max_gpu_temp}°C` : "—"),
+            sub: (m.avg_gpu_usage != null && m.max_gpu_temp != null) ? `${en ? "Max" : "Máx"}: ${m.max_gpu_temp}°C` : "",
+          }
+        : {
+            label: en ? "CPU Load / Temp" : "Uso / Temp. CPU",
+            value: m.avg_cpu_usage != null ? `${m.avg_cpu_usage}%` : (m.max_cpu_temp != null ? `${m.max_cpu_temp}°C` : "—"),
+            sub: (m.avg_cpu_usage != null && m.max_cpu_temp != null) ? `${en ? "Max" : "Máx"}: ${m.max_cpu_temp}°C` : "",
+          };
+
+      const vramLabel = res.is_integrated
+        ? (en ? "Allocated VRAM / RAM" : "VRAM Alocada / RAM")
+        : (en ? "Peak VRAM / RAM" : "Pico VRAM / RAM");
+
+      const kpis = [
+        {
+          label: en ? "Real Avg FPS" : "FPS Médio Real",
+          value: m.avg_fps != null ? `${m.avg_fps} FPS` : "—",
+          sub: m.min_fps != null ? `${en ? "Min" : "Mín"}: ${m.min_fps}` : "",
+        },
+        {
+          label: "1% Low FPS",
+          value: m.fps_1_low != null ? `${m.fps_1_low} FPS` : "—",
+          sub: m.fps_01_low != null ? `0.1% Low: ${m.fps_01_low}` : "",
+        },
+        loadTempCard,
+        {
+          label: vramLabel,
+          value: m.max_vram_mb != null ? `${(m.max_vram_mb / 1024).toFixed(1)} GB` : "—",
+          sub: m.max_ram_mb != null ? `RAM: ${(m.max_ram_mb / 1024).toFixed(1)} GB` : "",
+        },
+      ];
+
+      const kpiHtml = kpis.map(k => `
+        <div class="p-3 rounded-lg bg-surface-container border border-outline-variant">
+          <span class="block text-[11px] text-on-surface-variant">${k.label}</span>
+          <strong class="font-mono text-base text-on-surface tabular-nums">${k.value}</strong>
+          ${k.sub ? `<span class="block font-mono text-[11px] text-on-surface-variant mt-0.5">${k.sub}</span>` : ""}
+        </div>
+      `).join("");
+
+      const findingsHtml = (res.findings || []).map(f => {
+        const icon = f.status === "ok" ? "check_circle" : (f.status === "error" ? "error" : "warning");
+        const color = f.status === "ok" ? "text-success" : (f.status === "error" ? "text-error" : "text-warning");
+        const tipsHtml = Array.isArray(f.tips) && f.tips.length
+          ? `<ul class="list-disc list-inside flex flex-col gap-1 text-xs text-on-surface-variant leading-relaxed mt-1">${f.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`
+          : "";
+        return `
+          <div class="p-3.5 rounded-lg bg-surface-container border border-outline-variant flex items-start gap-3">
+            <span class="material-symbols-outlined text-[19px] ${color} shrink-0 mt-0.5">${icon}</span>
+            <div class="flex flex-col gap-1">
+              <strong class="text-xs font-semibold text-on-surface">${escapeHtml(f.title)}</strong>
+              <p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(f.detail)}</p>
+              ${f.action ? `
+                <p class="text-xs text-on-electric-blue-muted font-medium mt-0.5">
+                  → ${escapeHtml(f.action)}
+                </p>
+              ` : ""}
+              ${tipsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-outline-variant">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full border font-mono text-xs ${vBadge}">${escapeHtml(res.verdict)}</span>
+            <span class="font-mono text-[11px] text-on-surface-variant">${escapeHtml(m.source || "")}${m.samples ? ` · ${m.samples} ${en ? "samples" : "amostras"}` : ""}</span>
+          </div>
+          <button type="button" id="btn-clear-log" class="text-xs text-on-surface-variant hover:text-on-surface underline">
+            ${en ? "Clear log" : "Limpar log"}
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">${kpiHtml}</div>
+
+        <div class="flex flex-col gap-2.5">${findingsHtml}</div>
+      `;
+
+      document.getElementById("btn-clear-log")?.addEventListener("click", () => {
+        lastTelemetryResult = null;
+        const input = document.getElementById("telemetry-file-input");
+        if (input) input.value = "";
+        renderTelemetryResult(null);
+      });
     }
 
     async function initReport() {
-      const rig = RigStore.load();
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("game")) {
-        rig.game_slug = params.get("game");
-        RigStore.save(rig);
-      }
-
-      document.getElementById("nav-rig").textContent = RigStore.formatSummary(rig);
-      document.getElementById("nav-dot").className = rig.gpu_id ? "w-2 h-2 rounded-full bg-success" : "w-2 h-2 rounded-full bg-outline";
+      activeRig = resolveRigAndTarget();
+      syncNavbarRig();
 
       const root = document.getElementById("report-root");
-      if (!rig.gpu_id) {
+      if (!activeRig.gpu_id) {
+        lastReportData = null;
         root.innerHTML = `
           <div class="p-10 rounded-2xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-4">
             <span class="material-symbols-outlined text-4xl text-on-surface-variant">memory</span>
-            <h1 class="text-xl font-semibold">Nenhum hardware configurado ainda</h1>
-            <p class="text-sm text-on-surface-variant max-w-md">Selecione sua GPU e memória RAM na tela inicial para gerar o relatório de desempenho e configurações do jogo.</p>
-            <a href="/" class="px-5 py-2.5 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm hover:bg-electric-blue-hover">Configurar Meu PC</a>
+            <h1 class="text-xl font-semibold">${isEn() ? "No hardware configured yet" : "Nenhum hardware configurado ainda"}</h1>
+            <p class="text-sm text-on-surface-variant max-w-md">${isEn() ? "Select your GPU and RAM on the home screen to generate the game performance and settings report." : "Selecione sua GPU e memória RAM na tela inicial para gerar o relatório de desempenho e configurações do jogo."}</p>
+            <a href="/" class="px-5 py-2.5 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm hover:bg-electric-blue-hover">${isEn() ? "Configure My PC" : "Configurar Meu PC"}</a>
           </div>
         `;
         return;
@@ -115,19 +562,50 @@
       const res = await fetch("/api/evaluate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(rig),
+        body: JSON.stringify({
+          ...activeRig,
+          lang: isEn() ? "en" : "pt",
+          fps_target: activeTarget,
+        }),
       });
       if (!res.ok) {
-        root.innerHTML = `<div class="p-8 rounded-2xl bg-surface-container border border-error/40 text-error">Erro ao gerar relatório. Verifique se o jogo e a GPU são válidos.</div>`;
+        lastReportData = null;
+        root.innerHTML = `<div class="p-8 rounded-2xl bg-surface-container border border-error/40 text-error">${isEn() ? "Error generating report. Check if the game and GPU are valid." : "Erro ao gerar relatório. Verifique se o jogo e a GPU são válidos."}</div>`;
         return;
       }
       const data = await res.json();
+      lastReportData = data;
       document.title = `Can I Tune It — ${data.game}`;
       renderReport(data);
     }
 
     function renderReport(data) {
+      const en = isEn();
       const root = document.getElementById("report-root");
+
+      // Inicializa metadados e estado do Simulador de Configurações em Tempo Real
+      const settingsEntries = Object.entries(data.settings || {});
+      const settingsMetaMap = {};
+      const normalizedSettings = {};
+      for (const [k, v] of settingsEntries) {
+        const meta = getSettingMeta(k, v, en, settingsEntries.length);
+        settingsMetaMap[k] = meta;
+        normalizedSettings[k] = meta.normalized;
+      }
+
+      baseSimState = {
+        fps: Number(data.estimated_fps || 30),
+        resolution: normalizeResolution(data.resolution),
+        upscaler: normalizeUpscaler(data.upscaler),
+        settings: { ...normalizedSettings },
+      };
+      currentSimState = {
+        resolution: baseSimState.resolution,
+        upscaler: baseSimState.upscaler,
+        settings: { ...baseSimState.settings },
+      };
+      currentSimFps = baseSimState.fps;
+
       const badgeStyles = {
         great: "bg-success/10 border-success/30 text-success",
         playable: "bg-warning/10 border-warning/30 text-warning",
@@ -138,14 +616,80 @@
         ? "text-success"
         : (data.verdict_level === "playable" ? "text-warning" : "text-error");
 
-      const settingsRows = Object.entries(data.settings).map(([k, v]) => `
-        <tr class="hover:bg-surface-container-low/60 transition-colors">
-          <td class="px-6 py-3 text-sm text-on-surface">${k}</td>
-          <td class="px-4 py-3 text-right">
-            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-electric-blue-muted border border-electric-blue/30 font-mono text-xs text-on-electric-blue-muted">${v}</span>
-          </td>
-        </tr>
+      const steamEstimateBannerHtml = data.is_steam_estimate ? `
+        <div class="pt-3 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2.5">
+          <div class="inline-flex items-center gap-2 text-xs text-on-surface-variant">
+            <span class="material-symbols-outlined text-[16px] text-on-electric-blue-muted shrink-0">info</span>
+            <span>${en
+              ? "Estimate based on official Steam requirements — real-world optimization may vary."
+              : "Estimativa baseada nos requisitos oficiais da Steam — a otimização real pode variar."}</span>
+          </div>
+          <button id="btn-scroll-telemetry" type="button" class="text-xs font-medium text-on-electric-blue-muted hover:underline shrink-0 cursor-pointer">
+            ${en ? "Upload Afterburner log for real results ↓" : "Enviar log do Afterburner para resultado real ↓"}
+          </button>
+        </div>
+      ` : "";
+
+      const sharedBannerHtml = isSharedLink ? `
+        <div class="w-full rounded-xl bg-electric-blue-muted/40 border border-electric-blue/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex items-center gap-2 text-xs text-on-electric-blue-muted">
+            <span class="material-symbols-outlined text-[16px]">link</span>
+            <span>${en ? "Viewing a shared PC report. Your saved PC was not overwritten." : "Visualizando um relatório compartilhado. Seu PC salvo não foi alterado."}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-save-shared" type="button" class="px-2.5 py-1 rounded-md bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
+              ${en ? "Save as My PC" : "Salvar como Meu PC"}
+            </button>
+            <a href="/report?game=${encodeURIComponent(data.game_slug)}" class="px-2.5 py-1 rounded-md bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue transition-colors">
+              ${en ? "Back to My PC" : "Voltar pro Meu PC"}
+            </a>
+          </div>
+        </div>
+      ` : "";
+
+      const resButtonsHtml = RESOLUTION_OPTIONS.map(r => `
+        <button type="button" data-sim-res="${r.value}" class="sim-res-btn px-2.5 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer">
+          ${r.label}
+        </button>
       `).join("");
+
+      const upscalerButtonsHtml = UPSCALER_OPTIONS.map(u => `
+        <button type="button" data-sim-up="${u.id}" class="sim-up-btn px-2.5 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer">
+          ${en ? u.labelEn : u.labelPt}
+        </button>
+      `).join("");
+
+      const settingsRows = settingsEntries.map(([k]) => {
+        const meta = settingsMetaMap[k];
+        const controlsHtml = meta.options
+          ? `<div class="inline-flex flex-wrap justify-end gap-1">
+              ${meta.options.map(opt => `
+                <button
+                  type="button"
+                  data-sim-key="${escapeHtml(k)}"
+                  data-sim-val="${escapeHtml(opt)}"
+                  class="sim-setting-btn px-2.5 py-1 rounded-md border font-mono text-[11px] transition-colors cursor-pointer"
+                >${escapeHtml(opt)}</button>
+              `).join("")}
+            </div>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-electric-blue-muted border border-electric-blue/30 font-mono text-xs text-on-electric-blue-muted">${escapeHtml(meta.normalized)}</span>`;
+
+        const impactTagHtml = meta.impactLabel
+          ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded border font-mono text-[10px] ${meta.impactTone}">${meta.impactLabel}</span>`
+          : "";
+
+        return `
+          <tr class="hover:bg-surface-container-low/60 transition-colors">
+            <td class="px-6 py-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm text-on-surface font-medium">${escapeHtml(k)}</span>
+                ${impactTagHtml}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-right">${controlsHtml}</td>
+          </tr>
+        `;
+      }).join("");
 
       const checksHtml = data.health_checks.map(h => {
         const icon = h.status === "ok" ? "check_circle" : "warning";
@@ -161,123 +705,233 @@
         `;
       }).join("");
 
-      const formatBRL = (val) => val != null
-        ? Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
-        : null;
+      const tierLabels = en
+        ? { entry: "Entry", mid: "Mid-range", high: "High-end" }
+        : { entry: "Entrada", mid: "Intermediário", high: "Alto desempenho" };
 
-      const upgradesHtml = data.upgrades.length ? data.upgrades.map(u => {
-        const price = formatBRL(u.price_brl);
-        const links = (u.store_links && u.store_links.length)
-          ? u.store_links
-          : [{ store: u.best_store || "Ver oferta", badge: u.seller_badge || "", url: u.affiliate_url }];
-
-        const storeButtons = links.map(l => `
-          <a href="${l.url}" target="_blank" rel="noopener noreferrer"
-             title="${l.badge || l.store}"
-             class="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded-md bg-surface-container-high border border-outline-variant text-[11px] font-medium text-on-surface hover:border-electric-blue hover:text-on-electric-blue-muted transition-colors">
-            <span class="truncate">${l.store}</span>
-            <span class="material-symbols-outlined text-[13px] shrink-0">open_in_new</span>
-          </a>
-        `).join("");
+      const upgradesHtml = data.upgrades.length ? data.upgrades.map((u, idx) => {
+        const cat = (u.category || "").toLowerCase();
+        const canSimulate = Boolean(u.rig_patch || ["gpu", "cpu", "ram", "ssd"].includes(cat));
+        const searchTerm = u.search_term || u.product_name || "";
+        const friendlyTier = u.tier ? (tierLabels[String(u.tier).toLowerCase()] || u.tier) : "";
 
         return `
           <article class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-2.5 hover:border-outline transition-colors">
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex flex-col gap-0.5 min-w-0">
-                <span class="font-mono text-[10px] uppercase tracking-wider text-on-electric-blue-muted">
-                  ${(u.category || "upgrade").toUpperCase()} · ${u.seller_badge || "Loja confiável"}
-                </span>
-                <h3 class="font-mono text-[13px] text-on-surface leading-snug">${u.product_name}</h3>
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-on-electric-blue-muted">
+                ${(u.category || "upgrade").toUpperCase()}${friendlyTier ? ` · ${friendlyTier}` : ""}
+              </span>
+              <h3 class="font-mono text-[13px] font-semibold text-on-surface leading-snug">${u.product_name}</h3>
+            </div>
+
+            ${u.reason ? `
+              <div class="flex flex-col gap-0.5">
+                <span class="text-[11px] font-semibold text-on-surface">${en ? "Why this upgrade:" : "Por que recomendamos:"}</span>
+                <p class="text-xs text-on-surface-variant leading-relaxed">${u.reason}</p>
               </div>
-              ${price ? `<span class="shrink-0 font-mono text-xs font-semibold text-success tabular-nums">~${price}</span>` : ""}
-            </div>
-            ${u.reason ? `<p class="text-xs text-on-surface-variant leading-relaxed">${u.reason}</p>` : ""}
-            <div class="grid grid-cols-3 gap-1.5 pt-1">
-              ${storeButtons}
-            </div>
+            ` : ""}
+
+            ${searchTerm ? `
+              <div class="rounded-md bg-surface-container border border-outline-variant p-2.5 flex flex-col gap-1.5">
+                <span class="text-[11px] font-semibold text-on-surface inline-flex items-center gap-1">
+                  <span class="material-symbols-outlined text-[14px] text-on-electric-blue-muted">search</span>
+                  <span>${en ? "How to search for this part:" : "Como pesquisar essa peça:"}</span>
+                </span>
+                <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded bg-surface-container-low border border-outline-variant">
+                  <code class="font-mono text-[11px] text-on-electric-blue-muted truncate">${escapeHtml(searchTerm)}</code>
+                  <button type="button" data-copy-term="${escapeHtml(searchTerm)}" class="copy-term-btn shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high border border-outline-variant text-[10px] font-medium text-on-surface hover:border-electric-blue transition-colors">
+                    <span class="material-symbols-outlined text-[13px]">content_copy</span>
+                    <span class="copy-term-label">${en ? "Copy" : "Copiar"}</span>
+                  </button>
+                </div>
+                ${u.search_tip ? `<p class="text-[11px] text-on-surface-variant leading-relaxed">${u.search_tip}</p>` : ""}
+              </div>
+            ` : ""}
+
+            ${canSimulate ? `
+              <button type="button" data-sim-idx="${idx}" class="sim-upgrade-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-electric-blue-muted/70 border border-electric-blue/35 text-on-electric-blue-muted text-xs font-medium hover:border-electric-blue transition-colors">
+                <span class="material-symbols-outlined text-[15px]">speed</span>
+                <span>${en ? "Simulate FPS (Before vs. After)" : "Simular FPS (Antes vs. Depois)"}</span>
+              </button>
+              <button
+                type="button"
+                data-wl-cat="${escapeHtml((u.category || 'GPU').toUpperCase())}"
+                data-wl-name="${escapeHtml(u.product_name || '')}"
+                class="save-wishlist-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-surface-container border border-outline-variant text-on-surface text-xs font-medium hover:border-electric-blue transition-colors"
+              >
+                <span class="material-symbols-outlined text-[15px] text-on-electric-blue-muted">bookmark_add</span>
+                <span class="wl-btn-label">${en ? "Save to Wishlist" : "Salvar na Lista de Desejos"}</span>
+              </button>
+              <div id="sim-result-${idx}" class="hidden rounded-md bg-surface-container border border-electric-blue/30 p-2.5 font-mono text-xs flex-col gap-1"></div>
+            ` : ""}
           </article>
         `;
       }).join("") : `
         <div class="p-4 rounded-lg bg-success/10 border border-success/30 text-xs text-success">
-          Seu setup já atende bem aos requisitos recomendados deste jogo — nenhum upgrade urgente necessário.
+          ${en ? "Your setup already meets the recommended requirements for this game — no urgent upgrade needed." : "Seu setup já atende bem aos requisitos recomendados deste jogo — nenhum upgrade urgente necessário."}
         </div>
       `;
 
       root.innerHTML = `
-        <!-- 1. Barra Resumo do Rig -->
-        <section class="w-full rounded-xl bg-surface-container border border-outline-variant px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs text-on-surface-variant pr-1">Rig Ativo:</span>
-            <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.gpu_name}</span>
-            ${data.rig_summary.cpu_name ? `<span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.cpu_name}</span>` : ""}
-            ${data.rig_summary.motherboard_name ? `<span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.motherboard_name}</span>` : ""}
-            <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.ram_label}</span>
-            <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.has_ssd ? "SSD" : "HDD"}</span>
-          </div>
-          <a href="/" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium hover:border-electric-blue transition-colors">
-            <span class="material-symbols-outlined text-[15px]">edit</span>
-            Editar PC
-          </a>
-        </section>
+        ${sharedBannerHtml}
 
-        <!-- 2. Header de Veredito + KPIs -->
-        <section class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 card-ambient">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div class="w-full sm:w-44 aspect-video rounded-lg overflow-hidden border border-outline-variant bg-surface-container-high shrink-0">
-              ${steamCover(data.steam_appid, data.game)}
+        <!-- 1. Barra Resumo do Rig + Troca Rápida de Jogo + Compartilhar -->
+        <section class="relative z-20 w-full rounded-xl bg-surface-container border border-outline-variant px-4 py-3 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs text-on-surface-variant pr-1">${en ? "Active Rig:" : "Rig Ativo:"}</span>
+              <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.gpu_name}</span>
+              ${data.rig_summary.cpu_name ? `<span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.cpu_name}</span>` : ""}
+              ${data.rig_summary.motherboard_name ? `<span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.motherboard_name}</span>` : ""}
+              <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.ram_label}</span>
+              <span class="px-2.5 py-1 rounded-md bg-surface-container-low border border-outline-variant font-mono text-xs">${data.rig_summary.has_ssd ? "SSD" : "HDD"}</span>
             </div>
-            <div class="flex flex-col items-start gap-2">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-xs ${badgeStyles}">${data.verdict}</span>
-              <h1 class="text-2xl font-bold tracking-tight">${data.game}</h1>
-              <p class="text-xs text-on-surface-variant">
-                ${data.exact_profile ? "Perfil verificado exatamente para esta GPU" : "Perfil calibrado dinamicamente para o tier do seu hardware"}
-              </p>
+            <div class="flex items-center gap-2">
+              <button id="btn-share" type="button" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/40 text-on-electric-blue-muted text-xs font-medium hover:border-electric-blue transition-colors">
+                <span class="material-symbols-outlined text-[15px]">share</span>
+                <span id="share-txt">${en ? "Share Report" : "Compartilhar"}</span>
+              </button>
+              <a href="/" class="inline-flex items-center gap-1.5 px-3 h-8 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium hover:border-electric-blue transition-colors">
+                <span class="material-symbols-outlined text-[15px]">edit</span>
+                <span>${en ? "Edit PC" : "Editar PC"}</span>
+              </a>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[500px]">
-            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
-              <span class="block text-xs text-on-surface-variant">FPS Estimado</span>
-              <strong class="font-mono text-lg ${fpsColor} tabular-nums">~${data.estimated_fps} FPS</strong>
+          <!-- Troca Rápida de Jogo (Catálogo + Steam) -->
+          <div class="pt-2.5 border-t border-outline-variant flex flex-wrap items-center justify-between gap-2.5">
+            <div id="quick-switch-wrapper" class="relative flex-1 min-w-[240px] max-w-md">
+              <span class="material-symbols-outlined text-[17px] text-on-surface-variant absolute left-3 top-2 pointer-events-none">sports_esports</span>
+              <input
+                id="quick-game-input"
+                type="search"
+                autocomplete="off"
+                placeholder="${en ? "Test another game on this PC (catalog or Steam)..." : "Testar outro jogo neste PC (catálogo ou Steam)..."}"
+                class="w-full h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-9 pr-3 text-xs text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue"
+              >
+              <div id="quick-game-dropdown" class="hidden absolute left-0 right-0 top-10 z-40 rounded-xl bg-surface-container border border-outline-variant shadow-xl max-h-80 overflow-y-auto divide-y divide-outline-variant"></div>
             </div>
-            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
-              <span class="block text-xs text-on-surface-variant">Resolução</span>
-              <strong class="font-mono text-base tabular-nums">${data.resolution}</strong>
-            </div>
-            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
-              <span class="block text-xs text-on-surface-variant">API Gráfica</span>
-              <strong class="font-mono text-base">${data.graphics_api}</strong>
-            </div>
-            <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
-              <span class="block text-xs text-on-surface-variant">Upscaler</span>
-              <strong class="font-mono text-xs text-on-electric-blue-muted">${data.upscaler}</strong>
-            </div>
+            <a href="/games" class="inline-flex items-center gap-1 text-xs font-medium text-on-electric-blue-muted hover:underline shrink-0">
+              <span>${en ? "Browse full catalog" : "Ver catálogo completo"}</span>
+              <span class="material-symbols-outlined text-[15px]">arrow_forward</span>
+            </a>
           </div>
         </section>
 
-        <!-- 3. Duas Colunas: Settings (esquerda) + Saúde & Upgrades (direita) -->
+        <!-- 2. Header de Veredito + Alvo de FPS + KPIs (atualizados em tempo real) -->
+        <section class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-5 card-ambient">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+              <div class="w-full sm:w-44 aspect-video rounded-lg overflow-hidden border border-outline-variant bg-surface-container-high shrink-0">
+                ${steamCover(data.steam_appid, data.game)}
+              </div>
+              <div class="flex flex-col items-start gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="verdict-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-xs ${badgeStyles}">${data.verdict}</span>
+                  <span id="custom-sim-pill" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-electric-blue/40 bg-electric-blue-muted font-mono text-[10px] text-on-electric-blue-muted">
+                    ${en ? "LIVE SIMULATION" : "SIMULAÇÃO AO VIVO"}
+                  </span>
+                </div>
+                <h1 class="text-2xl font-bold tracking-tight">${data.game}</h1>
+                <p class="text-xs text-on-surface-variant">
+                  ${data.exact_profile
+                    ? (en ? "Verified profile specifically for this GPU" : "Perfil verificado exatamente para esta GPU")
+                    : (en ? "Settings tailored to your hardware level and target FPS" : "Configuração ajustada para o nível do seu hardware e alvo de FPS")}
+                </p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 lg:min-w-[520px]">
+              <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <span class="block text-xs text-on-surface-variant">${en ? "Estimated FPS" : "FPS Estimado"}</span>
+                <div class="flex items-baseline gap-1.5 flex-wrap">
+                  <strong id="kpi-fps-value" class="font-mono text-lg ${fpsColor} tabular-nums">~${data.estimated_fps} FPS</strong>
+                  <span id="kpi-fps-delta" class="hidden font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded"></span>
+                </div>
+              </div>
+              <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <span class="block text-xs text-on-surface-variant">${en ? "Resolution" : "Resolução"}</span>
+                <strong id="kpi-resolution-value" class="font-mono text-base tabular-nums">${data.resolution}</strong>
+              </div>
+              <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <span class="block text-xs text-on-surface-variant">${en ? "Graphics API" : "API Gráfica"}</span>
+                <strong class="font-mono text-base">${data.graphics_api}</strong>
+              </div>
+              <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
+                <span class="block text-xs text-on-surface-variant">Upscaler</span>
+                <strong id="kpi-upscaler-value" class="font-mono text-xs text-on-electric-blue-muted">${data.upscaler}</strong>
+              </div>
+            </div>
+          </div>
+
+          ${steamEstimateBannerHtml}
+        </section>
+
+        <!-- 3. Duas Colunas: Simulador de Settings + Telemetria Real (esquerda) | Saúde & Upgrades (direita) -->
         <div class="grid grid-cols-1 lg:grid-cols-[1.8fr_1fr] gap-6 items-start">
           <div class="flex flex-col gap-6">
             <section class="bg-surface-container border border-outline-variant rounded-2xl overflow-hidden">
               <div class="px-6 py-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 class="text-lg font-semibold">Configurações Recomendadas no Menu</h2>
-                  <p class="text-xs text-on-surface-variant">Ajuste cada opção abaixo dentro do jogo para estabilidade de frametime</p>
+                  <div class="inline-flex items-center gap-2">
+                    <h2 class="text-lg font-semibold">${en ? "Interactive Settings Simulator" : "Simulador Interativo de Configurações"}</h2>
+                  </div>
+                  <p class="text-xs text-on-surface-variant">
+                    ${en
+                      ? "Tweak resolution, upscaler, and graphics below to see estimated FPS update live"
+                      : "Altere resolução, upscaler e gráficos abaixo para ver o FPS provável mudar em tempo real"}
+                  </p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <button id="btn-reset-settings" type="button" class="hidden inline-flex items-center gap-1 px-2.5 h-9 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-medium text-on-surface-variant hover:text-on-surface hover:border-outline transition-colors">
+                    <span class="material-symbols-outlined text-[15px]">restart_alt</span>
+                    <span>${en ? "Reset" : "Restaurar"}</span>
+                  </button>
                   <button id="btn-copy" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium hover:border-electric-blue">
                     <span class="material-symbols-outlined text-[16px]">content_copy</span>
-                    <span id="copy-txt">Copiar Settings</span>
+                    <span id="copy-txt">${en ? "Copy Settings" : "Copiar Settings"}</span>
                   </button>
                   <button id="btn-export" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-electric-blue-muted border border-electric-blue/40 text-on-electric-blue-muted text-xs font-medium hover:border-electric-blue">
                     <span class="material-symbols-outlined text-[16px]">code</span>
-                    <span>Exportar .ini</span>
+                    <span>${en ? "Export .ini" : "Exportar .ini"}</span>
+                  </button>
+                  <button id="btn-publish-forum" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
+                    <span class="material-symbols-outlined text-[16px]">forum</span>
+                    <span>${en ? "Post to Forum" : "Publicar no Fórum"}</span>
                   </button>
                 </div>
               </div>
+
+              <!-- Controles de Resolução & Upscaler -->
+              <div class="px-6 py-3.5 bg-surface-container-low/70 border-b border-outline-variant flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-on-surface-variant inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-on-electric-blue-muted">monitor</span>
+                    <span>${en ? "Resolution" : "Resolução"}</span>
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">${resButtonsHtml}</div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-medium text-on-surface-variant inline-flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[15px] text-on-electric-blue-muted">auto_fix_high</span>
+                    <span>Upscaler (FSR / DLSS)</span>
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">${upscalerButtonsHtml}</div>
+                </div>
+              </div>
+
+              <!-- Alerta Dinâmico de VRAM -->
+              <div id="vram-sim-warning" class="hidden mx-6 mt-3 p-3 rounded-lg bg-warning/10 border border-warning/35 flex items-start gap-2.5 text-xs text-warning">
+                <span class="material-symbols-outlined text-[17px] shrink-0 mt-0.5">warning</span>
+                <span id="vram-sim-warning-text"></span>
+              </div>
+
               <table class="w-full text-left border-collapse">
                 <thead class="bg-surface-container-low border-b border-outline-variant text-xs text-on-surface-variant">
-                  <tr><th class="px-6 py-2.5 font-medium">Opção do Menu</th><th class="px-4 py-2.5 font-medium text-right">Valor Sugerido</th></tr>
+                  <tr>
+                    <th class="px-6 py-2.5 font-medium">${en ? "Menu Option & Impact" : "Opção do Menu e Impacto"}</th>
+                    <th class="px-4 py-2.5 font-medium text-right">${en ? "Interactive Level" : "Nível (Clique para testar)"}</th>
+                  </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant">${settingsRows}</tbody>
               </table>
@@ -288,46 +942,463 @@
                 <span class="material-symbols-outlined text-[18px]">tips_and_updates</span>
               </span>
               <div>
-                <h3 class="text-sm font-semibold text-on-electric-blue-muted mb-1">Dica Técnica de Otimização</h3>
+                <h3 class="text-sm font-semibold text-on-electric-blue-muted mb-1">${en ? "Technical Optimization Tip" : "Dica Técnica de Otimização"}</h3>
                 <p class="text-sm text-on-surface-variant">${data.tweaks_notes}</p>
               </div>
             </aside>
+
+            <!-- Diagnóstico de Telemetria Real (MSI Afterburner / RTSS) -->
+            <section id="telemetry-section" class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-4 scroll-mt-20">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div class="inline-flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] text-on-electric-blue-muted">monitoring</span>
+                    <h2 class="text-lg font-semibold">${en ? "Real-World Telemetry Diagnosis (Afterburner / RTSS)" : "Diagnóstico de Telemetria Real (Afterburner / RTSS)"}</h2>
+                  </div>
+                  <p class="text-xs text-on-surface-variant mt-1">
+                    ${en
+                      ? "Upload your MSI Afterburner (.hml) or RivaTuner Statistics Server (Benchmark.txt) log to diagnose how your PC actually behaved in-game and why."
+                      : "Envie o arquivo gerado pelo MSI Afterburner (.hml) ou RivaTuner Statistics Server (Benchmark.txt) para analisar como seu PC se comportou na prática e por quê."}
+                  </p>
+                </div>
+
+                <label for="telemetry-file-input" class="cursor-pointer inline-flex items-center gap-2 px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors shrink-0">
+                  <span class="material-symbols-outlined text-[16px]">upload_file</span>
+                  <span>${en ? "Upload .hml / .txt Log" : "Enviar Log (.hml / .txt)"}</span>
+                </label>
+                <input id="telemetry-file-input" type="file" accept=".hml,.txt,.csv" class="hidden">
+              </div>
+
+              <div class="rounded-lg bg-surface-container-low border border-outline-variant p-3.5 text-xs text-on-surface-variant flex flex-col gap-2">
+                <span class="font-semibold text-on-surface">${en ? "How to record a log:" : "Como gerar o arquivo:"}</span>
+                <ol class="list-decimal list-inside flex flex-col gap-1.5 leading-relaxed">
+                  ${en ? `
+                    <li>Install <strong>MSI Afterburner</strong> keeping <strong>RivaTuner Statistics Server (RTSS)</strong> checked.</li>
+                    <li>In <strong>Afterburner → Settings → Monitoring</strong>, enable <em>"Log history to file"</em> (<code class="font-mono text-on-electric-blue-muted">HardwareMonitoring.hml</code>) — or use RTSS Benchmark hotkeys (<code class="font-mono text-on-electric-blue-muted">Benchmark.txt</code>).</li>
+                    <li>Play for <strong>5–10 minutes</strong> and upload the generated file above.</li>
+                  ` : `
+                    <li>Instale o <strong>MSI Afterburner</strong> mantendo o <strong>RivaTuner Statistics Server (RTSS)</strong> marcado.</li>
+                    <li>No <strong>Afterburner → Configurações → Monitoramento</strong>, ative <em>"Salvar histórico em arquivo"</em> (<code class="font-mono text-on-electric-blue-muted">HardwareMonitoring.hml</code>) ou use as teclas de Benchmark do RTSS (<code class="font-mono text-on-electric-blue-muted">Benchmark.txt</code>).</li>
+                    <li>Jogue por <strong>5–10 minutos</strong> e envie o arquivo gerado no botão acima.</li>
+                  `}
+                </ol>
+              </div>
+
+              <div id="telemetry-status" class="hidden text-xs font-mono"></div>
+              <div id="telemetry-result" class="hidden flex-col gap-4"></div>
+            </section>
+
+            <!-- Testes Reais da Comunidade -->
+            <section class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[20px] text-on-electric-blue-muted">groups</span>
+                    <h2 class="text-lg font-semibold text-on-surface">${en ? "Real Community Tests for this Game" : "Testes reais da comunidade neste jogo"}</h2>
+                  </div>
+                  <p class="text-xs text-on-surface-variant">
+                    ${en ? "Benchmarks and settings shared by players with the same or similar GPU." : "Benchmarks e ajustes publicados por jogadores com a mesma GPU ou desempenho parecido."}
+                  </p>
+                </div>
+                <a href="/forum?game=${encodeURIComponent(data.game_slug)}" class="text-xs font-medium text-on-electric-blue-muted hover:underline">
+                  ${en ? "View all in Forum →" : "Ver todos no Fórum →"}
+                </a>
+              </div>
+
+              <div id="community-reports-box" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-on-surface-variant">
+                ${en ? "Loading community tests..." : "Carregando testes da comunidade..."}
+              </div>
+            </section>
           </div>
 
           <div class="flex flex-col gap-6">
             <section class="bg-surface-container border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5">
-              <h2 class="text-lg font-semibold">Gargalos &amp; Saúde do PC</h2>
+              <h2 class="text-lg font-semibold">${en ? "Bottlenecks &amp; PC Health" : "Gargalos &amp; Saúde do PC"}</h2>
               <ul class="flex flex-col gap-2.5">${checksHtml}</ul>
             </section>
 
             <section class="bg-surface-container border border-outline-variant rounded-2xl p-5 flex flex-col gap-3.5">
-              <h2 class="text-lg font-semibold">Upgrades Compatíveis</h2>
+              <h2 class="text-lg font-semibold">${en ? "Compatible Upgrades" : "Upgrades Compatíveis"}</h2>
               <div class="flex flex-col gap-2.5">${upgradesHtml}</div>
             </section>
           </div>
         </div>
       `;
 
+      // --- Troca Rápida de Jogo (Catálogo local + Steam) ---
+      const quickInput = document.getElementById("quick-game-input");
+      const quickDropdown = document.getElementById("quick-game-dropdown");
+
+      function renderQuickDropdown(localMatches, steamMatches, loadingSteam) {
+        const rows = [];
+
+        localMatches.slice(0, 8).forEach(g => {
+          const isCurrent = g.slug === data.game_slug;
+          rows.push(`
+            <button
+              type="button"
+              data-quick-slug="${escapeHtml(g.slug)}"
+              class="quick-game-item w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-surface-container-high transition-colors ${isCurrent ? "bg-electric-blue-muted/30" : ""}"
+            >
+              <div class="w-14 aspect-video rounded overflow-hidden bg-surface-container-high border border-outline-variant shrink-0">
+                ${steamCover(g.steam_appid, g.title)}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-xs font-medium text-on-surface truncate">${escapeHtml(g.title)}</div>
+                <div class="text-[10px] text-on-surface-variant font-mono">
+                  ${isCurrent ? (en ? "Current report" : "Relatório atual") : (en ? "In catalog" : "No catálogo")}
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[15px] text-on-surface-variant shrink-0">chevron_right</span>
+            </button>
+          `);
+        });
+
+        if (loadingSteam) {
+          rows.push(`
+            <div class="px-3 py-2.5 text-[11px] font-mono text-on-surface-variant flex items-center gap-2">
+              <span class="material-symbols-outlined text-[15px] text-on-electric-blue-muted">cloud_download</span>
+              <span>${en ? "Searching Steam..." : "Buscando na Steam..."}</span>
+            </div>
+          `);
+        } else if (steamMatches.length) {
+          steamMatches.slice(0, 6).forEach(g => {
+            rows.push(`
+              <button
+                type="button"
+                data-quick-appid="${escapeHtml(g.steam_appid)}"
+                class="quick-steam-item w-full px-3 py-2 flex items-center gap-2.5 text-left hover:bg-surface-container-high transition-colors"
+              >
+                <div class="w-14 aspect-video rounded overflow-hidden bg-surface-container-high border border-electric-blue/35 shrink-0">
+                  ${steamCover(g.steam_appid, g.title)}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-medium text-on-surface truncate">${escapeHtml(g.title)}</div>
+                  <div class="text-[10px] text-on-electric-blue-muted font-mono">
+                    ${en ? "Steam · click to import & test" : "Steam · clique para importar e testar"}
+                  </div>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-electric-blue-muted border border-electric-blue/35 font-mono text-[10px] text-on-electric-blue-muted shrink-0">Steam</span>
+              </button>
+            `);
+          });
+        }
+
+        if (!rows.length) {
+          quickDropdown.innerHTML = `<div class="px-3 py-3 text-xs text-on-surface-variant text-center">${en ? "No games found." : "Nenhum jogo encontrado."}</div>`;
+        } else {
+          quickDropdown.innerHTML = rows.join("");
+        }
+        quickDropdown.classList.remove("hidden");
+      }
+
+      async function handleQuickSearch(rawTerm) {
+        const term = (rawTerm || "").trim().toLowerCase();
+        const allLocal = await ensureLocalGamesLoaded();
+        const localMatches = term
+          ? allLocal.filter(g => (g.title || "").toLowerCase().includes(term))
+          : allLocal;
+
+        if (term.length < 2) {
+          renderQuickDropdown(localMatches, [], false);
+          return;
+        }
+
+        renderQuickDropdown(localMatches, [], true);
+        clearTimeout(quickSearchTimer);
+        quickSearchTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/games/search?q=${encodeURIComponent(term)}`);
+            if (!res.ok) throw new Error();
+            const items = (await res.json()).filter(i => !i.in_db);
+            if ((quickInput?.value || "").trim().toLowerCase() === term) {
+              renderQuickDropdown(localMatches, items, false);
+            }
+          } catch {
+            renderQuickDropdown(localMatches, [], false);
+          }
+        }, 280);
+      }
+
+      quickInput?.addEventListener("focus", () => handleQuickSearch(quickInput.value));
+      quickInput?.addEventListener("input", (e) => handleQuickSearch(e.target.value));
+      quickInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          quickDropdown.classList.add("hidden");
+          quickInput.blur();
+        }
+      });
+
+      quickDropdown?.addEventListener("click", async (e) => {
+        const localBtn = e.target.closest("button.quick-game-item");
+        if (localBtn) {
+          const slug = localBtn.dataset.quickSlug;
+          quickDropdown.classList.add("hidden");
+          if (slug && slug !== data.game_slug) {
+            switchToGameSlug(slug);
+          }
+          return;
+        }
+
+        const steamBtn = e.target.closest("button.quick-steam-item");
+        if (steamBtn) {
+          const appid = steamBtn.dataset.quickAppid;
+          if (!appid) return;
+          steamBtn.disabled = true;
+          steamBtn.classList.add("opacity-60");
+          const sub = steamBtn.querySelector(".text-on-electric-blue-muted");
+          if (sub) sub.textContent = en ? "Importing from Steam..." : "Importando da Steam...";
+
+          try {
+            const res = await fetch(`/api/games/import/steam/${appid}`, { method: "POST" });
+            if (!res.ok) throw new Error();
+            const imported = await res.json();
+            if (Array.isArray(localGamesCache) && !localGamesCache.some(g => g.slug === imported.slug)) {
+              localGamesCache.unshift(imported);
+            }
+            quickDropdown.classList.add("hidden");
+            switchToGameSlug(imported.slug);
+          } catch {
+            steamBtn.disabled = false;
+            steamBtn.classList.remove("opacity-60");
+            if (sub) sub.textContent = en ? "Import failed. Try again." : "Falha ao importar. Tente novamente.";
+          }
+        }
+      });
+
+      // Função que sincroniza os botões do simulador e recalcula o FPS ao vivo
+      function syncLiveSimulator() {
+        const activeBtnCls = "bg-electric-blue text-on-electric-blue border-electric-blue font-semibold";
+        const idleBtnCls = "bg-surface-container-low text-on-surface-variant border-outline-variant hover:text-on-surface hover:border-outline";
+
+        document.querySelectorAll(".sim-res-btn").forEach(btn => {
+          const isActive = btn.dataset.simRes === currentSimState.resolution;
+          btn.className = `sim-res-btn px-2.5 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer ${isActive ? activeBtnCls : idleBtnCls}`;
+        });
+
+        document.querySelectorAll(".sim-up-btn").forEach(btn => {
+          const isActive = btn.dataset.simUp === currentSimState.upscaler;
+          btn.className = `sim-up-btn px-2.5 py-1 rounded-md border font-mono text-xs transition-colors cursor-pointer ${isActive ? activeBtnCls : idleBtnCls}`;
+        });
+
+        document.querySelectorAll(".sim-setting-btn").forEach(btn => {
+          const k = btn.dataset.simKey;
+          const v = btn.dataset.simVal;
+          const isActive = currentSimState.settings[k] === v;
+          btn.className = `sim-setting-btn px-2.5 py-1 rounded-md border font-mono text-[11px] transition-colors cursor-pointer ${isActive ? activeBtnCls : idleBtnCls}`;
+        });
+
+        const baseFactor = computeStateFactor(baseSimState, settingsMetaMap);
+        const simFactor = computeStateFactor(currentSimState, settingsMetaMap);
+        const customized = isStateCustomized();
+
+        let simFps = customized
+          ? baseSimState.fps * (simFactor / Math.max(baseFactor, 0.01))
+          : baseSimState.fps;
+
+        const vramGb = Number(data.rig_summary?.vram_gb || 0);
+        const estVram = estimateVramDemandGb(currentSimState);
+        const vramWarnBox = document.getElementById("vram-sim-warning");
+        const vramWarnTxt = document.getElementById("vram-sim-warning-text");
+
+        if (vramGb > 0 && estVram > vramGb * 0.95) {
+          const overflowRatio = estVram / vramGb;
+          const penalty = overflowRatio > 1.3 ? 0.68 : 0.80;
+          simFps *= penalty;
+          vramWarnTxt.textContent = en
+            ? `VRAM warning: this combination (~${estVram.toFixed(1)}GB estimated) may exceed your GPU's ${vramGb}GB dedicated VRAM, causing heavy stuttering. Lower Texture Quality, Resolution, or Ray Tracing.`
+            : `Aviso de VRAM: esta combinação (~${estVram.toFixed(1)}GB estimados) pode ultrapassar os ${vramGb}GB dedicados da sua GPU e causar engasgos. Reduza Texturas, Resolução ou Ray Tracing.`;
+          vramWarnBox.classList.remove("hidden");
+        } else if (vramGb <= 0 && (currentSimState.resolution === "2560x1440" || currentSimState.resolution === "3840x2160" || Object.values(currentSimState.settings).some(v => String(v).startsWith("On (")))) {
+          vramWarnTxt.textContent = en
+            ? "Integrated graphics tip: 1440p/4K and Ray Tracing heavily strain shared system memory bandwidth."
+            : "Dica para vídeo integrado: 1440p/4K e Ray Tracing sobrecarregam bastante a largura de banda da memória compartilhada.";
+          vramWarnBox.classList.remove("hidden");
+        } else {
+          vramWarnBox.classList.add("hidden");
+        }
+
+        currentSimFps = Math.max(8, Math.min(240, Math.round(simFps)));
+        const diff = currentSimFps - baseSimState.fps;
+
+        const fpsEl = document.getElementById("kpi-fps-value");
+        const deltaEl = document.getElementById("kpi-fps-delta");
+        const resEl = document.getElementById("kpi-resolution-value");
+        const upEl = document.getElementById("kpi-upscaler-value");
+        const resetBtn = document.getElementById("btn-reset-settings");
+        const customPill = document.getElementById("custom-sim-pill");
+        const verdictEl = document.getElementById("verdict-badge");
+
+        const liveColor = currentSimFps >= 55 ? "text-success" : (currentSimFps >= 30 ? "text-warning" : "text-error");
+        fpsEl.className = `font-mono text-lg ${liveColor} tabular-nums`;
+        fpsEl.textContent = `~${currentSimFps} FPS`;
+
+        resEl.textContent = currentSimState.resolution;
+        upEl.textContent = customized ? upscalerDisplayLabel(currentSimState.upscaler, en) : data.upscaler;
+
+        if (customized && diff !== 0) {
+          const sign = diff > 0 ? "+" : "";
+          const dCls = diff > 0 ? "bg-success/15 text-success" : "bg-error/15 text-error";
+          deltaEl.className = `font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded ${dCls}`;
+          deltaEl.textContent = `${sign}${diff} FPS`;
+          deltaEl.classList.remove("hidden");
+        } else {
+          deltaEl.classList.add("hidden");
+        }
+
+        if (customized) {
+          resetBtn.classList.remove("hidden");
+          customPill.classList.remove("hidden");
+          const liveLevel = currentSimFps >= 55 ? "great" : (currentSimFps >= 30 ? "playable" : "low");
+          const liveVerdict = liveLevel === "great"
+            ? (en ? "RUNS SMOOTHLY" : "RODA LISO")
+            : (liveLevel === "playable" ? (en ? "PLAYABLE WITH TWEAKS" : "JOGÁVEL COM AJUSTES") : (en ? "BELOW MINIMUM" : "ABAIXO DO MÍNIMO"));
+          const liveBadgeCls = {
+            great: "bg-success/10 border-success/30 text-success",
+            playable: "bg-warning/10 border-warning/30 text-warning",
+            low: "bg-error/10 border-error/30 text-error",
+          }[liveLevel];
+          verdictEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-xs ${liveBadgeCls}`;
+          verdictEl.textContent = liveVerdict;
+        } else {
+          resetBtn.classList.add("hidden");
+          customPill.classList.add("hidden");
+          verdictEl.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-xs ${badgeStyles}`;
+          verdictEl.textContent = data.verdict;
+        }
+      }
+
+      // Eventos do Simulador em Tempo Real
+      document.querySelectorAll(".sim-res-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentSimState.resolution = btn.dataset.simRes;
+          syncLiveSimulator();
+        });
+      });
+
+      document.querySelectorAll(".sim-up-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentSimState.upscaler = btn.dataset.simUp;
+          syncLiveSimulator();
+        });
+      });
+
+      document.querySelectorAll(".sim-setting-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const k = btn.dataset.simKey;
+          const v = btn.dataset.simVal;
+          currentSimState.settings[k] = v;
+
+          if (settingsMetaMap[k]?.type === "preset") {
+            for (const [otherKey, otherMeta] of Object.entries(settingsMetaMap)) {
+              if (otherKey !== k && (otherMeta.type === "standard" || otherMeta.type === "texture")) {
+                currentSimState.settings[otherKey] = v;
+              }
+            }
+          }
+          syncLiveSimulator();
+        });
+      });
+
+      document.getElementById("btn-reset-settings")?.addEventListener("click", () => {
+        currentSimState = {
+          resolution: baseSimState.resolution,
+          upscaler: baseSimState.upscaler,
+          settings: { ...baseSimState.settings },
+        };
+        syncLiveSimulator();
+      });
+
+      syncLiveSimulator();
+
+      document.getElementById("btn-scroll-telemetry")?.addEventListener("click", () => {
+        document.getElementById("telemetry-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      if (lastTelemetryResult) {
+        renderTelemetryResult(lastTelemetryResult);
+      }
+
+      const fileInput = document.getElementById("telemetry-file-input");
+      fileInput?.addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const statusEl = document.getElementById("telemetry-status");
+        statusEl.classList.remove("hidden", "text-error");
+        statusEl.classList.add("text-on-surface-variant");
+        statusEl.textContent = en ? `Reading ${file.name}...` : `Analisando ${file.name}...`;
+
+        try {
+          const text = await readTextFileSmart(file);
+          const resp = await fetch("/api/analyze-log", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...activeRig,
+              game_slug: data.game_slug,
+              lang: en ? "en" : "pt",
+              filename: file.name,
+              content: text,
+            }),
+          });
+          const payload = await resp.json();
+          if (!resp.ok) {
+            throw new Error(payload.detail || (en ? "Failed to analyze log." : "Falha ao analisar arquivo."));
+          }
+          lastTelemetryResult = payload;
+          statusEl.classList.add("hidden");
+          renderTelemetryResult(payload);
+        } catch (err) {
+          statusEl.classList.remove("hidden", "text-on-surface-variant");
+          statusEl.classList.add("text-error");
+          statusEl.textContent = err.message || (en ? "Error reading file." : "Erro ao ler arquivo.");
+        }
+      });
+
+      document.getElementById("btn-share").addEventListener("click", () => {
+        const shareUrl = buildShareUrl(activeRig, data.game_slug, activeTarget);
+        navigator.clipboard?.writeText(shareUrl);
+        const lbl = document.getElementById("share-txt");
+        lbl.textContent = en ? "Link copied!" : "Link copiado!";
+        setTimeout(() => { lbl.textContent = en ? "Share Report" : "Compartilhar"; }, 1800);
+      });
+
+      const saveSharedBtn = document.getElementById("btn-save-shared");
+      if (saveSharedBtn) {
+        saveSharedBtn.addEventListener("click", () => {
+          RigStore.save({
+            ...activeRig,
+            gpu_name: data.rig_summary.gpu_name,
+            cpu_name: data.rig_summary.cpu_name,
+            motherboard_name: data.rig_summary.motherboard_name,
+          });
+          window.location.href = `/report?game=${encodeURIComponent(data.game_slug)}&target=${encodeURIComponent(activeTarget)}`;
+        });
+      }
+
       document.getElementById("btn-copy").addEventListener("click", () => {
+        const activeUp = isStateCustomized() ? upscalerDisplayLabel(currentSimState.upscaler, en) : data.upscaler;
         const lines = [
           `Can I Tune It — ${data.game} (${data.rig_summary.gpu_name} | ${data.rig_summary.ram_label})`,
-          `Veredito: ${data.verdict} (~${data.estimated_fps} FPS @ ${data.resolution}) | API: ${data.graphics_api} | Upscaler: ${data.upscaler}`,
+          `${en ? "Estimated" : "Estimado"}: ~${currentSimFps} FPS @ ${currentSimState.resolution} | API: ${data.graphics_api} | Upscaler: ${activeUp}`,
           "---",
-          ...Object.entries(data.settings).map(([k, v]) => `${k}: ${v}`),
+          ...Object.entries(currentSimState.settings).map(([k, v]) => `${k}: ${v}`),
         ].join("\n");
         navigator.clipboard?.writeText(lines);
         const lbl = document.getElementById("copy-txt");
-        lbl.textContent = "Copiado!";
-        setTimeout(() => { lbl.textContent = "Copiar Settings"; }, 1800);
+        lbl.textContent = en ? "Copied!" : "Copiado!";
+        setTimeout(() => { lbl.textContent = en ? "Copy Settings" : "Copiar Settings"; }, 1800);
       });
 
       document.getElementById("btn-export").addEventListener("click", () => {
+        const activeUp = isStateCustomized() ? upscalerDisplayLabel(currentSimState.upscaler, en) : data.upscaler;
         const ini = [
           `[${data.game_slug}]`,
-          `Resolution=${data.resolution}`,
+          `Resolution=${currentSimState.resolution}`,
           `GraphicsAPI=${data.graphics_api}`,
-          `Upscaler=${data.upscaler}`,
-          ...Object.entries(data.settings).map(([k, v]) => `${k.replace(/\s+/g, "")}=${v}`),
+          `Upscaler=${activeUp}`,
+          ...Object.entries(currentSimState.settings).map(([k, v]) => `${k.replace(/\s+/g, "")}=${v}`),
         ].join("\n");
         const blob = new Blob([ini], { type: "text/plain" });
         const a = document.createElement("a");
@@ -335,7 +1406,230 @@
         a.download = `${data.game_slug}-tuned.ini`;
         a.click();
       });
+
+      // Publicar configuração atual do simulador direto no Fórum
+      document.getElementById("btn-publish-forum")?.addEventListener("click", () => {
+        const activeUp = isStateCustomized() ? upscalerDisplayLabel(currentSimState.upscaler, false) : data.upscaler;
+        sessionStorage.setItem("citi_forum_draft", JSON.stringify({
+          game_slug: data.game_slug,
+          game_title: data.game,
+          reported_fps: currentSimFps,
+          resolution: currentSimState.resolution,
+          upscaler: activeUp,
+          settings: { ...currentSimState.settings },
+        }));
+        window.location.href = `/forum/new?from=report&game=${encodeURIComponent(data.game_slug)}`;
+      });
+
+      // Salvar peça de upgrade direto na Lista de Desejos do Perfil
+      document.querySelectorAll(".save-wishlist-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!window.CitiAuth?.getUser()) {
+            window.CitiAuth?.openModal();
+            return;
+          }
+          const category = btn.dataset.wlCat || "GPU";
+          const target_name = btn.dataset.wlName || "";
+          if (!target_name) return;
+
+          btn.disabled = true;
+          const lbl = btn.querySelector(".wl-btn-label");
+          const icon = btn.querySelector(".material-symbols-outlined");
+          lbl.textContent = en ? "Saving..." : "Salvando...";
+
+          try {
+            const r = await fetch("/api/profile/wishlist", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                category,
+                target_name,
+                priority: "medium",
+                notify_deals: true,
+              }),
+            });
+            if (!r.ok) throw new Error();
+            btn.className = "save-wishlist-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-success/10 border border-success/35 text-success text-xs font-medium";
+            if (icon) {
+              icon.textContent = "bookmark_added";
+              icon.className = "material-symbols-outlined text-[15px] text-success";
+            }
+            lbl.textContent = en ? "Saved to Profile!" : "Salvo no seu Perfil!";
+          } catch {
+            btn.disabled = false;
+            lbl.textContent = en ? "Error saving" : "Erro ao salvar";
+          }
+        });
+      });
+
+      document.querySelectorAll(".copy-term-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const term = btn.dataset.copyTerm || "";
+          navigator.clipboard?.writeText(term);
+          const lbl = btn.querySelector(".copy-term-label");
+          if (lbl) {
+            lbl.textContent = en ? "Copied!" : "Copiado!";
+            setTimeout(() => { lbl.textContent = en ? "Copy" : "Copiar"; }, 1600);
+          }
+        });
+      });
+
+      document.querySelectorAll(".sim-upgrade-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.simIdx);
+          const upgrade = data.upgrades[idx];
+          const box = document.getElementById(`sim-result-${idx}`);
+          if (!upgrade || !box) return;
+
+          const currentRig = activeRig || RigStore.load();
+          let patch = upgrade.rig_patch ? { ...upgrade.rig_patch } : null;
+
+          if (!patch) {
+            const cat = (upgrade.category || "").toLowerCase();
+            if (cat === "ssd") {
+              patch = { has_ssd: true };
+            } else if (cat === "ram") {
+              patch = { ram_sticks: 2, ram_stick_gb: Math.max(8, currentRig.ram_stick_gb || 8), is_dual_channel: true };
+            } else if (cat === "gpu" || cat === "cpu") {
+              const match = (upgrade.product_name || "").match(/(RTX\s*\d{4}\s*(?:Ti|SUPER)?|RX\s*\d{4}\s*(?:XT|XTX|GRE)?|GTX\s*\d{4}\s*(?:Ti|SUPER)?|Arc\s*[AB]\d{3}|Ryzen\s*\d\s*\d{4}\w*|Core\s*i\d-\d{4,5}\w*)/i);
+              if (match) {
+                const r = await fetch(`/api/hardware/search?type=${cat}&q=${encodeURIComponent(match[1])}`);
+                const found = await r.json();
+                if (found.length) patch = cat === "gpu" ? { gpu_id: found[0].id } : { cpu_id: found[0].id };
+              }
+            }
+          }
+
+          if (!patch) {
+            box.classList.remove("hidden");
+            box.classList.add("flex");
+            box.innerHTML = `<span class="text-warning">${en ? "Simulation unavailable for this item." : "Simulação indisponível para este item."}</span>`;
+            return;
+          }
+
+          btn.disabled = true;
+          box.classList.remove("hidden");
+          box.classList.add("flex");
+          box.innerHTML = `<span class="text-on-surface-variant">${en ? "Simulating..." : "Simulando..."}</span>`;
+
+          try {
+            const res = await fetch("/api/evaluate", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                ...currentRig,
+                ...patch,
+                game_slug: data.game_slug,
+                lang: en ? "en" : "pt",
+                fps_target: activeTarget,
+              }),
+            });
+            if (!res.ok) throw new Error("eval_failed");
+            const sim = await res.json();
+
+            const beforeFps = Number(data.estimated_fps || 0);
+            const afterFps = Number(sim.estimated_fps || 0);
+            const diff = afterFps - beforeFps;
+            const pct = beforeFps > 0 ? Math.round((diff / beforeFps) * 100) : 0;
+            const gainColor = diff > 0 ? "text-success" : (diff < 0 ? "text-error" : "text-on-surface-variant");
+            const badgeBg = diff > 0 ? "bg-success/15" : (diff < 0 ? "bg-error/15" : "bg-surface-container-high");
+            const sign = diff > 0 ? "+" : "";
+
+            box.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-on-surface-variant">~${beforeFps} FPS → <strong class="${gainColor}">~${afterFps} FPS</strong></span>
+                <span class="px-1.5 py-0.5 rounded ${badgeBg} ${gainColor} font-semibold">${sign}${pct}%</span>
+              </div>
+              <div class="text-[11px] text-on-surface-variant">
+                ${data.resolution} → <span class="text-on-surface">${sim.resolution}</span> · ${sim.verdict}
+              </div>
+            `;
+          } catch {
+            box.innerHTML = `<span class="text-error">${en ? "Failed to simulate upgrade." : "Falha ao simular upgrade."}</span>`;
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      // Carregar testes reais da comunidade para este jogo
+      (async () => {
+        const box = document.getElementById("community-reports-box");
+        if (!box) return;
+        try {
+          const savedRig = RigStore.load();
+          const qs = new URLSearchParams({ game_slug: data.game_slug, limit: "6" });
+          if (savedRig.gpu_id) qs.set("gpu_id", String(savedRig.gpu_id));
+
+          const r = await fetch(`/api/forum/game-reports?${qs.toString()}`);
+          if (!r.ok) throw new Error();
+          const { reports } = await r.json();
+
+          if (!reports || !reports.length) {
+            box.className = "p-5 rounded-xl bg-surface-container-low border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-on-surface-variant";
+            box.innerHTML = `
+              <span>${en ? "No community tests for this game yet. Be the first to share your real FPS!" : "Nenhum teste da comunidade publicado para este jogo ainda. Seja o primeiro a compartilhar seu FPS real!"}</span>
+              <button type="button" id="btn-empty-publish-report" class="shrink-0 px-3 h-8 rounded-lg bg-electric-blue text-on-electric-blue font-semibold hover:bg-electric-blue-hover transition-colors">
+                ${en ? "Post my test" : "Publicar meu teste"}
+              </button>
+            `;
+            document.getElementById("btn-empty-publish-report")?.addEventListener("click", () => {
+              document.getElementById("btn-publish-forum")?.click();
+            });
+            return;
+          }
+
+          box.innerHTML = reports.map(rep => {
+            const fps = Number(rep.reported_fps || 0);
+            const fpsCls = fps >= 55
+              ? "bg-success/10 border-success/30 text-success"
+              : (fps >= 30 ? "bg-warning/10 border-warning/30 text-warning" : "bg-error/10 border-error/30 text-error");
+
+            const matchBadge = rep.same_gpu
+              ? `<span class="px-2 py-0.5 rounded bg-electric-blue-muted border border-electric-blue/40 font-mono text-[10px] text-on-electric-blue-muted">${en ? "Same GPU" : "Mesma GPU"}</span>`
+              : (rep.similar_gpu
+                  ? `<span class="px-2 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-[10px] text-on-surface-variant">${en ? "Similar GPU" : "GPU parecida"}</span>`
+                  : "");
+
+            return `
+              <a href="/forum/post?id=${rep.id}" class="p-3.5 rounded-xl bg-surface-container-low border border-outline-variant hover:border-electric-blue flex flex-col gap-2 transition-colors">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] text-on-surface truncate">${escapeHtml(rep.gpu_name || rep.author_username)}</span>
+                  <div class="flex items-center gap-1.5">
+                    ${matchBadge}
+                    ${rep.is_verified_log ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[10px] text-success"><span class="material-symbols-outlined text-[12px]">verified</span>Log</span>` : ""}
+                  </div>
+                </div>
+                <div class="text-xs font-semibold text-on-surface line-clamp-1">${escapeHtml(rep.title)}</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-outline-variant/60 font-mono text-[11px]">
+                  <div class="flex items-center gap-1.5">
+                    ${fps > 0 ? `<span class="px-2 py-0.5 rounded border ${fpsCls}">~${fps} FPS</span>` : ""}
+                    ${rep.resolution ? `<span class="text-on-surface-variant">${escapeHtml(rep.resolution)}</span>` : ""}
+                    ${rep.upscaler ? `<span class="text-on-electric-blue-muted">${escapeHtml(rep.upscaler)}</span>` : ""}
+                  </div>
+                  <span class="text-on-surface-variant">${rep.votes_count} ${en ? "upvotes" : "úteis"}</span>
+                </div>
+              </a>
+            `;
+          }).join("");
+        } catch {
+          box.innerHTML = `<span>${en ? "Could not load community tests." : "Não foi possível carregar os testes da comunidade."}</span>`;
+        }
+      })();
     }
+
+    // Fecha o dropdown da troca rápida ao clicar fora
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("quick-switch-wrapper");
+      const dropdown = document.getElementById("quick-game-dropdown");
+      if (wrapper && dropdown && !wrapper.contains(e.target)) {
+        dropdown.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("citi:langchange", () => {
+      initReport();
+    });
 
     initReport();
   </script>
