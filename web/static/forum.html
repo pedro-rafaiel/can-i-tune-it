@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It? — Fórum da Comunidade</title>
+  <link rel="stylesheet" href="/static/css/themes.css?v=1">
+  <script src="/static/js/theme.js?v=1"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': cv('surface'),
+            'on-surface': cv('on-surface'),
+            'surface-container-low': cv('surface-container-low'),
+            'surface-container': cv('surface-container'),
+            'surface-container-high': cv('surface-container-high'),
+            'surface-container-highest': cv('surface-container-highest'),
+            'on-surface-variant': cv('on-surface-variant'),
+            'outline': cv('outline'),
+            'outline-variant': cv('outline-variant'),
+            'electric-blue': cv('electric-blue'),
+            'on-electric-blue': cv('on-electric-blue'),
+            'electric-blue-hover': cv('electric-blue-hover'),
+            'electric-blue-muted': cv('electric-blue-muted'),
+            'on-electric-blue-muted': cv('on-electric-blue-muted'),
+            'success': cv('success'),
+            'warning': cv('warning'),
+            'error': cv('error'),
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23132342'/%3E%3Cline x1='6.5' y1='4.5' x2='6.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='4' y='12.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='12' y1='4.5' x2='12' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='9.5' y='9.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='17.5' y1='4.5' x2='17.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='15' y='7' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3C/svg%3E">
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+              <line x1="6.5" y1="4.5" x2='6.5' y2='19.5' stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="text-base font-semibold tracking-tight text-on-surface">Can I Tune It?</span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium whitespace-nowrap">
+          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="text-on-surface transition-colors">Fórum</a>
+          <a href="/about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant shrink-0">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap max-w-[190px] truncate">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 flex flex-col gap-5">
+      <!-- Top Header Row -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div class="flex flex-col gap-1 max-w-2xl">
+          <h1 class="text-2xl font-bold tracking-tight text-on-surface">Fórum da Comunidade</h1>
+          <p class="text-sm text-on-surface-variant">
+            Configurações reais, logs do Afterburner, dúvidas de upgrade e promoções curadas. Itens da sua lista de desejos sobem automaticamente.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-new-promo" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-lg bg-surface-container border border-outline-variant text-on-surface text-xs font-semibold hover:border-electric-blue transition-colors">
+            <span class="material-symbols-outlined text-[17px] text-success">local_offer</span>
+            <span>Postar Promoção</span>
+          </button>
+          <button id="btn-new-post" type="button"
+            class="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
+            <span class="material-symbols-outlined text-[18px]">add</span>
+            <span>Nova Publicação</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Abas de Categoria -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-outline-variant pb-3">
+        <button type="button" data-type-tab="all" data-kind-tab="all" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px]">forum</span>
+          <span>Tudo</span>
+        </button>
+        <button type="button" data-type-tab="tuning" data-kind-tab="all" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px]">tune</span>
+          <span>Ajustes &amp; FPS</span>
+        </button>
+        <button type="button" data-type-tab="question" data-kind-tab="all" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px] text-warning">help</span>
+          <span>Dúvidas &amp; Upgrades</span>
+        </button>
+        <button type="button" data-type-tab="general" data-kind-tab="all" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px]">chat</span>
+          <span>Discussão</span>
+        </button>
+        <button type="button" data-type-tab="promo" data-kind-tab="hardware" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px] text-success">memory</span>
+          <span>Promoções de Peças</span>
+        </button>
+        <button type="button" data-type-tab="promo" data-kind-tab="game" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px] text-success">sports_esports</span>
+          <span>Promoções de Jogos</span>
+        </button>
+        <button id="tab-moderation" type="button" data-type-tab="moderation" data-kind-tab="all" class="feed-type-tab hidden">
+          <span class="material-symbols-outlined text-[16px] text-error">shield</span>
+          <span>Moderação</span>
+          <span id="mod-badge" class="hidden px-1.5 py-0.2 rounded-full bg-error text-white font-mono text-[10px]">0</span>
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <section id="filter-bar" class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="relative flex items-center flex-1">
+          <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+          <input id="forum-search" type="search" placeholder="Buscar por jogo, peça, loja ou tópico..."
+            class="w-full h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-9 pr-3 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="gpu-filter" class="h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-3 pr-8 text-xs text-on-surface">
+            <option value="">Todas as GPUs</option>
+          </select>
+
+          <select id="store-filter" class="hidden h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-3 pr-8 text-xs text-on-surface">
+            <option value="">Todas as Lojas</option>
+          </select>
+
+          <select id="sort-filter" class="h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-3 pr-8 text-xs text-on-surface">
+            <option value="recent">Ordenar: Mais recentes</option>
+            <option value="votes">Ordenar: Mais votados</option>
+            <option value="unanswered">Ordenar: Sem resposta</option>
+          </select>
+
+          <button id="verified-toggle" type="button" aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors">
+            <span class="material-symbols-outlined text-[16px]">verified</span>
+            <span>Logs Verificados</span>
+          </button>
+
+          <button id="hidden-toggle" type="button" aria-pressed="false"
+            class="hidden inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors">
+            <span class="material-symbols-outlined text-[16px]">visibility_off</span>
+            <span>Ver ocultos</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2-Column Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <!-- Main Feed -->
+        <section id="forum-feed" class="min-w-0 flex flex-col gap-4">
+          <div class="p-8 rounded-xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant">
+            Carregando publicações...
+          </div>
+        </section>
+
+        <!-- Sidebar -->
+        <aside class="w-full min-w-0 flex flex-col gap-4 lg:sticky lg:top-20">
+          <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-success">local_offer</span>
+              <h2 class="text-sm font-semibold text-on-surface">Área de Promoções</h2>
+            </div>
+            <p class="text-xs text-on-surface-variant leading-relaxed">
+              Achou uma placa de vídeo, SSD, memória ou jogo em oferta? Cole o link e compartilhe com a galera.
+            </p>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="sidebar-promo-hw-btn" type="button"
+                class="h-9 rounded-lg bg-success/15 border border-success/35 text-xs font-semibold text-success hover:bg-success/20 transition-colors">
+                + Postar Peça
+              </button>
+              <button id="sidebar-promo-game-btn" type="button"
+                class="h-9 rounded-lg bg-surface-container-low border border-outline-variant text-xs font-semibold text-on-surface hover:border-electric-blue transition-colors">
+                + Postar Jogo
+              </button>
+            </div>
+          </section>
+
+          <section id="popular-gpus-card" class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-on-surface">Filtrar por Placa Popular</h2>
+              <button id="clear-gpu-pill" type="button" class="hidden text-xs text-on-electric-blue-muted hover:underline">Limpar</button>
+            </div>
+            <div id="popular-gpus-box" class="flex flex-wrap gap-1.5"></div>
+          </section>
+
+          <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-warning">gavel</span>
+              <h2 class="text-sm font-semibold text-on-surface">Regras da Comunidade</h2>
+            </div>
+            <ul class="text-xs text-on-surface-variant space-y-1.5 list-disc pl-4 leading-relaxed">
+              <li>Sem spam, golpes, apostas ou links de pirataria.</li>
+              <li>Use a aba certa (Promoções, Ajustes ou Dúvidas).</li>
+              <li>Viu algo suspeito? Clique em <strong>Denunciar</strong> para enviar o conteúdo para análise da moderação.</li>
+            </ul>
+          </section>
+
+          <section id="sidebar-auth-card" class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-on-electric-blue-muted">lock_open</span>
+              <h2 class="text-sm font-semibold text-on-surface">Login Opcional</h2>
+            </div>
+            <p class="text-xs text-on-surface-variant leading-relaxed">
+              Você pode ler tópicos e promoções sem conta. Entre apenas para publicar, votar ou denunciar.
+            </p>
+            <div class="pt-1 flex items-center gap-2">
+              <button id="sidebar-login-btn" type="button"
+                class="w-full h-9 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue transition-colors">
+                Entrar com Discord / Google
+              </button>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+
+  <!-- Modal de Denúncia -->
+  <div id="report-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div id="report-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <form id="report-form" class="relative z-10 w-full max-w-md rounded-2xl bg-surface-container border border-outline-variant p-6 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-on-surface">Denunciar publicação</h2>
+        <button id="report-close" type="button" class="w-8 h-8 rounded-lg bg-surface-container-low border border-outline-variant inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]">close</span>
+        </button>
+      </div>
+
+      <input id="report-post-id" type="hidden">
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-on-surface-variant">Motivo</span>
+        <select id="report-reason" class="h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 text-xs text-on-surface">
+          <option value="spam">Spam ou propaganda indevida</option>
+          <option value="link_suspeito">Link suspeito / golpe / pirataria</option>
+          <option value="ofensa">Ofensa ou desrespeito</option>
+          <option value="fora_do_topico">Fora do tema do fórum</option>
+          <option value="outro">Outro</option>
+        </select>
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs text-on-surface-variant">Detalhes (opcional)</span>
+        <textarea id="report-details" rows="3" maxlength="400" placeholder="Explique rapidamente o problema..."
+          class="rounded-lg bg-surface-container-low border border-outline-variant px-3 py-2 text-sm text-on-surface placeholder:text-outline"></textarea>
+      </label>
+
+      <div class="pt-1 flex justify-end gap-2">
+        <button id="report-cancel" type="button" class="px-4 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface">Cancelar</button>
+        <button type="submit" class="px-4 h-9 rounded-lg bg-error text-white text-xs font-semibold hover:opacity-90">Enviar Denúncia</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/static/js/rig.js?v=2"></script>
+  <script src="/static/js/auth.js?v=1"></script>
+  <script>
+    const initParams = new URLSearchParams(window.location.search);
+    const initType = initParams.get("type");
+    const initKind = initParams.get("kind");
+    const state = {
+      q: "",
+      gpu: "",
+      store: "",
+      postType: ["all", "tuning", "promo", "question", "general"].includes(initType) ? initType : "all",
+      promoKind: ["all", "hardware", "game"].includes(initKind) ? initKind : (initType === "promo" ? "hardware" : "all"),
+      sort: "recent",
+      verifiedOnly: false,
+      includeHidden: false,
+      isAdmin: false,
+    };
+    let searchTimer = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function safeHttpUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function formatBrl(val) {
+      if (val == null) return "";
+      return Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function initials(name) {
+      const p = String(name || "U").trim().split(/\s+/);
+      return (p.length > 1 ? p[0][0] + p[1][0] : p[0].slice(0, 2)).toUpperCase();
+    }
+
+    function timeAgo(iso) {
+      if (!iso) return "";
+      const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 60) return "agora";
+      if (diffSec < 3600) return `há ${Math.floor(diffSec / 60)} min`;
+      if (diffSec < 86400) return `há ${Math.floor(diffSec / 3600)} h`;
+      return `há ${Math.floor(diffSec / 86400)} d`;
+    }
+
+    function syncNavbarRig() {
+      const saved = RigStore.load();
+      const summary = RigStore.formatSummary(saved);
+      document.getElementById("nav-rig").textContent = saved.gpu_id ? summary : "Meu PC: Não definido";
+      document.getElementById("nav-dot").className = saved.gpu_id ? "w-2 h-2 rounded-full bg-success shrink-0" : "w-2 h-2 rounded-full bg-outline shrink-0";
+    }
+
+    function syncTypeTabs() {
+      const activeCls = "feed-type-tab inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs font-semibold transition-colors";
+      const idleCls = "feed-type-tab inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-colors";
+
+      document.querySelectorAll(".feed-type-tab").forEach(btn => {
+        if (btn.id === "tab-moderation" && !state.isAdmin) {
+          btn.classList.add("hidden");
+          return;
+        }
+        const match = btn.dataset.typeTab === state.postType &&
+          (state.postType !== "promo" || btn.dataset.kindTab === state.promoKind);
+        btn.className = match ? activeCls : idleCls;
+      });
+
+      const isMod = state.postType === "moderation";
+      const isPromo = state.postType === "promo";
+      const isTuningOrAll = state.postType === "all" || state.postType === "tuning";
+
+      document.getElementById("filter-bar").classList.toggle("hidden", isMod);
+      document.getElementById("gpu-filter").classList.toggle("hidden", !isTuningOrAll);
+      document.getElementById("verified-toggle").classList.toggle("hidden", !isTuningOrAll);
+      document.getElementById("popular-gpus-card").classList.toggle("hidden", !isTuningOrAll);
+      document.getElementById("store-filter").classList.toggle("hidden", !isPromo);
+      document.getElementById("hidden-toggle").classList.toggle("hidden", !state.isAdmin || isMod);
+    }
+
+    function renderPopularGpus(list) {
+      const box = document.getElementById("popular-gpus-box");
+      const sel = document.getElementById("gpu-filter");
+      const clearBtn = document.getElementById("clear-gpu-pill");
+
+      sel.innerHTML = `<option value="">Todas as GPUs</option>` +
+        list.map(g => `<option value="${escapeHtml(g)}" ${g === state.gpu ? "selected" : ""}>${escapeHtml(g)}</option>`).join("");
+
+      box.innerHTML = list.map(g => {
+        const active = g === state.gpu;
+        const cls = active
+          ? "border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted"
+          : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:border-outline";
+        return `<button type="button" data-gpu-pill="${escapeHtml(g)}" class="gpu-pill px-2.5 py-1 rounded-md border font-mono text-xs transition-colors ${cls}">${escapeHtml(g)}</button>`;
+      }).join("");
+
+      clearBtn.classList.toggle("hidden", !state.gpu);
+
+      box.querySelectorAll(".gpu-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.gpuPill;
+          state.gpu = state.gpu === val ? "" : val;
+          loadPosts();
+        });
+      });
+    }
+
+    function renderPopularStores(stores) {
+      const sel = document.getElementById("store-filter");
+      sel.innerHTML = `<option value="">Todas as Lojas</option>` +
+        stores.map(s => `<option value="${escapeHtml(s)}" ${s === state.store ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+    }
+
+    function renderLinkPreviewMini(p) {
+      const url = safeHttpUrl(p.promo_url);
+      if (!url) return "";
+      const pv = p.link_preview_json || {};
+      const domain = pv.site_name || p.promo_store || pv.domain || "Oferta externa";
+      const pvImg = !p.image_url && pv.image && safeHttpUrl(pv.image) ? pv.image : "";
+
+      return `
+        <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+          class="mt-1 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue overflow-hidden flex items-stretch transition-colors group">
+          ${pvImg ? `
+            <div class="w-24 sm:w-28 bg-surface-container-high shrink-0 overflow-hidden">
+              <img src="${escapeHtml(pvImg)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">
+            </div>
+          ` : ""}
+          <div class="p-2.5 flex-1 min-w-0 flex flex-col justify-center gap-0.5">
+            <div class="flex items-center gap-1.5 text-[11px] font-mono text-on-electric-blue-muted">
+              <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+              <span class="truncate">${escapeHtml(domain)}</span>
+            </div>
+            <div class="text-xs font-medium text-on-surface truncate group-hover:text-on-electric-blue-muted">${escapeHtml(pv.title || url)}</div>
+            ${pv.description ? `<div class="text-[11px] text-on-surface-variant line-clamp-1">${escapeHtml(pv.description)}</div>` : ""}
+          </div>
+        </a>
+      `;
+    }
+
+    function renderTestBeforeBuyBtn(p) {
+      const slug = p.game_slug;
+      const appid = p.steam_appid || p.game_steam_appid;
+      if (!slug && !appid) return "";
+      if (slug) {
+        return `<a href="/report?game=${encodeURIComponent(slug)}" class="inline-flex items-center gap-1 px-2.5 h-7 rounded-md bg-electric-blue text-on-electric-blue text-[11px] font-semibold hover:bg-electric-blue-hover transition-colors"><span class="material-symbols-outlined text-[14px]">bolt</span><span>Testar antes de comprar</span></a>`;
+      }
+      return `<button type="button" data-import-appid="${appid}" class="feed-import-test-btn inline-flex items-center gap-1 px-2.5 h-7 rounded-md bg-electric-blue text-on-electric-blue text-[11px] font-semibold hover:bg-electric-blue-hover transition-colors"><span class="material-symbols-outlined text-[14px]">bolt</span><span>Testar antes de comprar</span></button>`;
+    }
+
+    function renderAdminToolbar(p) {
+      if (!state.isAdmin) return "";
+      return `
+        <div class="mt-2 pt-2 border-t border-outline-variant/60 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span class="font-mono text-error font-semibold mr-1">MOD:</span>
+          <button type="button" data-mod-pin="${p.id}" data-val="${p.is_pinned ? "0" : "1"}" class="mod-pin-btn px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant hover:border-electric-blue text-on-surface-variant">
+            ${p.is_pinned ? "Desafixar" : "Fixar"}
+          </button>
+          <button type="button" data-mod-hide="${p.id}" data-val="${p.is_hidden ? "0" : "1"}" class="mod-hide-btn px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant hover:border-warning text-on-surface-variant">
+            ${p.is_hidden ? "Restaurar" : "Ocultar"}
+          </button>
+          <button type="button" data-mod-lock="${p.id}" data-val="${p.is_locked ? "0" : "1"}" class="mod-lock-btn px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant hover:border-warning text-on-surface-variant">
+            ${p.is_locked ? "Destrancar" : "Trancar"}
+          </button>
+          <button type="button" data-mod-ban="${p.user_id}" data-val="${p.author_banned ? "0" : "1"}" class="mod-ban-btn px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant hover:border-error text-error">
+            ${p.author_banned ? "Desbanir autor" : "Banir autor"}
+          </button>
+          <button type="button" data-mod-del="${p.id}" class="mod-del-btn px-2 py-0.5 rounded bg-error/15 border border-error/40 text-error hover:bg-error/25">
+            Excluir
+          </button>
+        </div>
+      `;
+    }
+
+    function renderFeed(posts) {
+      const feed = document.getElementById("forum-feed");
+      if (!posts.length) {
+        const isPromo = state.postType === "promo";
+        feed.innerHTML = `
+          <div class="p-10 rounded-xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-3">
+            <span class="material-symbols-outlined text-3xl text-on-surface-variant">forum</span>
+            <h2 class="text-base font-semibold text-on-surface">Nenhuma publicação encontrada</h2>
+            <p class="text-xs text-on-surface-variant max-w-md">Tente ajustar os filtros ou crie o primeiro tópico nesta categoria.</p>
+            <button type="button" id="empty-new-post" class="px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover">
+              ${isPromo ? "+ Postar promoção" : "+ Nova publicação"}
+            </button>
+          </div>
+        `;
+        document.getElementById("empty-new-post")?.addEventListener("click", () => goNewPost(isPromo ? "promo" : "tuning", state.promoKind));
+        return;
+      }
+
+      feed.innerHTML = posts.map(p => {
+        const isPromo = p.post_type === "promo";
+        const isGamePromo = isPromo && p.promo_kind === "game";
+        const fps = Number(p.reported_fps || 0);
+        const fpsCls = fps >= 55 ? "bg-success/10 border-success/30 text-success" : (fps >= 30 ? "bg-warning/10 border-warning/30 text-warning" : "bg-error/10 border-error/30 text-error");
+        const voteCls = p.user_voted ? "border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted" : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:border-outline";
+        const cardBorderCls = p.is_hidden
+          ? "border-error/60 opacity-75"
+          : (p.is_pinned ? "border-electric-blue/70" : (p.matches_wishlist ? "border-success/60 ring-1 ring-success/25" : "border-outline-variant hover:border-outline"));
+
+        const rigSnap = p.settings_json?._rig_snapshot || {};
+        const specs = p.post_type === "tuning" ? [p.gpu_name, rigSnap.cpu_name, rigSnap.ram_label].filter(Boolean) : [];
+
+        const avatarHtml = p.author_avatar
+          ? `<img src="${escapeHtml(p.author_avatar)}" alt="${escapeHtml(p.author_username)}" referrerpolicy="no-referrer" class="w-6 h-6 rounded-full object-cover border border-electric-blue/30">`
+          : `<span class="w-6 h-6 rounded-full bg-electric-blue-muted border border-electric-blue/30 inline-flex items-center justify-center font-mono text-[10px] text-on-electric-blue-muted">${initials(p.author_username)}</span>`;
+
+        const coverHtml = p.game_steam_appid ? `<img src="https://cdn.cloudflare.steamstatic.com/steam/apps/${p.game_steam_appid}/header.jpg" alt="" class="w-6 h-3.5 rounded-sm object-cover">` : "";
+
+        let rightBadge = "";
+        if (isPromo) {
+          rightBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-success/10 border border-success/30 font-mono text-[11px] text-success"><span class="material-symbols-outlined text-[13px]">${isGamePromo ? "sports_esports" : "memory"}</span><span>${isGamePromo ? "Jogo" : "Peça"}${p.promo_store ? ` · ${escapeHtml(p.promo_store)}` : ""}</span></span>`;
+        } else if (p.post_type === "question") {
+          rightBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warning/10 border border-warning/30 font-mono text-[11px] text-warning"><span class="material-symbols-outlined text-[13px]">help</span><span>Dúvida</span></span>`;
+        } else if (p.post_type === "general") {
+          rightBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">Discussão</span>`;
+        } else if (p.game_title) {
+          rightBadge = `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-surface-container-low border border-outline-variant text-xs text-on-surface">${coverHtml}<span>${escapeHtml(p.game_title)}</span></span>`;
+        }
+
+        return `
+          <article class="bg-surface-container border ${cardBorderCls} rounded-xl p-4 flex items-start gap-4 transition-colors">
+            <button type="button" data-vote-id="${p.id}" class="vote-btn shrink-0 w-12 py-2 rounded-lg border ${voteCls} flex flex-col items-center justify-center gap-0.5 transition-colors">
+              <span class="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+              <span class="font-mono text-xs tabular-nums">${p.votes_count}</span>
+            </button>
+
+            <div class="flex-1 min-w-0 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <a href="/profile?id=${p.user_id}" class="inline-flex items-center gap-1.5 hover:underline">
+                    ${avatarHtml}
+                    <span class="font-medium text-on-surface">${escapeHtml(p.author_username)}</span>
+                  </a>
+                  <span class="px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[10px] text-on-surface-variant capitalize">${escapeHtml(p.author_provider)}</span>
+                  <span class="text-on-surface-variant">${timeAgo(p.created_at)}</span>
+                  ${p.is_pinned ? `<span class="px-1.5 py-0.5 rounded bg-electric-blue-muted text-on-electric-blue-muted font-mono text-[10px] font-semibold">Fixado</span>` : ""}
+                  ${p.is_locked ? `<span class="px-1.5 py-0.5 rounded bg-warning/15 text-warning font-mono text-[10px]">Trancado</span>` : ""}
+                  ${p.is_hidden ? `<span class="px-1.5 py-0.5 rounded bg-error/15 text-error font-mono text-[10px] font-semibold">OCULTO</span>` : ""}
+                  ${state.isAdmin && p.open_reports_count > 0 ? `<span class="px-1.5 py-0.5 rounded bg-error text-white font-mono text-[10px]">${p.open_reports_count} denúncia(s)</span>` : ""}
+                </div>
+                ${rightBadge}
+              </div>
+
+              ${p.matches_wishlist ? `
+                <div class="inline-flex self-start items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success/15 border border-success/40 font-mono text-[11px] font-semibold text-success">
+                  <span class="material-symbols-outlined text-[14px]">star</span>
+                  <span>Prioridade do seu Perfil · ${escapeHtml(p.wishlist_match_reason || "Na sua Lista de Desejos")}</span>
+                </div>
+              ` : ""}
+
+              ${specs.length ? `<div class="flex flex-wrap items-center gap-1.5">${specs.map(s => `<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">${escapeHtml(s)}</span>`).join("")}</div>` : ""}
+
+              <a href="/forum/post?id=${p.id}" class="group flex flex-col gap-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-base font-semibold text-on-surface group-hover:text-on-electric-blue-muted transition-colors">${escapeHtml(p.title)}</h2>
+                  ${isPromo && p.promo_price != null ? `<span class="px-2 py-0.5 rounded bg-success/15 border border-success/35 font-mono text-xs font-semibold text-success tabular-nums">${formatBrl(p.promo_price)}</span>` : ""}
+                </div>
+                <p class="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">${escapeHtml(p.body)}</p>
+              </a>
+
+              ${p.image_url ? `<a href="/forum/post?id=${p.id}" class="block mt-1 rounded-lg overflow-hidden border border-outline-variant bg-surface-container-low max-h-64"><img src="${escapeHtml(p.image_url)}" alt="" class="w-full max-h-64 object-cover"></a>` : ""}
+
+              ${isPromo ? renderLinkPreviewMini(p) : ""}
+
+              <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${(isGamePromo || p.post_type === "tuning") ? renderTestBeforeBuyBtn(p) : ""}
+                  ${p.post_type === "tuning" && fps > 0 ? `<span class="px-2 py-0.5 rounded border font-mono text-xs tabular-nums ${fpsCls}">~${fps} FPS${p.resolution ? ` · ${escapeHtml(p.resolution)}` : ""}</span>` : ""}
+                  ${p.post_type === "tuning" && p.is_verified_log ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success"><span class="material-symbols-outlined text-[14px]">verified</span>Log Verificado</span>` : ""}
+                </div>
+                <div class="flex items-center gap-3">
+                  <button type="button" data-report-id="${p.id}" class="report-btn inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-error transition-colors" title="Denunciar">
+                    <span class="material-symbols-outlined text-[15px]">flag</span>
+                    <span>Denunciar</span>
+                  </button>
+                  <a href="/forum/post?id=${p.id}" class="inline-flex items-center gap-1 text-xs text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[15px]">chat_bubble_outline</span>
+                    <span>${p.comments_count}</span>
+                  </a>
+                </div>
+              </div>
+
+              ${renderAdminToolbar(p)}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      bindFeedActions(feed);
+    }
+
+    function bindFeedActions(feed) {
+      feed.querySelectorAll(".vote-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!window.CitiAuth?.getUser()) return window.CitiAuth?.openModal();
+          const res = await fetch(`/api/forum/posts/${btn.dataset.voteId}/vote`, { method: "POST" });
+          if (res.ok) loadPosts();
+        });
+      });
+
+      feed.querySelectorAll(".report-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!window.CitiAuth?.getUser()) return window.CitiAuth?.openModal();
+          document.getElementById("report-post-id").value = btn.dataset.reportId;
+          document.getElementById("report-details").value = "";
+          document.getElementById("report-modal").classList.remove("hidden");
+        });
+      });
+
+      feed.querySelectorAll(".feed-import-test-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          btn.innerHTML = `<span>Preparando...</span>`;
+          try {
+            const r = await fetch(`/api/games/import/steam/${btn.dataset.importAppid}`, { method: "POST" });
+            if (!r.ok) throw new Error();
+            const imported = await r.json();
+            window.location.href = `/report?game=${encodeURIComponent(imported.slug)}`;
+          } catch {
+            btn.disabled = false;
+            btn.innerHTML = `<span class="material-symbols-outlined text-[14px]">bolt</span><span>Testar antes de comprar</span>`;
+          }
+        });
+      });
+
+      // Ações Admin
+      feed.querySelectorAll(".mod-pin-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await fetch(`/api/forum/posts/${btn.dataset.modPin}/moderate`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_pinned: btn.dataset.val === "1" }),
+          });
+          loadPosts();
+        });
+      });
+      feed.querySelectorAll(".mod-hide-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await fetch(`/api/forum/posts/${btn.dataset.modHide}/moderate`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_hidden: btn.dataset.val === "1" }),
+          });
+          loadPosts();
+        });
+      });
+      feed.querySelectorAll(".mod-lock-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await fetch(`/api/forum/posts/${btn.dataset.modLock}/moderate`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ is_locked: btn.dataset.val === "1" }),
+          });
+          loadPosts();
+        });
+      });
+      feed.querySelectorAll(".mod-ban-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const banning = btn.dataset.val === "1";
+          if (!confirm(banning ? "Banir este autor e ocultar os posts dele?" : "Desbanir este autor?")) return;
+          await fetch(`/api/forum/users/${btn.dataset.modBan}/ban`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ banned: banning, hide_posts: banning }),
+          });
+          loadPosts();
+        });
+      });
+      feed.querySelectorAll(".mod-del-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Excluir permanentemente esta publicação?")) return;
+          await fetch(`/api/forum/posts/${btn.dataset.modDel}`, { method: "DELETE" });
+          loadPosts();
+        });
+      });
+    }
+
+    async function loadModerationQueue() {
+      const feed = document.getElementById("forum-feed");
+      feed.innerHTML = `<div class="p-8 rounded-xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant">Carregando fila de denúncias...</div>`;
+      const res = await fetch("/api/forum/moderation/queue");
+      if (!res.ok) {
+        feed.innerHTML = `<div class="p-6 rounded-xl bg-surface-container border border-error/40 text-error text-sm">Acesso negado à moderação.</div>`;
+        return;
+      }
+      const data = await res.json();
+      const reports = data.reports || [];
+      if (!reports.length) {
+        feed.innerHTML = `<div class="p-10 rounded-xl bg-surface-container border border-outline-variant text-center text-sm text-success">Nenhuma denúncia aberta no momento!</div>`;
+        return;
+      }
+
+      feed.innerHTML = reports.map(r => `
+        <article class="bg-surface-container border border-error/40 rounded-xl p-4 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="px-2 py-0.5 rounded bg-error/15 text-error font-mono font-semibold">${escapeHtml(r.reason)}</span>
+            <span class="text-on-surface-variant">Denunciado por <strong>${escapeHtml(r.reporter_username)}</strong> · ${timeAgo(r.created_at)}</span>
+          </div>
+          <a href="/forum/post?id=${r.post_id}" class="text-sm font-semibold text-on-surface hover:text-on-electric-blue-muted">${escapeHtml(r.post_title)}</a>
+          <div class="text-xs text-on-surface-variant">Autor: <strong>${escapeHtml(r.author_username)}</strong> ${r.is_hidden ? "· (Já está oculto)" : ""}</div>
+          ${r.details ? `<p class="p-2.5 rounded-lg bg-surface-container-low text-xs text-on-surface">${escapeHtml(r.details)}</p>` : ""}
+          <div class="pt-2 border-t border-outline-variant/60 flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" data-q-hide="${r.post_id}" data-rep="${r.id}" class="q-hide-btn px-3 h-8 rounded-lg bg-warning/15 border border-warning/40 text-warning font-semibold">Ocultar Post</button>
+            <button type="button" data-q-del="${r.post_id}" class="q-del-btn px-3 h-8 rounded-lg bg-error text-white font-semibold">Excluir Post</button>
+            <button type="button" data-q-ban="${r.author_id}" data-rep="${r.id}" class="q-ban-btn px-3 h-8 rounded-lg bg-error/15 border border-error/40 text-error font-semibold">Banir Autor</button>
+            <button type="button" data-q-dismiss="${r.id}" class="q-dismiss-btn px-3 h-8 rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant">Ignorar Denúncia</button>
+          </div>
+        </article>
+      `).join("");
+
+      feed.querySelectorAll(".q-hide-btn").forEach(btn => btn.addEventListener("click", async () => {
+        await fetch(`/api/forum/posts/${btn.dataset.qHide}/moderate`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ is_hidden: true }) });
+        await fetch(`/api/forum/moderation/reports/${btn.dataset.rep}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolved" }) });
+        loadModerationQueue();
+      }));
+      feed.querySelectorAll(".q-del-btn").forEach(btn => btn.addEventListener("click", async () => {
+        if (!confirm("Excluir este post?")) return;
+        await fetch(`/api/forum/posts/${btn.dataset.qDel}`, { method: "DELETE" });
+        loadModerationQueue();
+      }));
+      feed.querySelectorAll(".q-ban-btn").forEach(btn => btn.addEventListener("click", async () => {
+        if (!confirm("Banir autor e ocultar os posts dele?")) return;
+        await fetch(`/api/forum/users/${btn.dataset.qBan}/ban`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ banned: true, hide_posts: true }) });
+        await fetch(`/api/forum/moderation/reports/${btn.dataset.rep}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "resolved" }) });
+        loadModerationQueue();
+      }));
+      feed.querySelectorAll(".q-dismiss-btn").forEach(btn => btn.addEventListener("click", async () => {
+        await fetch(`/api/forum/moderation/reports/${btn.dataset.qDismiss}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "dismissed" }) });
+        loadModerationQueue();
+      }));
+    }
+
+    async function loadPosts() {
+      if (state.postType === "moderation") {
+        return loadModerationQueue();
+      }
+      const params = new URLSearchParams();
+      if (state.q) params.set("q", state.q);
+      if (state.gpu && (state.postType === "all" || state.postType === "tuning")) params.set("gpu", state.gpu);
+      if (state.store && state.postType === "promo") params.set("store", state.store);
+      params.set("post_type", state.postType);
+      if (state.postType === "promo" && state.promoKind !== "all") params.set("promo_kind", state.promoKind);
+      params.set("sort", state.sort);
+      if (state.verifiedOnly && (state.postType === "all" || state.postType === "tuning")) params.set("verified_only", "true");
+      if (state.includeHidden && state.isAdmin) params.set("include_hidden", "true");
+
+      const res = await fetch(`/api/forum/posts?${params.toString()}`);
+      if (!res.ok) return;
+      const data = await res.json();
+
+      state.isAdmin = Boolean(data.is_admin);
+      const modBadge = document.getElementById("mod-badge");
+      if (state.isAdmin && data.open_reports_total > 0) {
+        modBadge.textContent = data.open_reports_total;
+        modBadge.classList.remove("hidden");
+      } else {
+        modBadge.classList.add("hidden");
+      }
+
+      syncTypeTabs();
+      renderPopularGpus(data.popular_gpus || []);
+      renderPopularStores(data.popular_stores || []);
+      renderFeed(data.posts || []);
+    }
+
+    function goNewPost(type = "tuning", kind = "hardware") {
+      if (!window.CitiAuth?.getUser()) return window.CitiAuth?.openModal();
+      if (type === "promo") {
+        window.location.href = `/forum/new?type=promo&kind=${kind === "game" ? "game" : "hardware"}`;
+      } else {
+        window.location.href = `/forum/new?type=${encodeURIComponent(type)}`;
+      }
+    }
+
+    document.getElementById("btn-new-post").addEventListener("click", () => {
+      const t = ["promo", "question", "general"].includes(state.postType) ? state.postType : "tuning";
+      goNewPost(t, state.promoKind);
+    });
+    document.getElementById("btn-new-promo").addEventListener("click", () => goNewPost("promo", state.promoKind === "game" ? "game" : "hardware"));
+    document.getElementById("sidebar-promo-hw-btn").addEventListener("click", () => goNewPost("promo", "hardware"));
+    document.getElementById("sidebar-promo-game-btn").addEventListener("click", () => goNewPost("promo", "game"));
+    document.getElementById("sidebar-login-btn").addEventListener("click", () => window.CitiAuth?.openModal());
+
+    document.querySelectorAll(".feed-type-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.postType = btn.dataset.typeTab;
+        state.promoKind = btn.dataset.kindTab || "all";
+        syncTypeTabs();
+        loadPosts();
+      });
+    });
+
+    document.getElementById("forum-search").addEventListener("input", (e) => {
+      state.q = e.target.value.trim();
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadPosts, 260);
+    });
+    document.getElementById("gpu-filter").addEventListener("change", (e) => { state.gpu = e.target.value; loadPosts(); });
+    document.getElementById("store-filter").addEventListener("change", (e) => { state.store = e.target.value; loadPosts(); });
+    document.getElementById("sort-filter").addEventListener("change", (e) => { state.sort = e.target.value; loadPosts(); });
+
+    document.getElementById("verified-toggle").addEventListener("click", (e) => {
+      state.verifiedOnly = !state.verifiedOnly;
+      const btn = e.currentTarget;
+      btn.setAttribute("aria-pressed", String(state.verifiedOnly));
+      btn.className = state.verifiedOnly
+        ? "inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs font-medium transition-colors"
+        : "inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors";
+      loadPosts();
+    });
+
+    document.getElementById("hidden-toggle").addEventListener("click", (e) => {
+      state.includeHidden = !state.includeHidden;
+      const btn = e.currentTarget;
+      btn.setAttribute("aria-pressed", String(state.includeHidden));
+      btn.className = state.includeHidden
+        ? "inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-error bg-error/15 text-error text-xs font-medium transition-colors"
+        : "inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors";
+      loadPosts();
+    });
+
+    document.getElementById("clear-gpu-pill").addEventListener("click", () => { state.gpu = ""; loadPosts(); });
+
+    // Modal de Denúncia
+    const closeReport = () => document.getElementById("report-modal").classList.add("hidden");
+    document.getElementById("report-backdrop").addEventListener("click", closeReport);
+    document.getElementById("report-close").addEventListener("click", closeReport);
+    document.getElementById("report-cancel").addEventListener("click", closeReport);
+    document.getElementById("report-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const postId = document.getElementById("report-post-id").value;
+      const r = await fetch(`/api/forum/posts/${postId}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reason: document.getElementById("report-reason").value,
+          details: document.getElementById("report-details").value.trim() || null,
+        }),
+      });
+      if (r.ok) {
+        closeReport();
+        alert("Denúncia enviada para a moderação. Obrigado!");
+        loadPosts();
+      } else {
+        const err = await r.json().catch(() => ({}));
+        alert(err.detail || "Erro ao enviar denúncia.");
+      }
+    });
+
+    window.addEventListener("citi:authready", (e) => {
+      if (e.detail?.authenticated) {
+        document.getElementById("sidebar-auth-card")?.classList.add("hidden");
+      }
+      loadPosts();
+    });
+
+    syncNavbarRig();
+    syncTypeTabs();
+    loadPosts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It? — Tópico do Fórum</title>
+  <link rel="stylesheet" href="/static/css/themes.css?v=1">
+  <script src="/static/js/theme.js?v=1"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': cv('surface'),
+            'on-surface': cv('on-surface'),
+            'surface-container-low': cv('surface-container-low'),
+            'surface-container': cv('surface-container'),
+            'surface-container-high': cv('surface-container-high'),
+            'surface-container-highest': cv('surface-container-highest'),
+            'on-surface-variant': cv('on-surface-variant'),
+            'outline': cv('outline'),
+            'outline-variant': cv('outline-variant'),
+            'electric-blue': cv('electric-blue'),
+            'on-electric-blue': cv('on-electric-blue'),
+            'electric-blue-hover': cv('electric-blue-hover'),
+            'electric-blue-muted': cv('electric-blue-muted'),
+            'on-electric-blue-muted': cv('on-electric-blue-muted'),
+            'success': cv('success'),
+            'warning': cv('warning'),
+            'error': cv('error'),
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23132342'/%3E%3Cline x1='6.5' y1='4.5' x2='6.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='4' y='12.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='12' y1='4.5' x2='12' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='9.5' y='9.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='17.5' y1='4.5' x2='17.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='15' y='7' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3C/svg%3E">
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+              <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="text-base font-semibold tracking-tight text-on-surface">Can I Tune It?</span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium whitespace-nowrap">
+          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="text-on-surface transition-colors">Fórum</a>
+          <a href="/about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant shrink-0">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap max-w-[190px] truncate">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="post-root" class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 flex flex-col gap-6">
+      <div class="p-10 rounded-2xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant">
+        Carregando publicação...
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/rig.js?v=2"></script>
+  <script src="/static/js/auth.js?v=1"></script>
+  <script>
+    const postId = new URLSearchParams(window.location.search).get("id");
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function safeHttpUrl(url) {
+      const s = String(url || "").trim();
+      return /^https?:\/\//i.test(s) ? s : "";
+    }
+
+    function formatBrl(val) {
+      if (val == null) return "";
+      return Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function initials(name) {
+      const p = String(name || "U").trim().split(/\s+/);
+      return (p.length > 1 ? p[0][0] + p[1][0] : p[0].slice(0, 2)).toUpperCase();
+    }
+
+    function timeAgo(iso) {
+      if (!iso) return "";
+      const diffSec = Math.max(1, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 60) return "agora";
+      if (diffSec < 3600) return `há ${Math.floor(diffSec / 60)} min`;
+      if (diffSec < 86400) return `há ${Math.floor(diffSec / 3600)} h`;
+      return `há ${Math.floor(diffSec / 86400)} d`;
+    }
+
+    function syncNavbarRig() {
+      const saved = RigStore.load();
+      const summary = RigStore.formatSummary(saved);
+      document.getElementById("nav-rig").textContent = saved.gpu_id ? summary : "Meu PC: Não definido";
+      document.getElementById("nav-dot").className = saved.gpu_id ? "w-2 h-2 rounded-full bg-success shrink-0" : "w-2 h-2 rounded-full bg-outline shrink-0";
+    }
+
+    function renderCommentsHtml(comments) {
+      if (!comments.length) {
+        return `<div class="p-5 rounded-xl bg-surface-container border border-outline-variant text-xs text-on-surface-variant text-center">Nenhum comentário ainda. Seja o primeiro a opinar!</div>`;
+      }
+      return comments.map(c => {
+        const av = c.author_avatar
+          ? `<img src="${escapeHtml(c.author_avatar)}" alt="" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover border border-outline-variant shrink-0">`
+          : `<span class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant inline-flex items-center justify-center font-mono text-xs text-on-surface shrink-0">${initials(c.author_username)}</span>`;
+        return `
+          <article class="bg-surface-container border border-outline-variant rounded-xl p-4 flex items-start gap-3">
+            <a href="/profile?id=${c.user_id}" class="shrink-0">${av}</a>
+            <div class="flex-1 min-w-0 flex flex-col gap-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <a href="/profile?id=${c.user_id}" class="font-medium text-on-surface hover:underline">${escapeHtml(c.author_username)}</a>
+                ${c.author_gpu ? `<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-electric-blue-muted">${escapeHtml(c.author_gpu)}</span>` : ""}
+                <span class="text-on-surface-variant">${timeAgo(c.created_at)}</span>
+              </div>
+              <p class="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed">${escapeHtml(c.body)}</p>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderPromoCard(p) {
+      const url = safeHttpUrl(p.promo_url);
+      if (!url) return "";
+      const pv = p.link_preview_json || {};
+      const store = p.promo_store || pv.site_name || pv.domain || "Loja externa";
+      const pvImg = pv.image && safeHttpUrl(pv.image) ? pv.image : "";
+
+      const gameSlug = p.game_slug;
+      const appid = p.steam_appid || p.game_steam_appid;
+      const isGamePromo = p.promo_kind === "game" || Boolean(gameSlug || appid);
+
+      let testSetupBtn = "";
+      if (isGamePromo && gameSlug) {
+        testSetupBtn = `
+          <a href="/report?game=${encodeURIComponent(gameSlug)}"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-lg bg-electric-blue-muted border border-electric-blue/50 text-on-electric-blue-muted text-xs font-semibold whitespace-nowrap hover:border-electric-blue transition-colors">
+            <span class="material-symbols-outlined text-[16px]">bolt</span>
+            <span>Testar no meu setup</span>
+          </a>
+        `;
+      } else if (isGamePromo && appid) {
+        testSetupBtn = `
+          <button id="btn-promo-import-test" type="button" data-import-appid="${appid}"
+            class="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-lg bg-electric-blue-muted border border-electric-blue/50 text-on-electric-blue-muted text-xs font-semibold whitespace-nowrap hover:border-electric-blue transition-colors">
+            <span class="material-symbols-outlined text-[16px]">bolt</span>
+            <span>Testar no meu setup</span>
+          </button>
+        `;
+      }
+
+      const imgBlock = pvImg
+        ? (isGamePromo
+            ? `<div class="w-full aspect-[460/215] bg-surface-container-high overflow-hidden border-b border-outline-variant">
+                 <img src="${escapeHtml(pvImg)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">
+               </div>`
+            : `<div class="w-full max-h-64 bg-surface-container-high overflow-hidden border-b border-outline-variant flex items-center justify-center p-2">
+                 <img src="${escapeHtml(pvImg)}" alt="" referrerpolicy="no-referrer" class="max-h-60 w-auto object-contain" onerror="this.parentElement.style.display='none'">
+               </div>`)
+        : "";
+
+      return `
+        <section class="rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden flex flex-col">
+          ${imgBlock}
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success">
+                  <span class="material-symbols-outlined text-[13px]">storefront</span>
+                  <span>${escapeHtml(store)}</span>
+                </span>
+                <span class="font-mono text-[11px] text-outline truncate">${escapeHtml(pv.domain || "")}</span>
+              </div>
+              ${p.promo_price != null ? `<span class="font-mono text-lg font-bold text-success tabular-nums">${formatBrl(p.promo_price)}</span>` : ""}
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <h2 class="text-base font-semibold text-on-surface">${escapeHtml(pv.title || p.title)}</h2>
+              ${pv.description ? `<p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(pv.description)}</p>` : ""}
+            </div>
+
+            <div class="pt-2 border-t border-outline-variant/60 flex flex-wrap items-center gap-2">
+              <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold whitespace-nowrap hover:bg-electric-blue-hover transition-colors">
+                <span>Abrir oferta na loja</span>
+                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
+              </a>
+              ${testSetupBtn}
+              <button id="btn-copy-promo-url" type="button"
+                class="sm:ml-auto inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container border border-outline-variant text-xs font-medium text-on-surface whitespace-nowrap hover:border-outline transition-colors">
+                <span class="material-symbols-outlined text-[15px]">content_copy</span>
+                <span id="copy-promo-txt">Copiar link</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    async function loadPost() {
+      const root = document.getElementById("post-root");
+      if (!postId) {
+        root.innerHTML = `<div class="p-8 rounded-2xl bg-surface-container border border-error/40 text-error text-sm">ID da publicação não informado.</div>`;
+        return;
+      }
+
+      const res = await fetch(`/api/forum/posts/${encodeURIComponent(postId)}`);
+      if (!res.ok) {
+        root.innerHTML = `<div class="p-8 rounded-2xl bg-surface-container border border-error/40 text-error text-sm">Publicação não encontrada.</div>`;
+        return;
+      }
+      const data = await res.json();
+      const p = data.post;
+      const isPromo = p.post_type === "promo";
+      const isGamePromo = isPromo && p.promo_kind === "game";
+      document.title = `Can I Tune It? — ${p.title}`;
+
+      const rawSettings = p.settings_json || {};
+      const rigSnap = rawSettings._rig_snapshot || {};
+      const fps1Low = rawSettings._fps_1_low || null;
+      const cleanSettings = Object.entries(rawSettings).filter(([k]) => !k.startsWith("_"));
+
+      const specs = isPromo ? [] : [
+        p.gpu_name || rigSnap.gpu_name,
+        rigSnap.cpu_name,
+        rigSnap.ram_label,
+        rigSnap.has_ssd === true ? "SSD" : (rigSnap.has_ssd === false ? "HDD" : null),
+      ].filter(Boolean);
+
+      const authorAv = p.author_avatar
+        ? `<img src="${escapeHtml(p.author_avatar)}" alt="" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover border border-electric-blue/40">`
+        : `<span class="w-9 h-9 rounded-full bg-electric-blue-muted border border-electric-blue/40 inline-flex items-center justify-center font-mono text-xs text-on-electric-blue-muted">${initials(p.author_username)}</span>`;
+
+      const fpsNum = Number(p.reported_fps || 0);
+      const fpsColor = fpsNum >= 55 ? "text-success" : (fpsNum >= 30 ? "text-warning" : "text-error");
+      const hasConfigBox = !isPromo && Boolean(fpsNum || p.resolution || p.upscaler || cleanSettings.length);
+
+      const user = window.CitiAuth?.getUser();
+      const commentBoxHtml = user
+        ? `
+          <form id="comment-form" class="bg-surface-container border border-outline-variant rounded-xl p-4 flex flex-col gap-3">
+            <textarea id="comment-body" rows="3" required minlength="2" maxlength="2000"
+              placeholder="Compartilhe seus resultados, dúvidas ou cupons..."
+              class="w-full rounded-lg bg-surface-container-low border border-outline-variant p-3 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue"></textarea>
+            <div class="flex justify-end">
+              <button id="btn-send-comment" type="submit" class="px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
+                Publicar Comentário
+              </button>
+            </div>
+          </form>
+        `
+        : `
+          <div class="rounded-xl bg-electric-blue-muted/35 border border-electric-blue/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-on-surface">
+              Quer comentar, tirar dúvidas ou votar? Entre em 1 clique com Discord ou Google (opcional).
+            </p>
+            <button id="btn-comment-login" type="button" class="shrink-0 px-3 h-8 rounded-lg bg-surface-container border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue transition-colors">
+              Entrar agora
+            </button>
+          </div>
+        `;
+
+      const coverHtml = p.game_steam_appid
+        ? `<img src="https://cdn.cloudflare.steamstatic.com/steam/apps/${p.game_steam_appid}/header.jpg" alt="${escapeHtml(p.game_title)}" class="w-full h-full object-cover">`
+        : `<div class="w-full h-full flex items-center justify-center bg-electric-blue-muted font-mono text-xs text-on-electric-blue-muted px-3 text-center">${escapeHtml(p.game_title || "Can I Tune It")}</div>`;
+
+      const relatedSidebar = data.related_posts?.length
+        ? (isPromo
+            ? `
+              <section class="bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
+                <h2 class="text-sm font-semibold text-on-surface">Outras promoções recentes</h2>
+                <div class="flex flex-col gap-2">
+                  ${data.related_posts.map(r => `
+                    <a href="/forum/post?id=${r.id}" class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center justify-between gap-2 transition-colors">
+                      <span class="text-xs text-on-surface truncate">${escapeHtml(r.title)}</span>
+                      ${r.promo_price != null ? `<span class="shrink-0 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success">${formatBrl(r.promo_price)}</span>` : ""}
+                    </a>
+                  `).join("")}
+                </div>
+              </section>
+            `
+            : `
+              <section class="bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
+                <h2 class="text-sm font-semibold text-on-surface">Outros tópicos para ${escapeHtml(p.gpu_name)}</h2>
+                <div class="flex flex-col gap-2">
+                  ${data.related_posts.map(r => `
+                    <a href="/forum/post?id=${r.id}" class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center justify-between gap-2 transition-colors">
+                      <span class="text-xs text-on-surface truncate">${escapeHtml(r.title)}</span>
+                      ${r.reported_fps ? `<span class="shrink-0 px-2 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-[11px] text-on-electric-blue-muted">${r.reported_fps} FPS</span>` : ""}
+                    </a>
+                  `).join("")}
+                </div>
+              </section>
+            `)
+        : "";
+
+      const backHref = isPromo ? `/forum?type=promo&kind=${isGamePromo ? "game" : "hardware"}` : "/forum";
+      const backLabel = isPromo ? (isGamePromo ? "Promoções de Jogos" : "Promoções de Peças") : "o Fórum";
+
+      root.innerHTML = `
+        <nav class="flex flex-wrap items-center gap-2 text-xs">
+          <a href="${backHref}" class="text-on-electric-blue-muted hover:underline">
+            ← Voltar para ${backLabel}
+          </a>
+          ${isPromo
+            ? `<span class="text-outline">/</span><span class="text-success font-mono">${isGamePromo ? "Jogo" : "Peça"}${p.promo_store ? ` · ${escapeHtml(p.promo_store)}` : ""}</span>`
+            : (p.game_title ? `<span class="text-outline">/</span><span class="text-on-surface-variant">${escapeHtml(p.game_title)}</span>` : "")}
+        </nav>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[2.15fr_1fr] gap-6 items-start">
+          <div class="flex flex-col gap-6 min-w-0">
+            <article class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+              <header class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <a href="/profile?id=${p.user_id}">${authorAv}</a>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                      <a href="/profile?id=${p.user_id}" class="text-sm font-semibold text-on-surface hover:underline">${escapeHtml(p.author_username)}</a>
+                      <span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[10px] text-on-surface-variant capitalize">${escapeHtml(p.author_provider)}</span>
+                    </div>
+                    <span class="text-xs text-on-surface-variant">${timeAgo(p.created_at)}</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                  ${isPromo ? `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success/10 border border-success/35 font-mono text-xs text-success">
+                      <span class="material-symbols-outlined text-[15px]">${isGamePromo ? "sports_esports" : "memory"}</span>
+                      ${isGamePromo ? "Promoção de Jogo" : "Promoção de Peça"}
+                    </span>
+                  ` : ""}
+                  ${!isPromo && p.is_verified_log ? `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success/10 border border-success/35 font-mono text-xs text-success">
+                      <span class="material-symbols-outlined text-[15px]">verified</span>
+                      Log Afterburner Verificado
+                    </span>
+                  ` : ""}
+                  ${data.can_delete ? `
+                    <button id="btn-delete-post" type="button" class="px-2.5 h-8 rounded-lg bg-surface-container-low border border-outline-variant text-xs text-error hover:border-error transition-colors">
+                      Excluir
+                    </button>
+                  ` : ""}
+                </div>
+              </header>
+
+              <h1 class="text-2xl font-bold tracking-tight text-on-surface">${escapeHtml(p.title)}</h1>
+
+              ${specs.length ? `
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${specs.map(s => `<span class="px-2.5 py-1 rounded bg-surface-container-low border border-outline-variant font-mono text-xs text-on-surface">${escapeHtml(s)}</span>`).join("")}
+                </div>
+              ` : ""}
+
+              ${isPromo ? renderPromoCard(p) : ""}
+
+              ${p.image_url ? `
+                <figure class="rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low">
+                  <a href="${escapeHtml(p.image_url)}" target="_blank" rel="noopener noreferrer" title="Abrir imagem em tamanho original">
+                    <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" class="w-full max-h-[520px] object-contain bg-surface-container-low">
+                  </a>
+                </figure>
+              ` : ""}
+
+              <div class="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed">${escapeHtml(p.body)}</div>
+
+              ${hasConfigBox ? `
+                <section class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-4">
+                  <span class="text-sm font-semibold text-on-surface">Configurações Compartilhadas</span>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+                      <span class="block text-[11px] text-on-surface-variant">FPS Reportado</span>
+                      <strong class="font-mono text-sm ${fpsNum ? fpsColor : "text-on-surface"} tabular-nums">${fpsNum ? `${fpsNum} FPS` : "—"}</strong>
+                    </div>
+                    <div class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+                      <span class="block text-[11px] text-on-surface-variant">1% Low</span>
+                      <strong class="font-mono text-sm text-on-surface tabular-nums">${fps1Low ? `${fps1Low} FPS` : "—"}</strong>
+                    </div>
+                    <div class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+                      <span class="block text-[11px] text-on-surface-variant">Resolução</span>
+                      <strong class="font-mono text-sm text-on-surface tabular-nums">${escapeHtml(p.resolution || "—")}</strong>
+                    </div>
+                    <div class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant">
+                      <span class="block text-[11px] text-on-surface-variant">Upscaler</span>
+                      <strong class="font-mono text-xs text-on-electric-blue-muted">${escapeHtml(p.upscaler || "—")}</strong>
+                    </div>
+                  </div>
+
+                  ${cleanSettings.length ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${cleanSettings.map(([k, v]) => `
+                        <div class="px-3 py-2 rounded-lg bg-surface-container border border-outline-variant flex items-center justify-between gap-2">
+                          <span class="text-xs text-on-surface-variant">${escapeHtml(k)}</span>
+                          <span class="px-2 py-0.5 rounded bg-electric-blue-muted font-mono text-xs text-on-electric-blue-muted">${escapeHtml(v)}</span>
+                        </div>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button id="btn-copy-cfg" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container border border-outline-variant text-xs font-medium text-on-surface hover:border-outline transition-colors">
+                      <span class="material-symbols-outlined text-[15px]">content_copy</span>
+                      <span id="copy-cfg-txt">Copiar Settings</span>
+                    </button>
+                    <button id="btn-export-cfg" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container border border-outline-variant text-xs font-medium text-on-surface hover:border-outline transition-colors">
+                      <span class="material-symbols-outlined text-[15px]">code</span>
+                      <span>Exportar .ini</span>
+                    </button>
+                    ${p.game_slug ? `
+                      <a href="/report?game=${encodeURIComponent(p.game_slug)}" class="sm:ml-auto inline-flex items-center gap-1.5 px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">bolt</span>
+                        <span>Testar no meu PC</span>
+                      </a>
+                    ` : ""}
+                  </div>
+                </section>
+              ` : ""}
+
+              <footer class="pt-3 border-t border-outline-variant flex items-center justify-between gap-3">
+                <button id="btn-helpful" type="button"
+                  class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border font-mono text-xs transition-colors ${p.user_voted ? "bg-electric-blue-muted border-electric-blue text-on-electric-blue-muted" : "bg-surface-container-low border-outline-variant text-on-surface hover:border-electric-blue"}">
+                  <span class="material-symbols-outlined text-[18px]">keyboard_arrow_up</span>
+                  <span id="helpful-count">${p.votes_count} úteis</span>
+                </button>
+                <button id="btn-share-post" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container-low border border-outline-variant text-xs text-on-surface-variant hover:text-on-surface transition-colors">
+                  <span class="material-symbols-outlined text-[16px]">share</span>
+                  <span id="share-post-txt">Compartilhar</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Comentários -->
+            <section class="flex flex-col gap-4">
+              <h2 id="comments-heading" class="text-lg font-semibold text-on-surface">Comentários (${data.comments.length})</h2>
+              ${commentBoxHtml}
+              <div id="comments-list" class="flex flex-col gap-3">
+                ${renderCommentsHtml(data.comments)}
+              </div>
+            </section>
+          </div>
+
+          <!-- Sidebar -->
+          <aside class="flex flex-col gap-4">
+            ${!isPromo && p.game_slug ? `
+              <section class="bg-surface-container border border-outline-variant rounded-2xl overflow-hidden flex flex-col">
+                <div class="aspect-video w-full overflow-hidden bg-surface-container-high">${coverHtml}</div>
+                <div class="p-4 flex flex-col gap-2.5">
+                  <h2 class="text-sm font-semibold text-on-surface">${escapeHtml(p.game_title)}</h2>
+                  <a href="/report?game=${encodeURIComponent(p.game_slug)}"
+                    class="inline-flex items-center justify-center px-3 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue transition-colors">
+                    Ver relatório para o meu PC →
+                  </a>
+                </div>
+              </section>
+            ` : ""}
+
+            ${isPromo ? `
+              <section class="bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-2.5">
+                <h2 class="text-sm font-semibold text-on-surface">Dica de segurança</h2>
+                <p class="text-xs text-on-surface-variant leading-relaxed">
+                  Sempre confira o vendedor, o frete e a compatibilidade com o seu PC antes de fechar a compra.
+                </p>
+                <a href="/forum/new?type=promo&kind=${isGamePromo ? "game" : "hardware"}"
+                  class="inline-flex items-center justify-center px-3 h-9 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue transition-colors">
+                  + Postar outra promoção
+                </a>
+              </section>
+            ` : ""}
+
+            ${relatedSidebar}
+          </aside>
+        </div>
+      `;
+
+      // Eventos
+      document.getElementById("btn-copy-promo-url")?.addEventListener("click", () => {
+        navigator.clipboard?.writeText(p.promo_url || "");
+        const lbl = document.getElementById("copy-promo-txt");
+        lbl.textContent = "Link copiado!";
+        setTimeout(() => { lbl.textContent = "Copiar link"; }, 1600);
+      });
+
+      document.getElementById("btn-promo-import-test")?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        const appid = btn.dataset.importAppid;
+        btn.disabled = true;
+        btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">hourglass_top</span><span>Preparando relatório...</span>`;
+        try {
+          const r = await fetch(`/api/games/import/steam/${appid}`, { method: "POST" });
+          if (!r.ok) throw new Error();
+          const imported = await r.json();
+          window.location.href = `/report?game=${encodeURIComponent(imported.slug)}`;
+        } catch {
+          btn.disabled = false;
+          btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">bolt</span><span>Testar jogo com o seu setup</span>`;
+        }
+      });
+
+      document.getElementById("btn-helpful")?.addEventListener("click", async () => {
+        if (!window.CitiAuth?.getUser()) {
+          window.CitiAuth?.openModal();
+          return;
+        }
+        const r = await fetch(`/api/forum/posts/${p.id}/vote`, { method: "POST" });
+        if (r.ok) {
+          const v = await r.json();
+          const btn = document.getElementById("btn-helpful");
+          document.getElementById("helpful-count").textContent = `${v.votes_count} úteis`;
+          btn.className = `inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border font-mono text-xs transition-colors ${v.voted ? "bg-electric-blue-muted border-electric-blue text-on-electric-blue-muted" : "bg-surface-container-low border-outline-variant text-on-surface hover:border-electric-blue"}`;
+        }
+      });
+
+      document.getElementById("btn-share-post")?.addEventListener("click", () => {
+        navigator.clipboard?.writeText(window.location.href);
+        const lbl = document.getElementById("share-post-txt");
+        lbl.textContent = "Link copiado!";
+        setTimeout(() => { lbl.textContent = "Compartilhar"; }, 1600);
+      });
+
+      document.getElementById("btn-copy-cfg")?.addEventListener("click", () => {
+        const lines = [
+          `${p.game_title || p.title} (${specs.join(" | ")})`,
+          `FPS: ${p.reported_fps || "—"} | Res: ${p.resolution || "—"} | Upscaler: ${p.upscaler || "—"}`,
+          ...cleanSettings.map(([k, v]) => `${k}: ${v}`),
+        ].join("\n");
+        navigator.clipboard?.writeText(lines);
+        const lbl = document.getElementById("copy-cfg-txt");
+        lbl.textContent = "Copiado!";
+        setTimeout(() => { lbl.textContent = "Copiar Settings"; }, 1600);
+      });
+
+      document.getElementById("btn-export-cfg")?.addEventListener("click", () => {
+        const ini = [
+          `[${p.game_slug || "forum_post"}]`,
+          `Resolution=${p.resolution || ""}`,
+          `Upscaler=${p.upscaler || ""}`,
+          ...cleanSettings.map(([k, v]) => `${k.replace(/\s+/g, "")}=${v}`),
+        ].join("\n");
+        const blob = new Blob([ini], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${p.game_slug || "config"}-comunidade.ini`;
+        a.click();
+      });
+
+      document.getElementById("btn-delete-post")?.addEventListener("click", async () => {
+        if (!confirm("Deseja realmente excluir esta publicação?")) return;
+        const r = await fetch(`/api/forum/posts/${p.id}`, { method: "DELETE" });
+        if (r.ok) window.location.href = backHref;
+      });
+
+      document.getElementById("btn-comment-login")?.addEventListener("click", () => window.CitiAuth?.openModal());
+
+      document.getElementById("comment-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const ta = document.getElementById("comment-body");
+        const text = ta.value.trim();
+        if (text.length < 2) return;
+        const btn = document.getElementById("btn-send-comment");
+        btn.disabled = true;
+        try {
+          const r = await fetch(`/api/forum/posts/${p.id}/comments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ body: text }),
+          });
+          if (r.ok) {
+            ta.value = "";
+            loadPost();
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    syncNavbarRig();
+    window.CitiAuth.ready().then(loadPost);
+  </script>
+</body>
+</html>

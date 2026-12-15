@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can I Tune It? — Nova Publicação</title>
+  <link rel="stylesheet" href="/static/css/themes.css?v=1">
+  <script src="/static/js/theme.js?v=1"></script>
+  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script>
+    const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': cv('surface'),
+            'on-surface': cv('on-surface'),
+            'surface-container-low': cv('surface-container-low'),
+            'surface-container': cv('surface-container'),
+            'surface-container-high': cv('surface-container-high'),
+            'surface-container-highest': cv('surface-container-highest'),
+            'on-surface-variant': cv('on-surface-variant'),
+            'outline': cv('outline'),
+            'outline-variant': cv('outline-variant'),
+            'electric-blue': cv('electric-blue'),
+            'on-electric-blue': cv('on-electric-blue'),
+            'electric-blue-hover': cv('electric-blue-hover'),
+            'electric-blue-muted': cv('electric-blue-muted'),
+            'on-electric-blue-muted': cv('on-electric-blue-muted'),
+            'success': cv('success'),
+            'warning': cv('warning'),
+            'error': cv('error'),
+          },
+          fontFamily: {
+            'sans': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@400;500&display=block" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect width='24' height='24' rx='6' fill='%23132342'/%3E%3Cline x1='6.5' y1='4.5' x2='6.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='4' y='12.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='12' y1='4.5' x2='12' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='9.5' y='9.5' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3Cline x1='17.5' y1='4.5' x2='17.5' y2='19.5' stroke='%233B82F6' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='15' y='7' width='5' height='3' rx='0.8' fill='%233B82F6'/%3E%3C/svg%3E">
+</head>
+<body class="bg-surface text-on-surface font-sans antialiased selection:bg-electric-blue-muted selection:text-on-electric-blue-muted">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+              <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="text-base font-semibold tracking-tight text-on-surface">Can I Tune It?</span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-medium whitespace-nowrap">
+          <a href="/games" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" class="text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="text-on-surface transition-colors">Fórum</a>
+          <a href="/about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
+        </nav>
+
+        <div class="justify-self-end flex items-center gap-2 shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant shrink-0">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap max-w-[190px] truncate">Meu PC: Não definido</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-[820px] mx-auto px-6 py-8 flex flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 class="text-2xl font-bold tracking-tight text-on-surface">Nova Publicação</h1>
+          <p class="text-sm text-on-surface-variant">
+            Escolha a categoria certa para compartilhar ajustes de FPS, tirar dúvidas de upgrade, abrir uma discussão ou postar uma promoção.
+          </p>
+        </div>
+
+        <a href="/forum" class="inline-flex items-center gap-1.5 text-xs font-medium text-on-electric-blue-muted hover:underline">
+          <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+          <span>Voltar ao Fórum</span>
+        </a>
+      </div>
+
+      <!-- Aviso caso não esteja logado -->
+      <div id="auth-gate" class="hidden p-6 rounded-2xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-3xl text-on-electric-blue-muted">lock_open</span>
+        <h2 class="text-base font-semibold text-on-surface">Entre para publicar no fórum</h2>
+        <p class="text-xs text-on-surface-variant max-w-md">
+          O login com Discord ou Google é opcional para navegar, mas necessário para criar tópicos e evitar spam.
+        </p>
+        <button id="btn-gate-login" type="button" class="px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover">
+          Entrar com Discord / Google
+        </button>
+      </div>
+
+      <section id="form-section">
+        <!-- Seletor de Tipo de Publicação -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+          <button type="button" data-type="tuning" id="tab-type-tuning" class="type-tab">
+            <span class="material-symbols-outlined text-[18px]">tune</span>
+            <span>Ajustes &amp; FPS</span>
+          </button>
+          <button type="button" data-type="question" id="tab-type-question" class="type-tab">
+            <span class="material-symbols-outlined text-[18px] text-warning">help</span>
+            <span>Dúvidas &amp; Upgrades</span>
+          </button>
+          <button type="button" data-type="general" id="tab-type-general" class="type-tab">
+            <span class="material-symbols-outlined text-[18px]">chat</span>
+            <span>Discussão</span>
+          </button>
+          <button type="button" data-type="promo" id="tab-type-promo" class="type-tab">
+            <span class="material-symbols-outlined text-[18px] text-success">local_offer</span>
+            <span>Promoção</span>
+          </button>
+        </div>
+
+        <div id="draft-banner" class="hidden mb-4 px-4 py-3 rounded-xl bg-electric-blue-muted/40 border border-electric-blue/35 flex items-center gap-2 text-xs text-on-electric-blue-muted">
+          <span class="material-symbols-outlined text-[17px]">tune</span>
+          <span>Configurações importadas do simulador — basta colocar um título, explicar suas dicas e publicar.</span>
+        </div>
+
+        <form id="create-post-form" class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-5">
+          <!-- Título -->
+          <label class="flex flex-col gap-1.5">
+            <span id="title-label" class="text-xs font-medium text-on-surface-variant">Título do Tópico *</span>
+            <input id="post-title" type="text" required minlength="4" maxlength="180"
+              placeholder="Ex: Como consegui 45 FPS estáveis no Sekiro usando Intel Iris Xe"
+              class="w-full h-11 rounded-lg bg-surface-container-low border border-outline-variant px-3.5 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+          </label>
+
+          <!-- BLOCO PROMOÇÃO -->
+          <div id="promo-fields" class="hidden flex-col gap-4">
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-on-surface-variant">Tipo de Promoção *</span>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" data-promo-kind="hardware" id="btn-kind-hardware"
+                  class="promo-kind-btn inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-[16px]">memory</span>
+                  <span>Peça / Hardware</span>
+                </button>
+                <button type="button" data-promo-kind="game" id="btn-kind-game"
+                  class="promo-kind-btn inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-colors">
+                  <span class="material-symbols-outlined text-[16px]">sports_esports</span>
+                  <span>Jogo</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-on-surface-variant">Link da Oferta *</span>
+              <div class="flex gap-2">
+                <input id="promo-url" type="url" placeholder="https://www.kabum.com.br/produto/..."
+                  class="flex-1 h-11 rounded-lg bg-surface-container-low border border-outline-variant px-3.5 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+                <button id="btn-fetch-preview" type="button"
+                  class="shrink-0 px-3.5 h-11 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-electric-blue transition-colors">
+                  Ver prévia
+                </button>
+              </div>
+              <span id="preview-status" class="hidden text-[11px] font-mono text-on-surface-variant"></span>
+            </div>
+
+            <!-- Card de Prévia do Link -->
+            <div id="link-preview-box" class="hidden rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-on-surface-variant">Preço (R$ — opcional)</span>
+                <input id="promo-price" type="number" step="0.01" min="0" placeholder="Ex: 1549.90"
+                  class="w-full h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 font-mono text-sm text-on-surface tabular-nums focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-on-surface-variant">Loja (preenchida automático pelo link)</span>
+                <input id="promo-store" type="text" maxlength="80" placeholder="Ex: KaBuM!, Mercado Livre, Terabyte..."
+                  class="w-full h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+              </label>
+            </div>
+          </div>
+
+          <!-- BLOCO AJUSTES & FPS -->
+          <div id="tuning-fields" class="flex flex-col gap-5">
+            <!-- Busca de Jogo (Catálogo + Steam) -->
+            <div class="relative flex flex-col gap-1.5">
+              <span class="text-xs font-medium text-on-surface-variant">Jogo (opcional — busca no catálogo e na Steam)</span>
+              <input id="game-slug" type="hidden" value="">
+
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+                <input id="game-search-input" type="text" autocomplete="off"
+                  placeholder="Digite o nome do jogo (ex: Elden Ring, Cyberpunk...)"
+                  class="w-full h-11 rounded-lg bg-surface-container-low border border-outline-variant pl-9 pr-9 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+                <button id="game-clear-btn" type="button" title="Limpar jogo"
+                  class="hidden absolute right-2.5 w-6 h-6 rounded-md text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]">close</span>
+                </button>
+              </div>
+
+              <!-- Chip do jogo selecionado -->
+              <div id="game-selected-pill" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-lg bg-electric-blue-muted/40 border border-electric-blue/40">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <img id="game-selected-cover" src="" alt="" class="hidden w-12 h-6 rounded object-cover shrink-0">
+                  <span id="game-selected-title" class="text-xs font-semibold text-on-surface truncate"></span>
+                </div>
+                <button id="game-pill-remove" type="button" class="text-[11px] text-on-electric-blue-muted hover:underline shrink-0">Trocar</button>
+              </div>
+
+              <!-- Dropdown de resultados -->
+              <div id="game-search-results"
+                class="hidden absolute top-full left-0 right-0 mt-1 z-30 rounded-xl bg-surface-container border border-outline-variant shadow-2xl max-h-64 overflow-y-auto">
+              </div>
+            </div>
+
+            <!-- Anexar Meu PC Ativo -->
+            <div class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <span class="text-sm font-semibold text-on-surface">Anexar Meu PC Ativo</span>
+                  <span class="text-xs text-on-surface-variant">Exibe as especificações do seu setup junto ao tópico</span>
+                </div>
+                <button id="toggle-attach-rig" type="button" role="switch" aria-checked="true"
+                  class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-electric-blue bg-electric-blue transition-colors">
+                  <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-on-electric-blue transition-transform"></span>
+                </button>
+              </div>
+              <div id="rig-pills-preview" class="flex flex-wrap items-center gap-1.5 pt-1"></div>
+            </div>
+
+            <!-- FPS / Resolução / Upscaler -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-on-surface-variant">FPS Médio Alcançado</span>
+                <input id="fps-input" type="number" min="1" max="999" placeholder="Ex: 45"
+                  class="w-full h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 font-mono text-sm text-on-surface tabular-nums focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-on-surface-variant">Resolução</span>
+                <select id="resolution-select"
+                  class="w-full h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 font-mono text-sm text-on-surface focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+                  <option value="1280x720">1280x720 (720p)</option>
+                  <option value="1600x900">1600x900 (900p)</option>
+                  <option value="1920x1080" selected>1920x1080 (1080p)</option>
+                  <option value="2560x1440">2560x1440 (1440p)</option>
+                  <option value="3840x2160">3840x2160 (4K)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="text-xs font-medium text-on-surface-variant">Upscaler</span>
+                <select id="upscaler-select"
+                  class="w-full h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 font-mono text-sm text-on-surface focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+                  <option value="Nativo">Nativo</option>
+                  <option value="FSR Quality">FSR Quality</option>
+                  <option value="FSR Balanced">FSR Balanced</option>
+                  <option value="FSR Performance">FSR Performance</option>
+                  <option value="DLSS Quality">DLSS Quality</option>
+                  <option value="DLSS Balanced">DLSS Balanced</option>
+                  <option value="DLSS Performance">DLSS Performance</option>
+                  <option value="XeSS">XeSS</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Configurações rápidas opcionais -->
+            <div class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-3">
+              <span class="text-xs font-semibold text-on-surface">Resumo das Configurações no Menu (opcional)</span>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="flex flex-col gap-1">
+                  <span class="text-[11px] text-on-surface-variant">Texturas</span>
+                  <select id="set-textures" class="h-9 rounded-lg bg-surface-container border border-outline-variant px-2 font-mono text-xs text-on-surface">
+                    <option value="">—</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Ultra">Ultra</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-[11px] text-on-surface-variant">Sombras</span>
+                  <select id="set-shadows" class="h-9 rounded-lg bg-surface-container border border-outline-variant px-2 font-mono text-xs text-on-surface">
+                    <option value="">—</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Ultra">Ultra</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-[11px] text-on-surface-variant">Ilum. Volumétrica</span>
+                  <select id="set-volumetrics" class="h-9 rounded-lg bg-surface-container border border-outline-variant px-2 font-mono text-xs text-on-surface">
+                    <option value="">—</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                    <option value="Ultra">Ultra</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                  <span class="text-[11px] text-on-surface-variant">Ray Tracing</span>
+                  <select id="set-rt" class="h-9 rounded-lg bg-surface-container border border-outline-variant px-2 font-mono text-xs text-on-surface">
+                    <option value="">—</option>
+                    <option value="Off">Off</option>
+                    <option value="On (Medium)">On (Medium)</option>
+                    <option value="On (High)">On (High)</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+
+            <!-- Upload opcional de log Afterburner -->
+            <div class="rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden">
+              <button id="btn-collapse-log" type="button" aria-expanded="false"
+                class="w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-surface-container-high/40 transition-colors">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px] text-success">verified</span>
+                  <span class="text-xs font-semibold text-on-surface">Anexar Log do MSI Afterburner / RTSS (.hml / .txt)</span>
+                </div>
+                <span id="collapse-chevron" class="material-symbols-outlined text-[20px] text-on-surface-variant">expand_more</span>
+              </button>
+
+              <div id="log-dropzone-wrap" class="hidden px-4 pb-4">
+                <label class="cursor-pointer rounded-lg border border-dashed border-outline bg-surface-container p-5 flex flex-col items-center justify-center text-center gap-1.5 hover:border-electric-blue transition-colors">
+                  <input id="log-file-input" type="file" accept=".hml,.txt,.csv" class="sr-only">
+                  <span class="material-symbols-outlined text-[24px] text-on-electric-blue-muted">upload_file</span>
+                  <span id="dropzone-label" class="text-xs text-on-surface">Clique para selecionar seu HardwareMonitoring.hml ou Benchmark.txt</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success">
+                    Gera selo verde "Log Verificado"
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload de Foto / Print (vale para todas as categorias) -->
+          <div class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-on-electric-blue-muted">photo_camera</span>
+                <span id="photo-section-label" class="text-xs font-semibold text-on-surface">Anexar Foto / Print (opcional — até 4 MB)</span>
+              </div>
+              <button id="btn-remove-photo" type="button" class="hidden text-xs text-error hover:underline">Remover foto</button>
+            </div>
+
+            <label id="photo-dropzone" class="cursor-pointer rounded-lg border border-dashed border-outline bg-surface-container p-4 flex flex-col items-center justify-center text-center gap-1 hover:border-electric-blue transition-colors">
+              <input id="post-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only">
+              <span class="material-symbols-outlined text-[22px] text-on-surface-variant">add_photo_alternate</span>
+              <span class="text-xs text-on-surface-variant">Clique para enviar um print do jogo, gráfico de FPS, setup ou foto do produto (JPG, PNG, WebP)</span>
+            </label>
+
+            <div id="photo-preview-wrap" class="hidden relative rounded-lg overflow-hidden border border-outline-variant bg-surface-container max-h-72">
+              <img id="photo-preview-img" src="" alt="Prévia da foto" class="w-full max-h-72 object-contain">
+            </div>
+          </div>
+
+          <!-- Corpo do texto -->
+          <label class="flex flex-col gap-1.5">
+            <span id="body-label" class="text-xs font-medium text-on-surface-variant">Detalhes e Dicas de Otimização *</span>
+            <textarea id="post-body" rows="5" required minlength="4" maxlength="6000"
+              placeholder="Explique quais ajustes gráficos fizeram mais diferença, temperaturas, frametime ou dicas extras..."
+              class="w-full rounded-lg bg-surface-container-low border border-outline-variant p-3.5 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue"></textarea>
+          </label>
+
+          <div id="form-error" class="hidden text-xs text-error font-mono"></div>
+
+          <div class="pt-3 border-t border-outline-variant flex flex-wrap items-center justify-end gap-2.5">
+            <a href="/forum" class="inline-flex items-center justify-center px-4 h-10 rounded-lg bg-surface-container-high border border-outline-variant text-xs font-medium text-on-surface hover:border-outline transition-colors">
+              Cancelar
+            </a>
+            <button id="btn-publish" type="submit"
+              class="inline-flex items-center justify-center gap-1.5 px-5 h-10 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
+              <span class="material-symbols-outlined text-[17px]">send</span>
+              <span id="publish-label">Publicar no Fórum</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/js/rig.js?v=2"></script>
+  <script src="/static/js/auth.js?v=1"></script>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const savedRig = RigStore.load();
+    const rawType = urlParams.get("type");
+    let postType = ["tuning", "promo", "question", "general"].includes(rawType) ? rawType : "tuning";
+    let promoKind = urlParams.get("kind") === "game" ? "game" : "hardware";
+    let attachRig = Boolean(savedRig.gpu_id);
+    let uploadedLog = { filename: null, content: null };
+    let uploadedImageData = null;
+    let draftSettings = {};
+    let fetchedPreview = null;
+    let gamesCatalogCache = null;
+    let gameSearchTimer = null;
+
+    const TYPE_META = {
+      tuning: {
+        titleLabel: "Título do Tópico *",
+        titlePlaceholder: "Ex: Como consegui 45 FPS estáveis no Sekiro usando Intel Iris Xe",
+        bodyLabel: "Detalhes e Dicas de Otimização *",
+        bodyPlaceholder: "Explique quais ajustes gráficos fizeram mais diferença, temperaturas, frametime ou dicas extras...",
+        submitLabel: "Publicar Ajuste",
+      },
+      question: {
+        titleLabel: "Qual é a sua dúvida? *",
+        titlePlaceholder: "Ex: Vale a pena sair de uma GTX 1660 Super para uma RX 7600 com Ryzen 5 5500?",
+        bodyLabel: "Descreva seu PC, orçamento ou problema *",
+        bodyPlaceholder: "Conte qual é o seu setup atual, quanto pretende gastar ou o que está acontecendo no jogo...",
+        submitLabel: "Publicar Dúvida",
+      },
+      general: {
+        titleLabel: "Título da Discussão *",
+        titlePlaceholder: "Ex: Quais jogos vocês estão jogando esse mês?",
+        bodyLabel: "Mensagem *",
+        bodyPlaceholder: "Compartilhe sua opinião, novidade ou assunto com a comunidade...",
+        submitLabel: "Publicar Discussão",
+      },
+      promo: {
+        titleLabel: "Título da Promoção *",
+        titlePlaceholder: "Ex: RX 7600 8GB por R$ 1.549 à vista ou 10x sem juros",
+        bodyLabel: "Detalhes da Oferta (cupom, frete, parcelamento) *",
+        bodyPlaceholder: "Ex: Usando o cupom no carrinho, frete grátis, parcelamento sem juros...",
+        submitLabel: "Publicar Promoção",
+      },
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function syncNavbarRig() {
+      const summary = RigStore.formatSummary(savedRig);
+      document.getElementById("nav-rig").textContent = savedRig.gpu_id ? summary : "Meu PC: Não definido";
+      document.getElementById("nav-dot").className = savedRig.gpu_id ? "w-2 h-2 rounded-full bg-success shrink-0" : "w-2 h-2 rounded-full bg-outline shrink-0";
+    }
+
+    function setPromoKind(kind) {
+      promoKind = kind === "game" ? "game" : "hardware";
+      const onCls = "promo-kind-btn inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs font-semibold transition-colors";
+      const offCls = "promo-kind-btn inline-flex items-center justify-center gap-1.5 h-10 rounded-lg border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-semibold transition-colors";
+      document.getElementById("btn-kind-hardware").className = promoKind === "hardware" ? onCls : offCls;
+      document.getElementById("btn-kind-game").className = promoKind === "game" ? onCls : offCls;
+
+      if (postType === "promo") {
+        document.getElementById("post-title").placeholder = promoKind === "game"
+          ? "Ex: [75% OFF] Red Dead Redemption 2 por R$ 74,97 na Steam"
+          : "Ex: RX 7600 8GB por R$ 1.549 à vista ou 10x sem juros";
+        document.getElementById("promo-url").placeholder = promoKind === "game"
+          ? "https://store.steampowered.com/app/..."
+          : "https://www.kabum.com.br/produto/...";
+      }
+    }
+
+    function setPostType(type) {
+      postType = TYPE_META[type] ? type : "tuning";
+      const isPromo = postType === "promo";
+      const isTuning = postType === "tuning";
+      const meta = TYPE_META[postType];
+
+      const activeCls = "type-tab flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs sm:text-sm font-semibold transition-colors";
+      const idleCls = "type-tab flex items-center justify-center gap-1.5 h-11 px-3 rounded-xl border border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface text-xs sm:text-sm font-semibold transition-colors";
+
+      document.querySelectorAll(".type-tab").forEach(btn => {
+        btn.className = btn.dataset.type === postType ? activeCls : idleCls;
+      });
+
+      const tuningEl = document.getElementById("tuning-fields");
+      tuningEl.classList.toggle("hidden", !isTuning);
+      tuningEl.classList.toggle("flex", isTuning);
+
+      const promoEl = document.getElementById("promo-fields");
+      promoEl.classList.toggle("hidden", !isPromo);
+      promoEl.classList.toggle("flex", isPromo);
+
+      document.getElementById("promo-url").required = isPromo;
+      document.getElementById("title-label").textContent = meta.titleLabel;
+      document.getElementById("post-title").placeholder = meta.titlePlaceholder;
+      document.getElementById("body-label").textContent = meta.bodyLabel;
+      document.getElementById("post-body").placeholder = meta.bodyPlaceholder;
+      document.getElementById("publish-label").textContent = meta.submitLabel;
+
+      if (isPromo) setPromoKind(promoKind);
+    }
+
+    function renderRigPreview() {
+      const box = document.getElementById("rig-pills-preview");
+      const toggle = document.getElementById("toggle-attach-rig");
+      const thumb = toggle.querySelector("span");
+
+      toggle.setAttribute("aria-checked", String(attachRig));
+      if (attachRig) {
+        toggle.className = "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-electric-blue bg-electric-blue transition-colors";
+        thumb.className = "pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-on-electric-blue transition-transform";
+        box.classList.remove("opacity-40");
+      } else {
+        toggle.className = "relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border border-outline-variant bg-surface-container-high transition-colors";
+        thumb.className = "pointer-events-none inline-block h-5 w-5 translate-x-0.5 rounded-full bg-on-surface-variant transition-transform";
+        box.classList.add("opacity-40");
+      }
+
+      if (!savedRig.gpu_id) {
+        box.innerHTML = `<span class="text-xs text-on-surface-variant">Nenhum PC configurado ainda — <a href="/" class="text-on-electric-blue-muted hover:underline">configurar agora</a>.</span>`;
+        return;
+      }
+
+      const ramTotal = (savedRig.ram_sticks || 2) * (savedRig.ram_stick_gb || 8);
+      const ramLabel = `${ramTotal}GB ${savedRig.ram_type || "DDR4"} ${savedRig.is_dual_channel ? "Dual Channel" : "Single Channel"}`;
+      const pills = [savedRig.gpu_name, savedRig.cpu_name, ramLabel, savedRig.has_ssd ? "SSD" : "HDD"].filter(Boolean);
+
+      box.innerHTML = pills.map(p =>
+        `<span class="px-2.5 py-1 rounded bg-surface-container border border-outline-variant font-mono text-xs text-on-surface">${escapeHtml(p)}</span>`
+      ).join("");
+    }
+
+    // ==================== Busca de Jogos (Catálogo + Steam) ====================
+    function setSelectedGame(slug, title, coverUrl = "") {
+      document.getElementById("game-slug").value = slug || "";
+      document.getElementById("game-search-input").value = title || "";
+      document.getElementById("game-search-results").classList.add("hidden");
+
+      const pill = document.getElementById("game-selected-pill");
+      const clearBtn = document.getElementById("game-clear-btn");
+      const coverEl = document.getElementById("game-selected-cover");
+
+      if (slug && title) {
+        document.getElementById("game-selected-title").textContent = title;
+        if (coverUrl) {
+          coverEl.src = coverUrl;
+          coverEl.classList.remove("hidden");
+        } else {
+          coverEl.classList.add("hidden");
+        }
+        pill.classList.remove("hidden");
+        pill.classList.add("flex");
+        clearBtn.classList.remove("hidden");
+      } else {
+        pill.classList.add("hidden");
+        pill.classList.remove("flex");
+        clearBtn.classList.add("hidden");
+      }
+    }
+
+    function clearSelectedGame() {
+      setSelectedGame("", "", "");
+      document.getElementById("game-search-input").focus();
+    }
+
+    async function setGameBySlug(slug) {
+      if (!slug) return;
+      try {
+        if (!gamesCatalogCache) {
+          const res = await fetch("/api/games");
+          gamesCatalogCache = res.ok ? await res.json() : [];
+        }
+        const found = gamesCatalogCache.find(g => g.slug === slug);
+        if (found) {
+          const cover = found.steam_appid
+            ? `https://cdn.cloudflare.steamstatic.com/steam/apps/${found.steam_appid}/header.jpg`
+            : "";
+          setSelectedGame(found.slug, found.title, cover);
+        }
+      } catch {}
+    }
+
+    async function loadGamesSelect() {
+      const preselected = urlParams.get("game") || savedRig.game_slug || "";
+      if (preselected) await setGameBySlug(preselected);
+    }
+
+    document.getElementById("game-clear-btn").addEventListener("click", clearSelectedGame);
+    document.getElementById("game-pill-remove").addEventListener("click", clearSelectedGame);
+
+    document.getElementById("game-search-input").addEventListener("input", (e) => {
+      const q = e.target.value.trim();
+      const box = document.getElementById("game-search-results");
+      document.getElementById("game-slug").value = "";
+      document.getElementById("game-selected-pill").classList.add("hidden");
+      document.getElementById("game-clear-btn").classList.toggle("hidden", !q);
+
+      clearTimeout(gameSearchTimer);
+      if (q.length < 2) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      gameSearchTimer = setTimeout(async () => {
+        box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Buscando...</div>`;
+        box.classList.remove("hidden");
+        try {
+          const r = await fetch(`/api/games/search?q=${encodeURIComponent(q)}`);
+          if (!r.ok) throw new Error();
+          const items = await r.json();
+          if (!items.length) {
+            box.innerHTML = `<div class="px-3.5 py-2.5 text-xs text-on-surface-variant">Nenhum jogo encontrado.</div>`;
+            return;
+          }
+
+          box.innerHTML = items.slice(0, 8).map(it => `
+            <button type="button"
+              class="game-suggest-item w-full px-3 py-2 flex items-center justify-between gap-2.5 hover:bg-surface-container-low text-left border-b border-outline-variant/50 last:border-0"
+              data-slug="${escapeHtml(it.in_db ? it.slug : "")}"
+              data-appid="${it.steam_appid || ""}"
+              data-title="${escapeHtml(it.title)}"
+              data-cover="${escapeHtml(it.cover_url || "")}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${it.cover_url ? `<img src="${escapeHtml(it.cover_url)}" alt="" class="w-14 h-7 object-cover rounded shrink-0 bg-surface-container-high">` : ""}
+                <span class="text-xs font-medium text-on-surface truncate">${escapeHtml(it.title)}</span>
+              </div>
+              <span class="shrink-0 px-1.5 py-0.5 rounded font-mono text-[10px] ${it.in_db ? "bg-electric-blue-muted text-on-electric-blue-muted" : "bg-surface-container-low border border-outline-variant text-on-surface-variant"}">
+                ${it.in_db ? "Catálogo" : "Steam"}
+              </span>
+            </button>
+          `).join("");
+
+          box.querySelectorAll(".game-suggest-item").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              let slug = btn.dataset.slug;
+              const appid = btn.dataset.appid;
+              const title = btn.dataset.title;
+              const cover = btn.dataset.cover;
+
+              if (!slug && appid) {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="text-xs text-on-electric-blue-muted">Importando ${escapeHtml(title)} da Steam...</span>`;
+                try {
+                  const imp = await fetch(`/api/games/import/steam/${appid}`, { method: "POST" });
+                  if (!imp.ok) throw new Error();
+                  const data = await imp.json();
+                  slug = data.slug;
+                } catch {
+                  alert("Não foi possível importar este jogo da Steam agora.");
+                  box.classList.add("hidden");
+                  return;
+                }
+              }
+
+              setSelectedGame(slug, title, cover);
+            });
+          });
+        } catch {
+          box.classList.add("hidden");
+        }
+      }, 250);
+    });
+
+    document.addEventListener("click", (e) => {
+      const box = document.getElementById("game-search-results");
+      const input = document.getElementById("game-search-input");
+      if (!box.contains(e.target) && e.target !== input) {
+        box.classList.add("hidden");
+      }
+    });
+
+    async function applySimulatorDraft() {
+      const raw = sessionStorage.getItem("citi_forum_draft");
+      if (!raw) return;
+      sessionStorage.removeItem("citi_forum_draft");
+      setPostType("tuning");
+
+      try {
+        const draft = JSON.parse(raw);
+        if (draft.game_slug) await setGameBySlug(draft.game_slug);
+        if (draft.reported_fps) document.getElementById("fps-input").value = String(draft.reported_fps);
+        if (draft.resolution) {
+          const resSel = document.getElementById("resolution-select");
+          if ([...resSel.options].some(o => o.value === draft.resolution)) resSel.value = draft.resolution;
+        }
+        if (draft.upscaler) {
+          const upSel = document.getElementById("upscaler-select");
+          const match = [...upSel.options].find(o => o.value.toLowerCase() === String(draft.upscaler).toLowerCase());
+          if (match) upSel.value = match.value;
+          else upSel.add(new Option(draft.upscaler, draft.upscaler, true, true));
+        }
+        if (draft.settings && typeof draft.settings === "object") {
+          draftSettings = { ...draft.settings };
+          for (const [k, v] of Object.entries(draft.settings)) {
+            const low = k.toLowerCase();
+            if (low.includes("texture")) document.getElementById("set-textures").value = v;
+            else if (low.includes("shadow")) document.getElementById("set-shadows").value = v;
+            else if (low.includes("volumetric") || low.includes("lighting")) document.getElementById("set-volumetrics").value = v;
+            else if (low.includes("ray tracing")) document.getElementById("set-rt").value = v;
+          }
+        }
+        document.getElementById("draft-banner")?.classList.remove("hidden");
+      } catch {}
+    }
+
+    function renderLinkPreview(pv) {
+      const box = document.getElementById("link-preview-box");
+      if (!pv) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row">
+          ${pv.image ? `
+            <div class="sm:w-40 aspect-video sm:aspect-auto bg-surface-container-high shrink-0 overflow-hidden">
+              <img src="${escapeHtml(pv.image)}" alt="" referrerpolicy="no-referrer" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'">
+            </div>
+          ` : ""}
+          <div class="p-3.5 flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex items-center gap-2 text-[11px] font-mono text-on-electric-blue-muted">
+              <span class="material-symbols-outlined text-[14px]">link</span>
+              <span class="truncate">${escapeHtml(pv.site_name || pv.domain)}</span>
+            </div>
+            <div class="text-sm font-semibold text-on-surface line-clamp-2">${escapeHtml(pv.title || pv.url)}</div>
+            ${pv.description ? `<p class="text-xs text-on-surface-variant line-clamp-2">${escapeHtml(pv.description)}</p>` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    async function fetchLinkPreview() {
+      const url = document.getElementById("promo-url").value.trim();
+      const status = document.getElementById("preview-status");
+      if (!url || !url.startsWith("http")) return;
+
+      if (/store\.steampowered\.com\/app\/\d+/i.test(url) || /nuuvem\.com/i.test(url)) {
+        setPromoKind("game");
+      }
+
+      status.classList.remove("hidden", "text-error");
+      status.classList.add("text-on-surface-variant");
+      status.textContent = "Carregando prévia do link...";
+
+      try {
+        const r = await fetch("/api/forum/link-preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url }),
+        });
+        const pv = await r.json();
+        if (!r.ok) throw new Error(pv.detail || "Não foi possível ler o link.");
+        fetchedPreview = pv;
+        renderLinkPreview(pv);
+
+        const storeEl = document.getElementById("promo-store");
+        if (!storeEl.value.trim() && pv.site_name) storeEl.value = pv.site_name;
+
+        const titleEl = document.getElementById("post-title");
+        if (!titleEl.value.trim() && pv.title) titleEl.value = pv.title.slice(0, 160);
+
+        status.classList.add("hidden");
+      } catch (err) {
+        fetchedPreview = null;
+        renderLinkPreview(null);
+        status.classList.remove("text-on-surface-variant");
+        status.classList.add("text-error");
+        status.textContent = err.message || "Falha ao carregar prévia.";
+      }
+    }
+
+    async function readTextSmart(file) {
+      const buf = await file.arrayBuffer();
+      try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+      catch { return new TextDecoder("windows-1252").decode(buf); }
+    }
+
+    document.querySelectorAll(".type-tab").forEach(btn => {
+      btn.addEventListener("click", () => setPostType(btn.dataset.type));
+    });
+
+    document.querySelectorAll(".promo-kind-btn").forEach(btn => {
+      btn.addEventListener("click", () => setPromoKind(btn.dataset.promoKind));
+    });
+
+    document.getElementById("btn-fetch-preview").addEventListener("click", fetchLinkPreview);
+    document.getElementById("promo-url").addEventListener("blur", () => {
+      const val = document.getElementById("promo-url").value.trim();
+      if (val && (!fetchedPreview || fetchedPreview.url !== val)) fetchLinkPreview();
+    });
+
+    document.getElementById("toggle-attach-rig").addEventListener("click", () => {
+      attachRig = !attachRig;
+      renderRigPreview();
+    });
+
+    document.getElementById("btn-collapse-log").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      const open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      document.getElementById("log-dropzone-wrap").classList.toggle("hidden", open);
+      document.getElementById("collapse-chevron").textContent = open ? "expand_more" : "expand_less";
+    });
+
+    document.getElementById("log-file-input").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedLog.filename = file.name;
+      uploadedLog.content = await readTextSmart(file);
+      document.getElementById("dropzone-label").textContent = `Arquivo pronto: ${file.name}`;
+    });
+
+    // Upload de foto
+    document.getElementById("post-photo-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        alert("A imagem deve ter no máximo 4 MB.");
+        e.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedImageData = reader.result;
+        document.getElementById("photo-preview-img").src = uploadedImageData;
+        document.getElementById("photo-preview-wrap").classList.remove("hidden");
+        document.getElementById("photo-dropzone").classList.add("hidden");
+        document.getElementById("btn-remove-photo").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btn-remove-photo").addEventListener("click", () => {
+      uploadedImageData = null;
+      document.getElementById("post-photo-input").value = "";
+      document.getElementById("photo-preview-wrap").classList.add("hidden");
+      document.getElementById("photo-dropzone").classList.remove("hidden");
+      document.getElementById("btn-remove-photo").classList.add("hidden");
+    });
+
+    document.getElementById("btn-gate-login").addEventListener("click", () => window.CitiAuth?.openModal());
+
+    document.getElementById("create-post-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById("form-error");
+      errBox.classList.add("hidden");
+
+      if (!window.CitiAuth?.getUser()) {
+        window.CitiAuth?.openModal();
+        return;
+      }
+
+      const title = document.getElementById("post-title").value.trim();
+      const body = document.getElementById("post-body").value.trim();
+      const btn = document.getElementById("btn-publish");
+      const lbl = document.getElementById("publish-label");
+
+      const payload = {
+        post_type: postType,
+        title,
+        body,
+        image_data: uploadedImageData,
+      };
+
+      if (postType === "promo") {
+        const promoUrl = document.getElementById("promo-url").value.trim();
+        const priceRaw = document.getElementById("promo-price").value;
+        payload.promo_kind = promoKind;
+        payload.promo_url = promoUrl;
+        payload.promo_price = priceRaw ? parseFloat(priceRaw) : null;
+        payload.promo_store = document.getElementById("promo-store").value.trim() || null;
+        payload.link_preview_json = fetchedPreview && fetchedPreview.url === promoUrl ? fetchedPreview : null;
+      } else if (postType === "tuning") {
+        const game_slug = document.getElementById("game-slug").value || null;
+        const fpsVal = parseInt(document.getElementById("fps-input").value, 10);
+        const settings_json = { ...draftSettings };
+
+        const tex = document.getElementById("set-textures").value;
+        const sha = document.getElementById("set-shadows").value;
+        const vol = document.getElementById("set-volumetrics").value;
+        const rt = document.getElementById("set-rt").value;
+        if (tex) settings_json["Texture Quality"] = tex;
+        if (sha) settings_json["Shadow Quality"] = sha;
+        if (vol) settings_json["Volumetric Lighting"] = vol;
+        if (rt) settings_json["Ray Tracing"] = rt;
+
+        if (attachRig && savedRig.gpu_id) {
+          const ramTotal = (savedRig.ram_sticks || 2) * (savedRig.ram_stick_gb || 8);
+          settings_json._rig_snapshot = {
+            gpu_name: savedRig.gpu_name || null,
+            cpu_name: savedRig.cpu_name || null,
+            motherboard_name: savedRig.motherboard_name || null,
+            ram_label: `${ramTotal}GB ${savedRig.ram_type || "DDR4"} ${savedRig.is_dual_channel ? "Dual Channel" : "Single Channel"}`,
+            has_ssd: Boolean(savedRig.has_ssd),
+          };
+        }
+
+        payload.game_slug = game_slug;
+        payload.gpu_id = attachRig ? (savedRig.gpu_id || null) : null;
+        payload.reported_fps = Number.isFinite(fpsVal) ? fpsVal : null;
+        payload.resolution = document.getElementById("resolution-select").value || null;
+        payload.upscaler = document.getElementById("upscaler-select").value || null;
+        payload.settings_json = Object.keys(settings_json).length ? settings_json : null;
+        payload.log_filename = uploadedLog.filename;
+        payload.log_content = uploadedLog.content;
+      }
+
+      btn.disabled = true;
+      lbl.textContent = "Publicando...";
+
+      try {
+        const res = await fetch("/api/forum/posts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Não foi possível publicar.");
+        window.location.href = `/forum/post?id=${data.id}`;
+      } catch (err) {
+        errBox.textContent = err.message || "Erro ao publicar.";
+        errBox.classList.remove("hidden");
+        btn.disabled = false;
+        lbl.textContent = TYPE_META[postType]?.submitLabel || "Publicar no Fórum";
+      }
+    });
+
+    window.addEventListener("citi:authready", (e) => {
+      const authed = Boolean(e.detail?.authenticated);
+      document.getElementById("auth-gate").classList.toggle("hidden", authed);
+      document.getElementById("form-section").classList.toggle("hidden", !authed);
+    });
+
+    syncNavbarRig();
+    setPromoKind(promoKind);
+    setPostType(postType);
+    renderRigPreview();
+    loadGamesSelect().then(applySimulatorDraft);
+  </script>
+</body>
+</html>
