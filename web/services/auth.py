@@ -19,8 +19,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 SESSION_COOKIE = "citi_session"
 STATE_COOKIE = "citi_oauth_state"
 SESSION_MAX_AGE = 60 * 60 * 24 * 30  # 30 dias
-HTTP_HEADERS = {"User-Agent": "CanITuneIt/1.0 (https://localhost)"}
-
+HTTP_HEADERS = {"User-Agent": "CanITuneIt/1.0 (https://canituneit.com.br)"}
 
 def _load_dotenv_if_present():
     env_path = Path(__file__).resolve().parents[2] / ".env"

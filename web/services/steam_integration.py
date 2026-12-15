@@ -16,7 +16,7 @@ from web.services.notifications import notify_promo_matches
 router = APIRouter(prefix="/api/steam", tags=["steam"])
 
 STEAM_OPENID_URL = "https://steamcommunity.com/openid/login"
-HTTP_HEADERS = {"User-Agent": "CanITuneIt/1.0 (+http://localhost:8000)"}
+HTTP_HEADERS = {"User-Agent": "CanITuneIt/1.0 (+https://canituneit.com.br)"}
 
 
 def _env(key: str, default: str = "") -> str:
