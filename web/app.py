@@ -1,21 +1,112 @@
+import asyncio
+import logging
+import os
 import re
+from contextlib import asynccontextmanager
 from pathlib import Path
+
 from fastapi import FastAPI, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+
 from web.db import get_conn
 from web.schemas import (
+    AnalyzeLogRequest,
     DetectGpuRequest,
     EvaluateRequest,
     RigConfig,
     ScannerResolveRequest,
 )
+from web.services.auth import router as auth_router
 from web.services.evaluator import evaluate_game_for_rig, run_single_evaluation
+from web.services.forum import router as forum_router
+from web.services.hardware_promo_bot import router as hw_promo_router, run_hardware_promo_bot
+from web.services.log_analyzer import analyze_telemetry_log
+from web.services.notifications import router as notifications_router
+from web.services.profile import router as profile_router
 from web.services.steam_importer import import_steam_game, search_steam_store
+from web.services.steam_integration import router as steam_router, run_steam_promo_bot
 
-app = FastAPI(title="Can I Tune It API")
+logger = logging.getLogger("uvicorn.error")
+
+
+async def _steam_bot_loop():
+    interval_hours = max(1.0, float(os.getenv("STEAM_BOT_INTERVAL_HOURS", "6")))
+    min_discount = int(os.getenv("STEAM_BOT_MIN_DISCOUNT", "50"))
+    max_posts = int(os.getenv("STEAM_BOT_MAX_POSTS", "3"))
+
+    await asyncio.sleep(15)
+
+    while True:
+        try:
+            result = await asyncio.to_thread(
+                run_steam_promo_bot,
+                min_discount=min_discount,
+                max_posts=max_posts,
+            )
+            if result.get("posted", 0) > 0:
+                logger.info("[TuneBot] %s novas promoções da Steam publicadas.", result["posted"])
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning("[TuneBot] Falha ao buscar promoções da Steam: %s", exc)
+
+        await asyncio.sleep(interval_hours * 3600)
+
+
+async def _hardware_bot_loop():
+    interval_hours = max(1.0, float(os.getenv("HW_BOT_INTERVAL_HOURS", "6")))
+    max_posts = int(os.getenv("HW_BOT_MAX_POSTS", "3"))
+    only_monetized = os.getenv("HW_BOT_ONLY_MONETIZED", "false").lower() in ("1", "true", "yes")
+
+    await asyncio.sleep(35)
+
+    while True:
+        try:
+            result = await asyncio.to_thread(
+                run_hardware_promo_bot,
+                max_posts=max_posts,
+                only_monetized=only_monetized,
+            )
+            if result.get("posted", 0) > 0:
+                logger.info("[TuneBot-HW] %s novas promoções de peças publicadas.", result["posted"])
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            logger.warning("[TuneBot-HW] Falha ao buscar promoções de peças: %s", exc)
+
+        await asyncio.sleep(interval_hours * 3600)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    steam_task = None
+    hw_task = None
+    if os.getenv("STEAM_BOT_ENABLED", "true").lower() in ("1", "true", "yes"):
+        steam_task = asyncio.create_task(_steam_bot_loop())
+    if os.getenv("HW_BOT_ENABLED", "true").lower() in ("1", "true", "yes"):
+        hw_task = asyncio.create_task(_hardware_bot_loop())
+    try:
+        yield
+    finally:
+        for task in (steam_task, hw_task):
+            if task:
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+
+
+app = FastAPI(title="Can I Tune It API", lifespan=lifespan)
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.include_router(auth_router)
+app.include_router(forum_router)
+app.include_router(profile_router)
+app.include_router(steam_router)
+app.include_router(notifications_router)
+app.include_router(hw_promo_router)
 
 
 def normalize(text: str) -> str:
@@ -139,6 +230,31 @@ def serve_games():
 @app.get("/report")
 def serve_report():
     return FileResponse(STATIC_DIR / "report.html")
+
+
+@app.get("/about", response_class=HTMLResponse)
+def about_page():
+    return FileResponse(STATIC_DIR / "about.html")
+
+
+@app.get("/forum")
+def serve_forum():
+    return FileResponse(STATIC_DIR / "forum.html")
+
+
+@app.get("/forum/new")
+def serve_forum_new():
+    return FileResponse(STATIC_DIR / "forum_new.html")
+
+
+@app.get("/forum/post")
+def serve_forum_post():
+    return FileResponse(STATIC_DIR / "forum_post.html")
+
+
+@app.get("/profile")
+def serve_profile():
+    return FileResponse(STATIC_DIR / "profile.html")
 
 
 @app.get("/api/games")
@@ -413,3 +529,10 @@ def detect_gpu(payload: DetectGpuRequest):
 def evaluate_setup(req: EvaluateRequest):
     with get_conn() as conn, conn.cursor() as cur:
         return run_single_evaluation(cur, req)
+
+
+@app.post("/api/analyze-log")
+def api_analyze_log(req: AnalyzeLogRequest):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            return analyze_telemetry_log(cur, req)

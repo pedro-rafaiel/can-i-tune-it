@@ -29,3 +29,12 @@ dist/
 web/static/downloads/*.exe
 
 raw/
+.ml_browser_profile/
+
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+web/static/uploads/
+.DS_Store
