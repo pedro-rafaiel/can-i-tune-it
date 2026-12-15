@@ -28,7 +28,9 @@ class RigConfig(BaseModel):
     is_dual_channel: bool = True
     has_ssd: bool = True
     is_laptop: bool = False
-
+    lang: str = "pt"
+    fps_target: str = "balanced"
+    
     @property
     def total_ram_gb(self) -> int:
         return self.ram_sticks * self.ram_stick_gb
@@ -36,3 +38,8 @@ class RigConfig(BaseModel):
 
 class EvaluateRequest(RigConfig):
     game_slug: str
+
+class AnalyzeLogRequest(RigConfig):
+    filename: str
+    content: str
+    game_slug: str | None = None

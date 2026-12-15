@@ -12,6 +12,120 @@ PCIE3_CHIPSET_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
+VALID_FPS_TARGETS = {"quality", "balanced", "competitive"}
+
+
+def _step_setting(value: str, direction: int) -> str:
+    """Sobe (+1) ou desce (-1) um nível em settings comuns de qualidade."""
+    levels = ["Low", "Medium", "High", "Ultra"]
+    low_map = {lvl.lower(): i for i, lvl in enumerate(levels)}
+    v = (value or "").strip()
+    if v.lower() in low_map:
+        idx = max(0, min(len(levels) - 1, low_map[v.lower()] + direction))
+        return levels[idx]
+    if "low / medium" in v.lower():
+        return "Medium" if direction > 0 else "Low"
+    if "medium / high" in v.lower():
+        return "High" if direction > 0 else "Medium"
+    return v
+
+
+def _apply_fps_target(
+    fps_target: str,
+    estimated_fps: int,
+    resolution: str,
+    upscaler: str,
+    settings: dict,
+    notes: str,
+    cpu_score: int,
+    effective_gpu: float,
+    vram: float,
+    ram_below_min: bool,
+    en: bool,
+):
+    """Recalibra resolução, upscaler, settings e FPS conforme o alvo do jogador."""
+    if fps_target == "balanced":
+        return estimated_fps, resolution, upscaler, settings, notes
+
+    new_settings = dict(settings)
+    res = resolution
+    up = upscaler
+    fps = estimated_fps
+
+    if fps_target == "quality":
+        # Prioriza nitidez, resolução e fidelidade visual visando 30+ FPS estáveis
+        if res == "1280x720" and effective_gpu >= 28 and not ram_below_min:
+            res = "1920x1080"
+            fps = round(fps * 0.72)
+        elif res == "1920x1080" and effective_gpu >= 72 and vram >= 8 and not ram_below_min:
+            res = "2560x1440"
+            fps = round(fps * 0.75)
+        else:
+            fps = round(fps * 0.82)
+
+        if "performance" in (up or "").lower():
+            up = "FSR / DLSS Quality"
+        elif "balanced" in (up or "").lower():
+            up = "FSR / DLSS Quality"
+        elif "quality" in (up or "").lower() and effective_gpu >= 65:
+            up = "Native / DLAA" if en else "Nativo / DLAA"
+
+        for key, val in list(new_settings.items()):
+            k = key.lower()
+            if "ray tracing" in k:
+                if effective_gpu >= 75 and vram >= 8 and not ram_below_min:
+                    new_settings[key] = "On (Medium)" if "off" in str(val).lower() else val
+            elif "texture" in k and vram < 6:
+                continue  # evita estourar VRAM em placas de 4GB
+            else:
+                new_settings[key] = _step_setting(str(val), +1)
+
+        fps = max(12, min(240, fps))
+        extra_note = (
+            " Quality Mode (30+ FPS): prioritizes sharper resolution and visual fidelity; consider locking FPS to 30 or 40 for steady frametimes."
+            if en
+            else " Modo Qualidade (30+ FPS): prioriza nitidez e fidelidade visual; travar o FPS em 30 ou 40 ajuda a manter o frametime constante."
+        )
+        return fps, res, up, new_settings, notes + extra_note
+
+    if fps_target == "competitive":
+        # Prioriza responsividade, menor input lag e 120+ FPS
+        if res == "2560x1440":
+            res = "1920x1080"
+            fps = round(fps * 1.48)
+        elif res == "1920x1080" and effective_gpu < 42:
+            res = "1280x720"
+            fps = round(fps * 1.45)
+        else:
+            fps = round(fps * 1.38)
+
+        up = "FSR / DLSS Performance" if effective_gpu < 78 else "FSR / DLSS Balanced"
+
+        for key, val in list(new_settings.items()):
+            k = key.lower()
+            if "ray tracing" in k:
+                new_settings[key] = "Off"
+            elif any(w in k for w in ("shadow", "volumetric", "fog", "reflection", "ambient", "post")):
+                new_settings[key] = "Low"
+            elif "preset" in k:
+                new_settings[key] = "Low (Competitive)" if en else "Low (Competitivo)"
+            elif "texture" in k:
+                new_settings[key] = "Medium" if vram >= 6 and not ram_below_min else "Low"
+            else:
+                new_settings[key] = _step_setting(str(val), -1)
+
+        # Teto realista imposto pela CPU para evitar 240 FPS irreais em processadores antigos
+        cpu_fps_cap = max(55, min(240, round(cpu_score * 2.4)))
+        fps = max(15, min(cpu_fps_cap, fps))
+        extra_note = (
+            " Competitive Mode (120+ FPS): lowers heavy lighting/shadow effects to maximize framerate and minimize input lag (enable Reflex / Anti-Lag if available)."
+            if en
+            else " Modo Competitivo (120+ FPS): reduz sombras e efeitos pesados para maximizar FPS e diminuir input lag (ative NVIDIA Reflex / AMD Anti-Lag se disponível)."
+        )
+        return fps, res, up, new_settings, notes + extra_note
+
+    return estimated_fps, resolution, upscaler, settings, notes
+
 
 def evaluate_game_for_rig(
     cur,
@@ -22,6 +136,12 @@ def evaluate_game_for_rig(
     motherboard: dict | None = None,
     include_upgrades: bool = True,
 ):
+    lang = (getattr(rig, "lang", "pt") or "pt").lower()
+    en = lang.startswith("en")
+
+    raw_target = (getattr(rig, "fps_target", "balanced") or "balanced").lower()
+    fps_target = raw_target if raw_target in VALID_FPS_TARGETS else "balanced"
+
     gpu_score = gpu["benchmark_score"] or 20
     cpu_score = (cpu["benchmark_score"] or 45) if cpu else 50
     total_ram = rig.total_ram_gb
@@ -38,12 +158,16 @@ def evaluate_game_for_rig(
         ram_ratio = total_ram / max(game["min_ram_gb"], 1)
         ram_multiplier = max(0.35, min(0.65, ram_ratio * 0.75))
 
-    # Diagnóstico de saúde por componente (para o card "Gargalos & Saúde do PC")
+    # Diagnóstico de saúde por componente (sem jargão interno de score)
     health_checks = []
     bottlenecks = []
 
     if gpu_score < game["min_gpu_score"]:
-        msg = f"Score {gpu_score} abaixo do mínimo ({game['min_gpu_score']}) para {game['title']}."
+        msg = (
+            f"Below the minimum required for {game['title']}. You'll need to lower resolution and graphics to minimum."
+            if en
+            else f"Abaixo do mínimo exigido por {game['title']}. Vai precisar reduzir resolução e gráficos ao mínimo."
+        )
         bottlenecks.append(msg)
         health_checks.append({"component": "GPU", "label": gpu["chipset"], "status": "error", "detail": msg})
     elif gpu_score < game["rec_gpu_score"]:
@@ -51,19 +175,31 @@ def evaluate_game_for_rig(
             "component": "GPU",
             "label": gpu["chipset"],
             "status": "warning",
-            "detail": f"Roda com ajustes gráficos (Score {gpu_score} / Rec. {game['rec_gpu_score']}).",
+            "detail": (
+                f"Meets the minimum for {game['title']}, but falls short of recommended — needs graphics tweaks for stable FPS."
+                if en
+                else f"Atende o mínimo de {game['title']}, mas fica abaixo do recomendado — pede ajustes gráficos para manter o FPS estável."
+            ),
         })
     else:
         health_checks.append({
             "component": "GPU",
             "label": gpu["chipset"],
             "status": "ok",
-            "detail": f"Folga gráfica para 1080p+ (Score {gpu_score}).",
+            "detail": (
+                f"Above the recommended spec for {game['title']}, with headroom for 1080p or higher."
+                if en
+                else f"Acima do recomendado para {game['title']}, com folga para jogar em 1080p ou mais."
+            ),
         })
 
     if cpu:
         if cpu_score < game["min_cpu_score"]:
-            msg = f"Pode limitar o FPS em cenas com muitos NPCs (Score {cpu_score})."
+            msg = (
+                "Below recommended — may cause FPS drops in crowded areas, heavy physics, or open-world scenes."
+                if en
+                else "Abaixo do recomendado — pode causar quedas de FPS em áreas com muitos NPCs, física pesada ou mundo aberto."
+            )
             bottlenecks.append(f"CPU {cpu['name']}: {msg}")
             health_checks.append({"component": "CPU", "label": cpu["name"], "status": "error", "detail": msg})
         else:
@@ -71,7 +207,11 @@ def evaluate_game_for_rig(
                 "component": "CPU",
                 "label": cpu["name"],
                 "status": "ok",
-                "detail": f"Processamento equilibrado (Score {cpu_score}).",
+                "detail": (
+                    "Handles the game comfortably without holding back your GPU."
+                    if en
+                    else "Dá conta do jogo com folga, sem segurar a placa de vídeo."
+                ),
             })
 
     mobo_slots = None
@@ -80,6 +220,7 @@ def evaluate_game_for_rig(
     mobo_name = None
 
     if motherboard:
+        mobo_comp = "Motherboard" if en else "Placa-Mãe"
         mobo_name = motherboard.get("name")
         mobo_socket = motherboard.get("socket")
         mobo_slots = motherboard.get("memory_slots") or motherboard.get("ram_slots")
@@ -87,9 +228,17 @@ def evaluate_game_for_rig(
 
         mobo_issues = []
         if mobo_slots and rig.ram_sticks > mobo_slots:
-            mobo_issues.append(f"Você informou {rig.ram_sticks} pentes, mas esta placa-mãe possui apenas {mobo_slots} slots.")
+            mobo_issues.append(
+                f"You entered {rig.ram_sticks} sticks, but this motherboard only has {mobo_slots} slots."
+                if en
+                else f"Você informou {rig.ram_sticks} pentes, mas esta placa-mãe possui apenas {mobo_slots} slots."
+            )
         if mobo_max_ram and total_ram > mobo_max_ram:
-            mobo_issues.append(f"Total de {total_ram}GB excede o máximo suportado pela placa ({mobo_max_ram}GB).")
+            mobo_issues.append(
+                f"Total of {total_ram}GB exceeds the motherboard's maximum supported capacity ({mobo_max_ram}GB)."
+                if en
+                else f"Total de {total_ram}GB excede o máximo suportado pela placa ({mobo_max_ram}GB)."
+            )
 
         has_pcie3_x8_limit = bool(
             mobo_name
@@ -99,36 +248,58 @@ def evaluate_game_for_rig(
 
         if mobo_issues:
             msg = " ".join(mobo_issues)
-            bottlenecks.append(f"Placa-Mãe: {msg}")
-            health_checks.append({"component": "Placa-Mãe", "label": mobo_name, "status": "error", "detail": msg})
+            bottlenecks.append(f"{mobo_comp}: {msg}")
+            health_checks.append({"component": mobo_comp, "label": mobo_name, "status": "error", "detail": msg})
         elif has_pcie3_x8_limit:
             msg = (
-                f"Chipset PCIe 3.0 com GPU x8 ({gpu['chipset']}). Pode haver pequena perda (~3–8% FPS) "
-                "se a VRAM ficar próxima do limite — mantenha texturas dentro da folga da placa."
+                f"PCIe 3.0 chipset with an x8 GPU ({gpu['chipset']}). Minor FPS loss (~3–8%) may occur "
+                "if VRAM nears its limit — keep textures within comfortable headroom."
+                if en
+                else (
+                    f"Chipset PCIe 3.0 com GPU x8 ({gpu['chipset']}). Pode haver pequena perda (~3–8% FPS) "
+                    "se a VRAM ficar próxima do limite — mantenha texturas dentro da folga da placa."
+                )
             )
-            health_checks.append({"component": "Placa-Mãe", "label": mobo_name, "status": "warning", "detail": msg})
+            health_checks.append({"component": mobo_comp, "label": mobo_name, "status": "warning", "detail": msg})
         else:
             meta = [
                 f"Socket {mobo_socket}" if mobo_socket else None,
-                f"{mobo_slots} slots RAM" if mobo_slots else None,
-                f"até {mobo_max_ram}GB" if mobo_max_ram else None,
+                (f"{mobo_slots} RAM slots" if en else f"{mobo_slots} slots RAM") if mobo_slots else None,
+                (f"up to {mobo_max_ram}GB" if en else f"até {mobo_max_ram}GB") if mobo_max_ram else None,
             ]
-            detail = " · ".join([m for m in meta if m]) or "Compatível com o restante do setup."
-            health_checks.append({"component": "Placa-Mãe", "label": mobo_name, "status": "ok", "detail": detail})
+            fallback_detail = "Compatible with the rest of your setup." if en else "Compatível com o restante do setup."
+            detail = " · ".join([m for m in meta if m]) or fallback_detail
+            health_checks.append({"component": mobo_comp, "label": mobo_name, "status": "ok", "detail": detail})
 
     ram_label = f"{total_ram}GB ({rig.ram_sticks}x{rig.ram_stick_gb}GB) {rig.ram_type} • {'Dual' if rig.is_dual_channel else 'Single'} Channel"
     if ram_below_min:
-        extra = (
-            f" Todos os {mobo_slots} slots da placa estão ocupados (será necessário substituir os pentes)."
-            if mobo_slots and rig.ram_sticks >= mobo_slots
-            else ""
+        if mobo_slots and rig.ram_sticks >= mobo_slots:
+            extra = (
+                f" All {mobo_slots} motherboard slots are occupied (existing sticks will need to be replaced)."
+                if en
+                else f" Todos os {mobo_slots} slots da placa estão ocupados (será necessário substituir os pentes)."
+            )
+        else:
+            extra = ""
+
+        msg = (
+            f"Below minimum ({game['min_ram_gb']}GB). High risk of severe stuttering, sudden FPS drops, and crashes.{extra}"
+            if en
+            else f"Abaixo do mínimo ({game['min_ram_gb']}GB). Risco alto de travamentos, quedas bruscas de FPS e fechamento.{extra}"
         )
-        msg = f"Abaixo do mínimo ({game['min_ram_gb']}GB). Risco alto de travamentos, quedas bruscas de FPS e fechamento.{extra}"
-        bottlenecks.append(f"RAM insuficiente ({total_ram}GB / mínimo {game['min_ram_gb']}GB).")
+        bottlenecks.append(
+            f"Insufficient RAM ({total_ram}GB / minimum {game['min_ram_gb']}GB)."
+            if en
+            else f"RAM insuficiente ({total_ram}GB / mínimo {game['min_ram_gb']}GB)."
+        )
         health_checks.append({"component": "RAM", "label": ram_label, "status": "error", "detail": msg})
     elif not rig.is_dual_channel:
-        impacto = "até 28% menos FPS em vídeo integrado" if gpu["is_integrated"] else "quedas nos 1% lows (~10% FPS)"
-        msg = f"Single Channel detectado ({impacto}). Adicionar um 2º pente de {rig.ram_stick_gb}GB {rig.ram_type} ativa Dual Channel."
+        if en:
+            impacto = "up to 28% lower FPS on integrated graphics" if gpu["is_integrated"] else "1% low drops (~10% FPS)"
+            msg = f"Single Channel detected ({impacto}). Adding a 2nd {rig.ram_stick_gb}GB {rig.ram_type} stick enables Dual Channel."
+        else:
+            impacto = "até 28% menos FPS em vídeo integrado" if gpu["is_integrated"] else "quedas nos 1% lows (~10% FPS)"
+            msg = f"Single Channel detectado ({impacto}). Adicionar um 2º pente de {rig.ram_stick_gb}GB {rig.ram_type} ativa Dual Channel."
         bottlenecks.append(msg)
         health_checks.append({"component": "RAM", "label": ram_label, "status": "warning", "detail": msg})
     else:
@@ -136,44 +307,62 @@ def evaluate_game_for_rig(
             "component": "RAM",
             "label": ram_label,
             "status": "ok",
-            "detail": "Dual Channel ativo com boa largura de banda.",
+            "detail": (
+                "Dual Channel active with solid memory bandwidth."
+                if en
+                else "Dual Channel ativo com boa largura de banda."
+            ),
         })
 
     if game["requires_ssd"] and not rig.has_ssd:
-        msg = "Jogo exige SSD — rodar em HD causa engasgos no carregamento de mapa."
+        msg = (
+            "Game requires an SSD — running on an HDD causes map streaming stutters."
+            if en
+            else "Jogo exige SSD — rodar em HD causa engasgos no carregamento de mapa."
+        )
         bottlenecks.append(msg)
         health_checks.append({"component": "Storage", "label": "HDD", "status": "error", "detail": msg})
     else:
+        detail = (
+            ("Fast asset streaming." if rig.has_ssd else "HDD compatible.")
+            if en
+            else ("Carregamento rápido de assets." if rig.has_ssd else "Compatível com HDD.")
+        )
         health_checks.append({
             "component": "Storage",
             "label": "SSD" if rig.has_ssd else "HDD",
             "status": "ok",
-            "detail": "Carregamento rápido de assets." if rig.has_ssd else "Compatível com HDD.",
+            "detail": detail,
         })
 
     # Veredito inicial baseado nos requisitos
     effective_gpu = gpu_score * channel_multiplier
     if effective_gpu >= game["rec_gpu_score"] and not ram_below_min and (rig.has_ssd or not game["requires_ssd"]):
-        verdict, verdict_level = "RODA LISO", "great"
+        verdict = "RUNS SMOOTHLY" if en else "RODA LISO"
+        verdict_level = "great"
     elif effective_gpu >= game["min_gpu_score"] and not ram_below_min:
-        verdict, verdict_level = "JOGÁVEL COM AJUSTES", "playable"
+        verdict = "PLAYABLE WITH TWEAKS" if en else "JOGÁVEL COM AJUSTES"
+        verdict_level = "playable"
     else:
-        verdict, verdict_level = "ABAIXO DO MÍNIMO", "low"
+        verdict = "BELOW MINIMUM" if en else "ABAIXO DO MÍNIMO"
+        verdict_level = "low"
 
-    # Perfil mais próximo no banco (só usa se a diferença de score for <= 25)
+    # Perfil mais próximo no banco (separa iGPU vs. GPU dedicada; tolerância <= 25)
     cur.execute(
         """
         SELECT gp.*, g.benchmark_score AS profile_gpu_score
         FROM game_profiles gp
-        LEFT JOIN gpus g ON g.id = gp.gpu_id
+        JOIN gpus g ON g.id = gp.gpu_id
         WHERE gp.game_id = %s
+          AND COALESCE(g.is_integrated, FALSE) = %s
           AND ABS(COALESCE(g.benchmark_score, 50) - %s) <= 25
-        ORDER BY ABS(COALESCE(g.benchmark_score, 50) - %s) ASC
+        ORDER BY (gp.gpu_id = %s) DESC, ABS(COALESCE(g.benchmark_score, 50) - %s) ASC
         LIMIT 1
         """,
-        (game["id"], gpu_score, gpu_score),
+        (game["id"], bool(gpu["is_integrated"]), gpu_score, gpu["id"], gpu_score),
     )
     profile = cur.fetchone()
+    vram = float(gpu["vram_gb"] or 0)
 
     if profile:
         ref_score = profile["profile_gpu_score"] or gpu_score
@@ -196,18 +385,17 @@ def evaluate_game_for_rig(
         elif effective_gpu >= 85 and not ram_below_min:
             resolution = "2560x1440"
             preset = "Ultra"
-            upscaler = "Nativo / DLAA"
+            upscaler = "Native / DLAA" if en else "Nativo / DLAA"
         elif effective_gpu >= game["rec_gpu_score"]:
             resolution = "1920x1080"
             preset = "High"
-            upscaler = "Nativo"
+            upscaler = "Native" if en else "Nativo"
         else:
             resolution = "1280x720"
             preset = "Low / Medium"
             upscaler = "FSR / DLSS Quality"
 
         api = "DX12 / Vulkan"
-        vram = gpu["vram_gb"] or 0
         if ram_below_min or estimated_fps < 28:
             tex_quality = "Low" if (vram < 6 or ram_below_min) else "Medium"
             shadow_quality = "Low"
@@ -226,17 +414,40 @@ def evaluate_game_for_rig(
             "Volumetric Lighting": vol_quality,
             "Ray Tracing": rt_setting,
         }
-        notes = "Preset calibrado dinamicamente para o tier de performance, VRAM e memória do sistema."
+        notes = (
+            "Settings automatically tailored to your GPU performance level, VRAM, and system memory."
+            if en
+            else "Configuração ajustada automaticamente para o nível da sua placa de vídeo, VRAM e memória RAM."
+        )
         exact_profile = False
+
+    # Aplica recalibração dinâmica do Alvo de FPS (30 Qualidade / 60 Equilibrado / 120+ Competitivo)
+    estimated_fps, resolution, upscaler, settings, notes = _apply_fps_target(
+        fps_target=fps_target,
+        estimated_fps=estimated_fps,
+        resolution=resolution,
+        upscaler=upscaler,
+        settings=settings,
+        notes=notes,
+        cpu_score=cpu_score,
+        effective_gpu=effective_gpu,
+        vram=vram,
+        ram_below_min=ram_below_min,
+        en=en,
+    )
 
     # Garante coerência final: abaixo de 28 FPS nunca pode ser marcado como "Jogável"
     if estimated_fps < 28:
-        verdict, verdict_level = "ABAIXO DO MÍNIMO", "low"
+        verdict = "BELOW MINIMUM" if en else "ABAIXO DO MÍNIMO"
+        verdict_level = "low"
 
     if ram_below_min:
-        notes += f" Atenção: com apenas {total_ram}GB de RAM (mínimo {game['min_ram_gb']}GB), o jogo sofrerá com travamentos severos e pode fechar sozinho — feche todos os programas em segundo plano."
+        notes += (
+            f" Warning: with only {total_ram}GB of RAM (minimum {game['min_ram_gb']}GB), the game will experience severe stuttering and may crash — close all background apps."
+            if en
+            else f" Atenção: com apenas {total_ram}GB de RAM (mínimo {game['min_ram_gb']}GB), o jogo sofrerá com travamentos severos e pode fechar sozinho — feche todos os programas em segundo plano."
+        )
 
-    # Recomendações de upgrade compatíveis (Amazon, Mercado Livre e Shopee)
     upgrades = (
         recommend_upgrades(
             cur=cur,
@@ -245,22 +456,27 @@ def evaluate_game_for_rig(
             gpu=gpu,
             cpu=cpu,
             motherboard=motherboard,
+            lang=lang,
         )
         if include_upgrades
         else []
     )
 
+    is_steam_estimate = bool(game.get("steam_appid")) and not bool(game.get("is_calibrated")) and not exact_profile
+
     return {
         "game_slug": game["slug"],
         "game": game["title"],
         "steam_appid": game["steam_appid"],
+        "is_steam_estimate": is_steam_estimate,
+        "fps_target": fps_target,
         "verdict": verdict,
         "verdict_level": verdict_level,
         "estimated_fps": estimated_fps,
         "resolution": resolution,
         "graphics_api": api,
         "upscaler": upscaler,
-        "exact_profile": exact_profile,
+        "exact_profile": exact_profile and fps_target == "balanced",
         "settings": settings,
         "tweaks_notes": notes,
         "bottlenecks": bottlenecks,
@@ -283,15 +499,17 @@ def evaluate_game_for_rig(
 
 
 def run_single_evaluation(cur, req: EvaluateRequest):
+    en = (getattr(req, "lang", "pt") or "pt").lower().startswith("en")
+
     cur.execute("SELECT * FROM games WHERE slug = %s", (req.game_slug,))
     game = cur.fetchone()
     if not game:
-        raise HTTPException(status_code=404, detail="Jogo não encontrado")
+        raise HTTPException(status_code=404, detail="Game not found" if en else "Jogo não encontrado")
 
     cur.execute("SELECT * FROM gpus WHERE id = %s", (req.gpu_id,))
     gpu = cur.fetchone()
     if not gpu:
-        raise HTTPException(status_code=404, detail="GPU não encontrada")
+        raise HTTPException(status_code=404, detail="GPU not found" if en else "GPU não encontrada")
 
     cpu = None
     if req.cpu_id:

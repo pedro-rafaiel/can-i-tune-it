@@ -42,24 +42,85 @@ def _extract_field(text: str, field_names: list[str]) -> str:
 
 def _extract_ram_gb(text: str, default: int = 8) -> int:
     mem_line = _extract_field(text, ["Memory", "RAM", "Memória"]) or text
-    m = re.search(r"(\d+)\s*GB", mem_line, flags=re.IGNORECASE)
-    if m:
-        val = int(m.group(1))
-        return max(4, min(64, val))
+    m_gb = re.search(r"(\d+)\s*GB", mem_line, flags=re.IGNORECASE)
+    if m_gb:
+        return max(2, min(64, int(m_gb.group(1))))
+    m_mb = re.search(r"(\d+)\s*MB", mem_line, flags=re.IGNORECASE)
+    if m_mb:
+        return max(1, round(int(m_mb.group(1)) / 1024))
     return default
 
 
-def _lookup_gpu_score(cur, graphics_line: str, default_score: int) -> int:
-    if not graphics_line:
-        return default_score
+def _extract_storage_gb(text: str) -> float | None:
+    line = _extract_field(text, ["Storage", "Hard Drive", "Disk Space", "Armazenamento"]) or ""
+    m_gb = re.search(r"(\d+(?:[.,]\d+)?)\s*GB", line, flags=re.IGNORECASE)
+    if m_gb:
+        return float(m_gb.group(1).replace(",", "."))
+    m_mb = re.search(r"(\d+(?:[.,]\d+)?)\s*MB", line, flags=re.IGNORECASE)
+    if m_mb:
+        return float(m_mb.group(1).replace(",", ".")) / 1024.0
+    return None
 
-    # Extrai candidatos de modelos (RTX 3060, GTX 1060, RX 580, Arc A750, Vega 8, Iris Xe, etc.)
+
+def _estimate_fallback_gpu_score(
+    graphics_line: str,
+    storage_gb: float | None,
+    min_ram_gb: int,
+    is_light_genre: bool,
+) -> int:
+    """Estima um score realista quando a Steam não cita um modelo específico de GPU."""
+    low = (graphics_line or "").lower()
+
+    # 1. VRAM citada diretamente na linha de Graphics ("256 MB", "2 GB VRAM", etc.)
+    m_mb = re.search(r"(\d+)\s*mb", low)
+    if m_mb:
+        mb = int(m_mb.group(1))
+        if mb <= 512:
+            return 2
+        return 4
+
+    m_gb = re.search(r"(\d+)\s*gb", low)
+    if m_gb:
+        gb = int(m_gb.group(1))
+        if gb <= 1:
+            return 4
+        if gb <= 2:
+            return 8
+        if gb <= 4:
+            return 16
+        if gb <= 6:
+            return 28
+        return 38
+
+    # 2. Pistas de placa integrada ou requisito genérico de API
+    if any(k in low for k in ("integrated", "onboard", "shader model", "opengl", "directx 9", "directx 10")):
+        return 3
+
+    # 3. Tamanho em disco + RAM como proxy de peso real do jogo
+    if storage_gb is not None:
+        if storage_gb <= 2.0:
+            return 3
+        if storage_gb <= 8.0 and min_ram_gb <= 8:
+            return 6 if is_light_genre else 10
+
+    if min_ram_gb <= 4:
+        return 4
+    return 10 if is_light_genre else 14
+
+
+def _lookup_gpu_score(cur, graphics_line: str, fallback_score: int) -> tuple[int, bool]:
+    """Retorna (score, matched_model) buscando o menor score entre os modelos citados."""
+    if not graphics_line:
+        return fallback_score, False
+
     patterns = [
         r"\b(rtx\s*\d{4}(?:\s*ti|\s*super)?)\b",
         r"\b(gtx\s*\d{3,4}(?:\s*ti|\s*super)?)\b",
         r"\b(gt\s*\d{3,4})\b",
         r"\b(rx\s*\d{3,4}(?:\s*xt|\s*xtx|\s*gre)?)\b",
-        r"\b(r[79]\s*\d{3}x?)\b",
+        r"\b(r[579]\s*\d{3}x?)\b",
+        r"\b(hd\s*graphics\s*\d{3,4})\b",
+        r"\b(uhd\s*(?:graphics\s*)?\d{3})\b",
         r"\b(hd\s*\d{4})\b",
         r"\b(arc\s*[ab]\d{3})\b",
         r"\b(iris\s*xe)\b",
@@ -88,11 +149,11 @@ def _lookup_gpu_score(cur, graphics_line: str, default_score: int) -> int:
                 found_scores.append(int(row["benchmark_score"]))
 
     if found_scores:
-        return min(found_scores)
-    return default_score
+        return min(found_scores), True
+    return fallback_score, False
 
 
-def _lookup_cpu_score(cur, processor_line: str, default_score: int = 28) -> int:
+def _lookup_cpu_score(cur, processor_line: str, default_score: int = 20) -> int:
     if not processor_line:
         return default_score
 
@@ -164,22 +225,37 @@ def import_steam_game(cur, appid: int) -> dict:
     if isinstance(pc_req, list):
         pc_req = {}
 
+    genres = {g.get("description", "").lower() for g in (game_data.get("genres") or [])}
+    is_light_genre = bool(genres & {"indie", "casual"})
+
     min_text = _strip_html(pc_req.get("minimum", ""))
     rec_text = _strip_html(pc_req.get("recommended", ""))
 
-    min_ram = _extract_ram_gb(min_text, default=8)
+    min_ram = _extract_ram_gb(min_text, default=4 if is_light_genre else 8)
+    storage_gb = _extract_storage_gb(min_text) or _extract_storage_gb(rec_text)
     requires_ssd = bool(re.search(r"\bssd\b|solid\s+state", min_text + "\n" + rec_text, flags=re.IGNORECASE))
 
     min_gpu_line = _extract_field(min_text, ["Graphics", "Video Card", "GPU"])
     rec_gpu_line = _extract_field(rec_text, ["Graphics", "Video Card", "GPU"])
     min_cpu_line = _extract_field(min_text, ["Processor", "CPU"])
 
-    min_gpu_score = _lookup_gpu_score(cur, min_gpu_line, default_score=14)
-    rec_gpu_score = _lookup_gpu_score(cur, rec_gpu_line, default_score=max(min_gpu_score + 20, 42))
-    if rec_gpu_score < min_gpu_score:
-        rec_gpu_score = min(95, min_gpu_score + 18)
+    min_fallback = _estimate_fallback_gpu_score(min_gpu_line, storage_gb, min_ram, is_light_genre)
+    min_gpu_score, min_matched = _lookup_gpu_score(cur, min_gpu_line, fallback_score=min_fallback)
 
-    min_cpu_score = _lookup_cpu_score(cur, min_cpu_line, default_score=25)
+    # Recomendado proporcional quando não há modelo explícito (evita piso artificial de 42)
+    proportional_rec = min(95, max(min_gpu_score + 4, round(min_gpu_score * 1.65)))
+    rec_gpu_score, rec_matched = _lookup_gpu_score(cur, rec_gpu_line, fallback_score=proportional_rec)
+
+    if rec_gpu_score < min_gpu_score:
+        rec_gpu_score = proportional_rec
+
+    # Proteção contra jogos muito leves (<= 4GB em disco e Indie/Casual) com requisito exagerado na Steam
+    if is_light_genre and storage_gb is not None and storage_gb <= 4.0 and min_matched:
+        min_gpu_score = min(min_gpu_score, 14)
+        rec_gpu_score = min(rec_gpu_score, 28)
+
+    default_cpu = 12 if min_gpu_score <= 6 else 22
+    min_cpu_score = _lookup_cpu_score(cur, min_cpu_line, default_score=default_cpu)
     slug = slugify(title)
 
     cur.execute(
@@ -187,12 +263,7 @@ def import_steam_game(cur, appid: int) -> dict:
         INSERT INTO games (slug, title, steam_appid, min_gpu_score, rec_gpu_score, min_cpu_score, min_ram_gb, requires_ssd)
         VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         ON CONFLICT (slug) DO UPDATE SET
-            steam_appid = EXCLUDED.steam_appid,
-            min_gpu_score = EXCLUDED.min_gpu_score,
-            rec_gpu_score = EXCLUDED.rec_gpu_score,
-            min_cpu_score = EXCLUDED.min_cpu_score,
-            min_ram_gb = EXCLUDED.min_ram_gb,
-            requires_ssd = EXCLUDED.requires_ssd
+            steam_appid = COALESCE(games.steam_appid, EXCLUDED.steam_appid)
         RETURNING *
         """,
         (slug, title[:200], appid, min_gpu_score, rec_gpu_score, min_cpu_score, min_ram, requires_ssd),
