@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Can I Tune It? — Tópico do Fórum</title>
   <link rel="stylesheet" href="/static/css/themes.css?v=1">
-  <script src="/static/js/theme.js?v=1"></script>
-  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="/static/js/theme.js?v=2"></script>
+  <script src="/static/js/i18n.js?v=3"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script>
     const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -72,7 +72,7 @@
           <a href="/about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
         </nav>
 
-        <div class="justify-self-end flex items-center gap-2 shrink-0">
+        <div id="nav-right-slot" class="justify-self-end flex items-center gap-2 shrink-0">
           <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant shrink-0">
             <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
             <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap max-w-[190px] truncate">Meu PC: Não definido</span>
@@ -89,7 +89,7 @@
   </div>
 
   <script src="/static/js/rig.js?v=2"></script>
-  <script src="/static/js/auth.js?v=1"></script>
+  <script src="/static/js/auth.js?v=4"></script>
   <script>
     const postId = new URLSearchParams(window.location.search).get("id");
 
@@ -149,7 +149,7 @@
                 ${c.author_gpu ? `<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-electric-blue-muted">${escapeHtml(c.author_gpu)}</span>` : ""}
                 <span class="text-on-surface-variant">${timeAgo(c.created_at)}</span>
               </div>
-              <p class="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed">${escapeHtml(c.body)}</p>
+              <p class="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed break-words">${escapeHtml(c.body)}</p>
             </div>
           </article>
         `;
@@ -197,23 +197,23 @@
         : "";
 
       return `
-        <section class="rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden flex flex-col">
+        <section class="min-w-0 rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden flex flex-col">
           ${imgBlock}
-          <div class="p-4 flex flex-col gap-3">
+          <div class="p-4 flex flex-col gap-3 min-w-0">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success shrink-0">
                   <span class="material-symbols-outlined text-[13px]">storefront</span>
                   <span>${escapeHtml(store)}</span>
                 </span>
                 <span class="font-mono text-[11px] text-outline truncate">${escapeHtml(pv.domain || "")}</span>
               </div>
-              ${p.promo_price != null ? `<span class="font-mono text-lg font-bold text-success tabular-nums">${formatBrl(p.promo_price)}</span>` : ""}
+              ${p.promo_price != null ? `<span class="font-mono text-lg font-bold text-success tabular-nums shrink-0">${formatBrl(p.promo_price)}</span>` : ""}
             </div>
 
-            <div class="flex flex-col gap-1">
-              <h2 class="text-base font-semibold text-on-surface">${escapeHtml(pv.title || p.title)}</h2>
-              ${pv.description ? `<p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(pv.description)}</p>` : ""}
+            <div class="flex flex-col gap-1 min-w-0">
+              <h2 class="text-base font-semibold text-on-surface break-words">${escapeHtml(pv.title || p.title)}</h2>
+              ${pv.description ? `<p class="text-xs text-on-surface-variant leading-relaxed break-words">${escapeHtml(pv.description)}</p>` : ""}
             </div>
 
             <div class="pt-2 border-t border-outline-variant/60 flex flex-wrap items-center gap-2">
@@ -304,12 +304,12 @@
       const relatedSidebar = data.related_posts?.length
         ? (isPromo
             ? `
-              <section class="bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
+              <section class="min-w-0 bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
                 <h2 class="text-sm font-semibold text-on-surface">Outras promoções recentes</h2>
-                <div class="flex flex-col gap-2">
+                <div class="flex flex-col gap-2 min-w-0">
                   ${data.related_posts.map(r => `
-                    <a href="/forum/post?id=${r.id}" class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center justify-between gap-2 transition-colors">
-                      <span class="text-xs text-on-surface truncate">${escapeHtml(r.title)}</span>
+                    <a href="/forum/post?id=${r.id}" class="min-w-0 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center justify-between gap-2 transition-colors">
+                      <span class="min-w-0 flex-1 text-xs text-on-surface truncate">${escapeHtml(r.title)}</span>
                       ${r.promo_price != null ? `<span class="shrink-0 px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success">${formatBrl(r.promo_price)}</span>` : ""}
                     </a>
                   `).join("")}
@@ -317,12 +317,12 @@
               </section>
             `
             : `
-              <section class="bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
+              <section class="min-w-0 bg-surface-container border border-outline-variant rounded-2xl p-4 flex flex-col gap-3">
                 <h2 class="text-sm font-semibold text-on-surface">Outros tópicos para ${escapeHtml(p.gpu_name)}</h2>
-                <div class="flex flex-col gap-2">
+                <div class="flex flex-col gap-2 min-w-0">
                   ${data.related_posts.map(r => `
-                    <a href="/forum/post?id=${r.id}" class="p-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center justify-between gap-2 transition-colors">
-                      <span class="text-xs text-on-surface truncate">${escapeHtml(r.title)}</span>
+                    <a href="/forum/post?id=${r.id}" class="min-w-0 p-2.5 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center justify-between gap-2 transition-colors">
+                      <span class="min-w-0 flex-1 text-xs text-on-surface truncate">${escapeHtml(r.title)}</span>
                       ${r.reported_fps ? `<span class="shrink-0 px-2 py-0.5 rounded bg-surface-container border border-outline-variant font-mono text-[11px] text-on-electric-blue-muted">${r.reported_fps} FPS</span>` : ""}
                     </a>
                   `).join("")}
@@ -344,9 +344,9 @@
             : (p.game_title ? `<span class="text-outline">/</span><span class="text-on-surface-variant">${escapeHtml(p.game_title)}</span>` : "")}
         </nav>
 
-        <div class="grid grid-cols-1 lg:grid-cols-[2.15fr_1fr] gap-6 items-start">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
           <div class="flex flex-col gap-6 min-w-0">
-            <article class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+            <article class="min-w-0 bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
               <header class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                   <a href="/profile?id=${p.user_id}">${authorAv}</a>
@@ -380,7 +380,7 @@
                 </div>
               </header>
 
-              <h1 class="text-2xl font-bold tracking-tight text-on-surface">${escapeHtml(p.title)}</h1>
+              <h1 class="text-2xl font-bold tracking-tight text-on-surface break-words">${escapeHtml(p.title)}</h1>
 
               ${specs.length ? `
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -398,7 +398,7 @@
                 </figure>
               ` : ""}
 
-              <div class="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed">${escapeHtml(p.body)}</div>
+              <div class="text-sm text-on-surface-variant whitespace-pre-line leading-relaxed break-words">${escapeHtml(p.body)}</div>
 
               ${hasConfigBox ? `
                 <section class="rounded-xl bg-surface-container-low border border-outline-variant p-4 flex flex-col gap-4">
@@ -477,7 +477,7 @@
           </div>
 
           <!-- Sidebar -->
-          <aside class="flex flex-col gap-4">
+          <aside class="flex flex-col gap-4 min-w-0">
             ${!isPromo && p.game_slug ? `
               <section class="bg-surface-container border border-outline-variant rounded-2xl overflow-hidden flex flex-col">
                 <div class="aspect-video w-full overflow-hidden bg-surface-container-high">${coverHtml}</div>
@@ -529,7 +529,7 @@
           window.location.href = `/report?game=${encodeURIComponent(imported.slug)}`;
         } catch {
           btn.disabled = false;
-          btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">bolt</span><span>Testar jogo com o seu setup</span>`;
+          btn.innerHTML = `<span class="material-symbols-outlined text-[16px]">bolt</span><span>Testar no meu setup</span>`;
         }
       });
 

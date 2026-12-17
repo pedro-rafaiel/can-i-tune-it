@@ -277,6 +277,7 @@
     }
 
     window.ThemeStore?.mount?.();
+    window.CitiI18n?.mountSwitcher?.();
     window.CitiI18n?.applyDOM?.();
 
     const headerInner = document.querySelector("header > div");

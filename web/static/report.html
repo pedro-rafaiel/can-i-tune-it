@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Can I Tune It — Relatório de Desempenho</title>
   <link rel="stylesheet" href="/static/css/themes.css?v=1">
-  <script src="/static/js/theme.js?v=1"></script>
-  <script src="/static/js/i18n.js?v=2"></script>
+  <script src="/static/js/theme.js?v=2"></script>
+  <script src="/static/js/i18n.js?v=3"></script>
   <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
   <script>
     const cv = (name) => `rgb(var(--${name}) / <alpha-value>)`;
@@ -67,14 +67,14 @@
         </a>
 
         <nav class="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0 text-[13px] xl:text-sm font-medium">
-          <a href="/games" data-i18n="nav.catalog" class="whitespace-nowrap text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/games" data-i18n="nav.catalog" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
           <a href="/" data-i18n="nav.setup" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
-          <a href="/report" data-i18n="nav.report" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/report" data-i18n="nav.report" class="whitespace-nowrap text-on-surface transition-colors">Relatório</a>
           <a href="/forum" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Fórum</a>
           <a href="/about" data-i18n="nav.about" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
         </nav>
 
-        <div class="flex items-center gap-2 shrink-0 [&>*]:shrink-0">
+        <div id="nav-right-slot" class="justify-self-end flex items-center gap-2 shrink-0 [&>*]:shrink-0">
           <div class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant min-w-0 max-w-[270px] 2xl:max-w-[340px]">
             <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
             <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap truncate">Meu PC: Não definido</span>

@@ -43,14 +43,16 @@
   applyTheme(getSavedTheme());
 
   function mountSwitcher() {
-    const host = document.querySelector("header .justify-self-end");
+    const host =
+      document.getElementById("nav-right-slot") ||
+      document.querySelector("header .justify-self-end");
     if (!host || document.getElementById("theme-switcher-wrap")) return;
 
     host.classList.add("flex", "items-center", "gap-2");
 
     const wrap = document.createElement("div");
     wrap.id = "theme-switcher-wrap";
-    wrap.className = "relative";
+    wrap.className = "relative shrink-0";
     wrap.innerHTML = `
       <button id="btn-theme-toggle" type="button" title="Alterar tema de cores"
         class="inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-electric-blue transition-colors">
@@ -72,7 +74,12 @@
       </div>
     `;
 
-    host.insertBefore(wrap, host.firstChild);
+    const langSwitcher = document.getElementById("citi-lang-switcher");
+    if (langSwitcher && langSwitcher.parentElement === host) {
+      langSwitcher.after(wrap);
+    } else {
+      host.insertBefore(wrap, host.firstChild);
+    }
 
     const btn = document.getElementById("btn-theme-toggle");
     const menu = document.getElementById("theme-dropdown");

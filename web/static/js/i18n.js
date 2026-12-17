@@ -221,12 +221,14 @@
 
   function mountSwitcher() {
     if (document.getElementById("citi-lang-switcher")) return;
-    const headerRight = document.querySelector("header .justify-self-end");
+    const headerRight =
+      document.getElementById("nav-right-slot") ||
+      document.querySelector("header .justify-self-end");
     if (!headerRight) return;
 
     const wrap = document.createElement("div");
     wrap.id = "citi-lang-switcher";
-    wrap.className = "inline-flex items-center rounded-full bg-surface-container border border-outline-variant p-0.5 font-mono text-[11px]";
+    wrap.className = "inline-flex items-center rounded-full bg-surface-container border border-outline-variant p-0.5 font-mono text-[11px] shrink-0";
     wrap.innerHTML = `
       <button type="button" data-lang-btn="pt" class="px-2 py-1 rounded-full font-semibold transition-colors">PT</button>
       <button type="button" data-lang-btn="en" class="px-2 py-1 rounded-full font-semibold transition-colors">EN</button>
@@ -243,5 +245,5 @@
     applyDOM();
   });
 
-  window.CitiI18n = { t, setLang, applyDOM, getLang: () => currentLang };
+  window.CitiI18n = { t, setLang, applyDOM, mountSwitcher, getLang: () => currentLang };
 })();

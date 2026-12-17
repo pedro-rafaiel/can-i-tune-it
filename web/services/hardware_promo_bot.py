@@ -570,7 +570,25 @@ def run_hardware_promo_bot(max_posts: int = 3, only_monetized: bool = False) -> 
                     continue
 
                 price_fmt = f"R$ {deal['final_price']:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
-                title = f"{deal['title'][:120]} por {price_fmt} ({deal['store']})"
+                title = f"{deal['title'][:120]} por {price_fmt} ({deal['store']})"[:180]
+                base_url_check = deal["url"].split("?")[0]
+
+                cur.execute(
+                    """
+                    SELECT 1 FROM forum_posts
+                    WHERE post_type = 'promo'
+                      AND created_at > %s
+                      AND (
+                        SPLIT_PART(COALESCE(promo_url, ''), '?', 1) = %s
+                        OR LOWER(title) = LOWER(%s)
+                      )
+                    LIMIT 1
+                    """,
+                    (cutoff, base_url_check, title),
+                )
+                if cur.fetchone():
+                    continue
+
                 coupon_line = f"\nCupom informado: {deal['coupon']}" if deal.get("coupon") else ""
                 body = (
                     f"Oferta de hardware ({deal['category']}) encontrada por {price_fmt} na {deal['store']}."
@@ -597,7 +615,7 @@ def run_hardware_promo_bot(max_posts: int = 3, only_monetized: bool = False) -> 
                     """,
                     (
                         bot_uid,
-                        title[:180],
+                        title,
                         body,
                         deal["url"],
                         deal["final_price"],
@@ -612,7 +630,7 @@ def run_hardware_promo_bot(max_posts: int = 3, only_monetized: bool = False) -> 
                     post_id=post_id,
                     author_id=bot_uid,
                     promo_kind="hardware",
-                    title=title[:180],
+                    title=title,
                     body=body,
                     promo_price=deal["final_price"],
                     link_preview=preview,
