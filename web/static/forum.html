@@ -111,6 +111,10 @@
           <span class="material-symbols-outlined text-[16px]">forum</span>
           <span>Tudo</span>
         </button>
+        <button type="button" data-type-tab="profiles" data-kind-tab="all" class="feed-type-tab">
+          <span class="material-symbols-outlined text-[16px] text-on-electric-blue-muted">group</span>
+          <span>Perfis</span>
+        </button>
         <button type="button" data-type-tab="tuning" data-kind-tab="all" class="feed-type-tab">
           <span class="material-symbols-outlined text-[16px]">tune</span>
           <span>Ajustes &amp; FPS</span>
@@ -146,7 +150,13 @@
             class="w-full h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-9 pr-3 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div id="post-filters-wrap" class="flex flex-wrap items-center gap-2">
+          <button id="following-toggle" type="button" aria-pressed="false"
+            class="inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors">
+            <span class="material-symbols-outlined text-[16px]">person_check</span>
+            <span>Seguindo</span>
+          </button>
+
           <select id="gpu-filter" class="h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-3 pr-8 text-xs text-on-surface">
             <option value="">Todas as GPUs</option>
           </select>
@@ -186,19 +196,6 @@
 
         <!-- Sidebar -->
         <aside class="w-full min-w-0 flex flex-col gap-4 lg:sticky lg:top-20">
-          <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-[18px] text-on-electric-blue-muted">person_search</span>
-              <h2 class="text-sm font-semibold text-on-surface">Buscar Pessoas</h2>
-            </div>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
-              <input id="people-search-input" type="search" autocomplete="off" placeholder="Digite o nick de alguém..."
-                class="w-full h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-8 pr-3 text-xs text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
-            </div>
-            <div id="people-search-results" class="hidden flex-col gap-1.5 max-h-64 overflow-y-auto"></div>
-          </section>
-
           <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-[18px] text-success">local_offer</span>
@@ -297,7 +294,7 @@
   </div>
 
   <script src="/static/js/rig.js?v=2"></script>
-  <script src="/static/js/auth.js?v=2"></script>
+  <script src="/static/js/auth.js?v=3"></script>
   <script>
     const initParams = new URLSearchParams(window.location.search);
     const initType = initParams.get("type");
@@ -306,10 +303,11 @@
       q: "",
       gpu: "",
       store: "",
-      postType: ["all", "tuning", "promo", "question", "general"].includes(initType) ? initType : "all",
+      postType: ["all", "profiles", "tuning", "promo", "question", "general"].includes(initType) ? initType : "all",
       promoKind: ["all", "hardware", "game"].includes(initKind) ? initKind : (initType === "promo" ? "hardware" : "all"),
       sort: "recent",
       verifiedOnly: false,
+      followingOnly: false,
       includeHidden: false,
       isAdmin: false,
     };
@@ -369,15 +367,24 @@
       });
 
       const isMod = state.postType === "moderation";
+      const isProfiles = state.postType === "profiles";
       const isPromo = state.postType === "promo";
       const isTuningOrAll = state.postType === "all" || state.postType === "tuning";
 
       document.getElementById("filter-bar").classList.toggle("hidden", isMod);
+      document.getElementById("post-filters-wrap").classList.toggle("hidden", isProfiles);
       document.getElementById("gpu-filter").classList.toggle("hidden", !isTuningOrAll);
       document.getElementById("verified-toggle").classList.toggle("hidden", !isTuningOrAll);
       document.getElementById("popular-gpus-card").classList.toggle("hidden", !isTuningOrAll);
       document.getElementById("store-filter").classList.toggle("hidden", !isPromo);
-      document.getElementById("hidden-toggle").classList.toggle("hidden", !state.isAdmin || isMod);
+      document.getElementById("hidden-toggle").classList.toggle("hidden", !state.isAdmin || isMod || isProfiles);
+
+      const searchInput = document.getElementById("forum-search");
+      if (searchInput) {
+        searchInput.placeholder = isProfiles
+          ? "Buscar perfil por nick ou placa de vídeo..."
+          : "Buscar por jogo, peça, loja, nick ou tópico...";
+      }
     }
 
     function renderPopularGpus(list) {
@@ -411,6 +418,67 @@
       const sel = document.getElementById("store-filter");
       sel.innerHTML = `<option value="">Todas as Lojas</option>` +
         stores.map(s => `<option value="${escapeHtml(s)}" ${s === state.store ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+    }
+
+    async function loadProfiles() {
+      const feed = document.getElementById("forum-feed");
+      feed.innerHTML = `<div class="p-8 rounded-xl bg-surface-container border border-outline-variant text-center text-sm text-on-surface-variant">Carregando perfis...</div>`;
+
+      try {
+        const qs = new URLSearchParams({ limit: "36" });
+        if (state.q) qs.set("q", state.q);
+        const res = await fetch(`/api/forum/users/search?${qs.toString()}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const users = data.users || [];
+
+        if (!users.length) {
+          feed.innerHTML = `
+            <div class="p-10 rounded-xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-2">
+              <span class="material-symbols-outlined text-3xl text-on-surface-variant">person_search</span>
+              <h2 class="text-base font-semibold text-on-surface">Nenhum perfil encontrado</h2>
+              <p class="text-xs text-on-surface-variant max-w-md">
+                ${state.q ? `Nenhum usuário encontrado para "${escapeHtml(state.q)}".` : "Ainda não há perfis cadastrados na comunidade."}
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        feed.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            ${users.map(u => {
+              const av = u.avatar_url
+                ? `<img src="${escapeHtml(u.avatar_url)}" alt="${escapeHtml(u.username)}" referrerpolicy="no-referrer" class="w-12 h-12 rounded-full object-cover border-2 border-electric-blue/50 shrink-0">`
+                : `<span class="w-12 h-12 rounded-full bg-electric-blue-muted border-2 border-electric-blue/50 inline-flex items-center justify-center font-mono text-sm text-on-electric-blue-muted shrink-0">${initials(u.username)}</span>`;
+
+              return `
+                <a href="/profile?id=${u.id}" class="group bg-surface-container border border-outline-variant hover:border-electric-blue rounded-xl p-4 flex flex-col gap-3 transition-colors">
+                  <div class="flex items-center gap-3 min-w-0">
+                    ${av}
+                    <div class="min-w-0 flex-1 flex flex-col gap-0.5">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-semibold text-on-surface group-hover:text-on-electric-blue-muted truncate transition-colors">${escapeHtml(u.username)}</span>
+                        <span class="px-1.5 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[10px] text-on-surface-variant capitalize shrink-0">${escapeHtml(u.provider)}</span>
+                      </div>
+                      <span class="font-mono text-[11px] text-on-surface-variant truncate">
+                        ${u.gpu_name ? escapeHtml(u.gpu_name) : "PC não informado"}
+                      </span>
+                    </div>
+                  </div>
+                  ${u.bio ? `<p class="text-xs text-on-surface-variant line-clamp-2 leading-relaxed">${escapeHtml(u.bio)}</p>` : ""}
+                  <div class="pt-2 border-t border-outline-variant/60 flex items-center justify-between text-[11px] font-mono text-on-surface-variant">
+                    <span>${u.profile_likes_count || 0} curtidas · ${u.followers_count || 0} seguidores</span>
+                    <span class="text-on-electric-blue-muted group-hover:underline">Ver perfil →</span>
+                  </div>
+                </a>
+              `;
+            }).join("")}
+          </div>
+        `;
+      } catch {
+        feed.innerHTML = `<div class="p-6 rounded-xl bg-surface-container border border-error/40 text-error text-sm text-center">Erro ao carregar perfis.</div>`;
+      }
     }
 
     function renderLinkPreviewMini(p) {
@@ -478,11 +546,18 @@
       const feed = document.getElementById("forum-feed");
       if (!posts.length) {
         const isPromo = state.postType === "promo";
+        const emptyTitle = state.followingOnly
+          ? "Nenhuma publicação de quem você segue"
+          : "Nenhuma publicação encontrada";
+        const emptyDesc = state.followingOnly
+          ? "Siga outros perfis na aba Perfis para ver as postagens deles aqui."
+          : "Tente ajustar os filtros ou crie o primeiro tópico nesta categoria.";
+
         feed.innerHTML = `
           <div class="p-10 rounded-xl bg-surface-container border border-outline-variant text-center flex flex-col items-center gap-3">
             <span class="material-symbols-outlined text-3xl text-on-surface-variant">forum</span>
-            <h2 class="text-base font-semibold text-on-surface">Nenhuma publicação encontrada</h2>
-            <p class="text-xs text-on-surface-variant max-w-md">Tente ajustar os filtros ou crie o primeiro tópico nesta categoria.</p>
+            <h2 class="text-base font-semibold text-on-surface">${emptyTitle}</h2>
+            <p class="text-xs text-on-surface-variant max-w-md">${emptyDesc}</p>
             <button type="button" id="empty-new-post" class="px-4 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover">
               ${isPromo ? "+ Postar promoção" : "+ Nova publicação"}
             </button>
@@ -739,6 +814,9 @@
       if (state.postType === "moderation") {
         return loadModerationQueue();
       }
+      if (state.postType === "profiles") {
+        return loadProfiles();
+      }
       const params = new URLSearchParams();
       if (state.q) params.set("q", state.q);
       if (state.gpu && (state.postType === "all" || state.postType === "tuning")) params.set("gpu", state.gpu);
@@ -747,6 +825,7 @@
       if (state.postType === "promo" && state.promoKind !== "all") params.set("promo_kind", state.promoKind);
       params.set("sort", state.sort);
       if (state.verifiedOnly && (state.postType === "all" || state.postType === "tuning")) params.set("verified_only", "true");
+      if (state.followingOnly) params.set("following_only", "true");
       if (state.includeHidden && state.isAdmin) params.set("include_hidden", "true");
 
       const res = await fetch(`/api/forum/posts?${params.toString()}`);
@@ -804,6 +883,19 @@
     document.getElementById("store-filter").addEventListener("change", (e) => { state.store = e.target.value; loadPosts(); });
     document.getElementById("sort-filter").addEventListener("change", (e) => { state.sort = e.target.value; loadPosts(); });
 
+    document.getElementById("following-toggle").addEventListener("click", (e) => {
+      if (!state.followingOnly && !window.CitiAuth?.getUser()) {
+        return window.CitiAuth?.openModal();
+      }
+      state.followingOnly = !state.followingOnly;
+      const btn = e.currentTarget;
+      btn.setAttribute("aria-pressed", String(state.followingOnly));
+      btn.className = state.followingOnly
+        ? "inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-electric-blue bg-electric-blue-muted text-on-electric-blue-muted text-xs font-medium transition-colors"
+        : "inline-flex items-center gap-1.5 px-3 h-9 rounded-full border border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium transition-colors";
+      loadPosts();
+    });
+
     document.getElementById("verified-toggle").addEventListener("click", (e) => {
       state.verifiedOnly = !state.verifiedOnly;
       const btn = e.currentTarget;
@@ -825,55 +917,6 @@
     });
 
     document.getElementById("clear-gpu-pill").addEventListener("click", () => { state.gpu = ""; loadPosts(); });
-
-    // Busca de Pessoas na sidebar
-    let peopleTimer = null;
-    document.getElementById("people-search-input")?.addEventListener("input", (e) => {
-      const q = e.target.value.trim();
-      const box = document.getElementById("people-search-results");
-      clearTimeout(peopleTimer);
-
-      if (q.length < 2) {
-        box.classList.add("hidden");
-        box.classList.remove("flex");
-        box.innerHTML = "";
-        return;
-      }
-
-      box.classList.remove("hidden");
-      box.classList.add("flex");
-      box.innerHTML = `<div class="py-2 text-xs text-on-surface-variant text-center">Buscando...</div>`;
-
-      peopleTimer = setTimeout(async () => {
-        try {
-          const r = await fetch(`/api/forum/users/search?q=${encodeURIComponent(q)}`);
-          if (!r.ok) throw new Error();
-          const { users } = await r.json();
-          if (!users || !users.length) {
-            box.innerHTML = `<div class="py-2 text-xs text-on-surface-variant text-center">Ninguém encontrado com "${escapeHtml(q)}".</div>`;
-            return;
-          }
-          box.innerHTML = users.map(u => {
-            const av = u.avatar_url
-              ? `<img src="${escapeHtml(u.avatar_url)}" alt="" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover border border-electric-blue/40 shrink-0">`
-              : `<span class="w-8 h-8 rounded-full bg-electric-blue-muted border border-electric-blue/40 inline-flex items-center justify-center font-mono text-xs text-on-electric-blue-muted shrink-0">${initials(u.username)}</span>`;
-            return `
-              <a href="/profile?id=${u.id}" class="p-2 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center gap-2.5 transition-colors">
-                ${av}
-                <div class="min-w-0 flex-1">
-                  <div class="text-xs font-semibold text-on-surface truncate">${escapeHtml(u.username)}</div>
-                  <div class="font-mono text-[10px] text-on-surface-variant truncate">
-                    ${u.gpu_name ? escapeHtml(u.gpu_name) : `${u.posts_count} tópico(s)`}
-                  </div>
-                </div>
-              </a>
-            `;
-          }).join("");
-        } catch {
-          box.innerHTML = `<div class="py-2 text-xs text-error text-center">Erro ao buscar pessoas.</div>`;
-        }
-      }, 260);
-    });
 
     // Modal de Denúncia
     const closeReport = () => document.getElementById("report-modal").classList.add("hidden");

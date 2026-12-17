@@ -216,7 +216,7 @@
 
       <label class="flex flex-col gap-1">
         <span class="text-xs text-on-surface-variant">Nome / Modelo da peça *</span>
-        <input id="spec-name" type="text" required minlength="1" maxlength="160" placeholder="Ex: GTX 1660 Super 6GB Galax, Ryzen 5 5500..."
+        <input id="spec-name" type="text" required minlength="1" maxlength="160" placeholder="Ex: B550M Aorus Elite, GTX 1660 Super, Ryzen 5 5500..."
           class="h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 text-sm text-on-surface placeholder:text-outline">
       </label>
 
@@ -390,7 +390,7 @@
   </div>
 
   <script src="/static/js/rig.js?v=2"></script>
-  <script src="/static/js/auth.js?v=2"></script>
+  <script src="/static/js/auth.js?v=3"></script>
   <script>
     const urlParams = new URLSearchParams(window.location.search);
     const targetUserId = urlParams.get("id");
@@ -398,10 +398,10 @@
 
     let activeArea = steamCallbackStatus ? "games" : "setup";
     let activeGameFilter = "all";
+    let activeSocialList = "friends";
     let steamLibraryCache = null;
     let currentProfileData = null;
 
-    // Estado temporário dos modais de imagem
     let specImageBase64 = null;
     let specRemoveImage = false;
     let gameImageBase64 = null;
@@ -553,7 +553,28 @@
       }).join("");
     }
 
-    // ---------- Vitrine de Specs (Peças do Setup) ----------
+    // ---------- Lista de Amigos / Seguindo / Perfis Curtidos ----------
+    function renderSocialListCards(list, emptyMsg) {
+      if (!list || !list.length) {
+        return `<div class="col-span-full p-5 rounded-xl bg-surface-container-low border border-outline-variant text-xs text-on-surface-variant text-center">${emptyMsg}</div>`;
+      }
+      return list.map(person => {
+        const av = person.avatar_url
+          ? `<img src="${escapeHtml(person.avatar_url)}" alt="${escapeHtml(person.username)}" referrerpolicy="no-referrer" class="w-9 h-9 rounded-full object-cover border border-electric-blue/40 shrink-0">`
+          : `<span class="w-9 h-9 rounded-full bg-electric-blue-muted border border-electric-blue/40 inline-flex items-center justify-center font-mono text-xs text-on-electric-blue-muted shrink-0">${initials(person.username)}</span>`;
+        return `
+          <a href="/profile?id=${person.id}" class="p-3 rounded-xl bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center gap-3 transition-colors">
+            ${av}
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-on-surface truncate">${escapeHtml(person.username)}</div>
+              <div class="font-mono text-[10px] text-on-surface-variant truncate">${person.gpu_name ? escapeHtml(person.gpu_name) : "PC não informado"}</div>
+            </div>
+          </a>
+        `;
+      }).join("");
+    }
+
+    // ---------- Vitrine de Specs (Peças do Setup + Curtir Peça) ----------
     function renderSetupSpecCards(items, isOwner) {
       if (!items.length) {
         return `
@@ -566,47 +587,60 @@
         `;
       }
 
-      return items.map(item => `
-        <article class="rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden flex flex-col hover:border-electric-blue/60 transition-colors">
-          ${item.image_url ? `
-            <div class="aspect-[16/10] w-full bg-surface-container-high overflow-hidden">
-              <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover">
-            </div>
-          ` : ""}
-          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-2 py-0.5 rounded bg-electric-blue-muted font-mono text-[10px] font-semibold text-on-electric-blue-muted">${escapeHtml(item.category)}</span>
-                ${isOwner ? `
-                  <div class="flex items-center gap-1">
-                    <button type="button" data-edit-spec="${item.id}" title="Editar" class="edit-spec-btn w-7 h-7 rounded bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface">
-                      <span class="material-symbols-outlined text-[15px]">edit</span>
-                    </button>
-                    <button type="button" data-del-spec="${item.id}" title="Remover" class="del-spec-btn w-7 h-7 rounded bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface-variant hover:text-error">
-                      <span class="material-symbols-outlined text-[15px]">delete</span>
-                    </button>
-                  </div>
-                ` : ""}
-              </div>
-              <h3 class="text-sm font-semibold text-on-surface leading-snug">${escapeHtml(item.name)}</h3>
-              ${item.notes ? `<p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(item.notes)}</p>` : ""}
-            </div>
+      return items.map(item => {
+        const likesCount = Number(item.likes_count || 0);
+        const liked = Boolean(item.user_liked);
+        const likeBtnCls = liked
+          ? "border-error/50 bg-error/15 text-error"
+          : "border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface hover:border-outline";
 
-            ${(item.price != null || item.buy_url) ? `
-              <div class="pt-2.5 border-t border-outline-variant/60 flex items-center justify-between gap-2">
-                ${item.price != null ? `<span class="font-mono text-sm font-bold text-success tabular-nums">${formatBrl(item.price)}</span>` : `<span></span>`}
-                ${item.buy_url ? `
-                  <a href="${escapeHtml(item.buy_url)}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 px-2.5 h-7 rounded-lg bg-electric-blue text-on-electric-blue text-[11px] font-semibold hover:bg-electric-blue-hover transition-colors">
-                    <span>Ver na loja</span>
-                    <span class="material-symbols-outlined text-[13px]">open_in_new</span>
-                  </a>
-                ` : ""}
+        return `
+          <article class="rounded-xl bg-surface-container-low border border-outline-variant overflow-hidden flex flex-col hover:border-electric-blue/60 transition-colors">
+            ${item.image_url ? `
+              <div class="aspect-[16/10] w-full bg-surface-container-high overflow-hidden">
+                <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover">
               </div>
             ` : ""}
-          </div>
-        </article>
-      `).join("");
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2 py-0.5 rounded bg-electric-blue-muted font-mono text-[10px] font-semibold text-on-electric-blue-muted">${escapeHtml(item.category)}</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" data-like-spec="${item.id}" title="Curtir peça"
+                      class="like-spec-btn inline-flex items-center gap-1 px-2 h-7 rounded border font-mono text-[11px] tabular-nums transition-colors ${likeBtnCls}">
+                      <span class="material-symbols-outlined text-[14px]">${liked ? "favorite" : "favorite_border"}</span>
+                      <span class="spec-like-count">${likesCount}</span>
+                    </button>
+                    ${isOwner ? `
+                      <button type="button" data-edit-spec="${item.id}" title="Editar" class="edit-spec-btn w-7 h-7 rounded bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+                        <span class="material-symbols-outlined text-[15px]">edit</span>
+                      </button>
+                      <button type="button" data-del-spec="${item.id}" title="Remover" class="del-spec-btn w-7 h-7 rounded bg-surface-container border border-outline-variant inline-flex items-center justify-center text-on-surface-variant hover:text-error">
+                        <span class="material-symbols-outlined text-[15px]">delete</span>
+                      </button>
+                    ` : ""}
+                  </div>
+                </div>
+                <h3 class="text-sm font-semibold text-on-surface leading-snug">${escapeHtml(item.name)}</h3>
+                ${item.notes ? `<p class="text-xs text-on-surface-variant leading-relaxed">${escapeHtml(item.notes)}</p>` : ""}
+              </div>
+
+              ${(item.price != null || item.buy_url) ? `
+                <div class="pt-2.5 border-t border-outline-variant/60 flex items-center justify-between gap-2">
+                  ${item.price != null ? `<span class="font-mono text-sm font-bold text-success tabular-nums">${formatBrl(item.price)}</span>` : `<span></span>`}
+                  ${item.buy_url ? `
+                    <a href="${escapeHtml(item.buy_url)}" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1 px-2.5 h-7 rounded-lg bg-electric-blue text-on-electric-blue text-[11px] font-semibold hover:bg-electric-blue-hover transition-colors">
+                      <span>Ver na loja</span>
+                      <span class="material-symbols-outlined text-[13px]">open_in_new</span>
+                    </a>
+                  ` : ""}
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     // ---------- Vitrine de Jogos do Perfil ----------
@@ -673,7 +707,7 @@
       }).join("");
     }
 
-    // ---------- Steam (mantido intacto) ----------
+    // ---------- Steam ----------
     function bindSteamImportButtons(container) {
       container.querySelectorAll(".steam-import-test-btn").forEach(btn => {
         btn.addEventListener("click", async () => {
@@ -996,6 +1030,10 @@
       const isOwner = data.is_owner;
       const setupItems = data.setup_items || [];
       const profileGames = data.games || [];
+      const social = data.social || {};
+      const friends = data.friends || [];
+      const following = data.following || [];
+      const likedProfiles = data.liked_profiles || [];
 
       applyProfileTheme(data.theme || THEME_PRESETS.amber);
       document.title = `Can I Tune It? — ${u.username}`;
@@ -1030,6 +1068,28 @@
       const ramLabel = rig
         ? `${(rig.ram_sticks || 2) * (rig.ram_stick_gb || 8)}GB ${rig.ram_type || "DDR4"} ${rig.is_dual_channel ? "Dual Channel" : "Single Channel"}`
         : null;
+
+      const followBtnCls = social.viewer_follows
+        ? "bg-surface-container-high border-electric-blue text-on-electric-blue-muted"
+        : "bg-electric-blue border-electric-blue text-on-electric-blue hover:bg-electric-blue-hover";
+
+      const likeProfileBtnCls = social.viewer_liked_profile
+        ? "bg-error/15 border-error/50 text-error"
+        : "bg-surface-container-low border-outline-variant text-on-surface hover:border-error/50";
+
+      const socialActionsHtml = !isOwner ? `
+        <button id="btn-toggle-follow" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg border text-xs font-semibold transition-colors ${followBtnCls}">
+          <span class="material-symbols-outlined text-[16px]">${social.viewer_follows ? "person_check" : "person_add"}</span>
+          <span>${social.is_friend ? "Amigos" : (social.viewer_follows ? "Seguindo" : "Seguir")}</span>
+        </button>
+        <button id="btn-toggle-like-profile" type="button"
+          class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg border text-xs font-semibold transition-colors ${likeProfileBtnCls}">
+          <span class="material-symbols-outlined text-[16px]">${social.viewer_liked_profile ? "favorite" : "favorite_border"}</span>
+          <span>Curtir</span>
+          <span class="font-mono tabular-nums">${social.profile_likes_count || 0}</span>
+        </button>
+      ` : "";
 
       const prioMap = {
         high: { label: "Prioridade Alta", cls: "bg-warning/10 border-warning/30 text-warning" },
@@ -1078,6 +1138,16 @@
             </a>
           `).join("");
 
+      const renderActiveSocialGrid = () => {
+        if (activeSocialList === "following") {
+          return renderSocialListCards(following, "Não segue ninguém ainda.");
+        }
+        if (activeSocialList === "liked") {
+          return renderSocialListCards(likedProfiles, "Nenhum perfil curtido ainda.");
+        }
+        return renderSocialListCards(friends, "Nenhum amigo ainda (quando vocês se seguem mutuamente, viram amigos).");
+      };
+
       root.innerHTML = `
         ${renderSteamFeedbackBanner()}
 
@@ -1099,7 +1169,7 @@
               <div class="flex items-center gap-3">
                 ${avatarHtml}
                 <div class="flex flex-col gap-0.5">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <h1 class="text-2xl font-bold text-on-surface">${escapeHtml(u.username)}</h1>
                     ${isOwner ? `
                       <button id="btn-edit-nick" type="button" title="Alterar nick"
@@ -1108,12 +1178,14 @@
                       </button>
                     ` : ""}
                     <span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant capitalize">${escapeHtml(u.provider)}</span>
+                    ${social.is_friend ? `<span class="px-2 py-0.5 rounded bg-success/15 border border-success/40 font-mono text-[10px] font-semibold text-success">AMIGO</span>` : ""}
                   </div>
                   <span class="text-xs text-on-surface-variant">Membro desde ${formatMonthYear(u.created_at)}</span>
                 </div>
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
+                ${socialActionsHtml}
                 ${isOwner ? `
                   <button id="btn-open-theme" type="button" class="inline-flex items-center gap-1.5 px-3 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
                     <span class="material-symbols-outlined text-[16px]">palette</span>
@@ -1128,6 +1200,20 @@
             </div>
 
             ${u.bio ? `<p class="text-sm text-on-surface-variant leading-relaxed">${escapeHtml(u.bio)}</p>` : ""}
+
+            <!-- Métricas sociais (Curtidas no perfil, Amigos, Seguidores, Seguindo) -->
+            <div class="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant flex flex-wrap items-center gap-3 font-mono text-xs tabular-nums">
+              <span class="inline-flex items-center gap-1 text-error font-semibold">
+                <span class="material-symbols-outlined text-[15px]">favorite</span>
+                <span>${pl(social.profile_likes_count || 0, "Curtida no perfil", "Curtidas no perfil")}</span>
+              </span>
+              <span class="text-outline">·</span>
+              <span class="text-success">${pl(social.friends_count || 0, "Amigo", "Amigos")}</span>
+              <span class="text-outline">·</span>
+              <span class="text-on-surface">${pl(social.followers_count || 0, "Seguidor", "Seguidores")}</span>
+              <span class="text-outline">·</span>
+              <span class="text-on-surface-variant">${social.following_count || 0} seguindo</span>
+            </div>
 
             <div class="px-3.5 py-2.5 rounded-xl bg-surface-container-low border border-outline-variant flex flex-wrap items-center gap-2.5 font-mono text-xs tabular-nums">
               <span class="text-on-electric-blue-muted">${pl(setupItems.length, "Peça no Setup", "Peças no Setup")}</span>
@@ -1164,7 +1250,7 @@
                   <h2 class="text-lg font-semibold text-on-surface">Specs do Setup</h2>
                   ${setupTotal > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-success/15 border border-success/30 font-mono text-xs font-semibold text-success">Total informado: ${formatBrl(setupTotal)}</span>` : ""}
                 </div>
-                <p class="text-xs text-on-surface-variant">Peças, periféricos e fotos cadastrados neste perfil.</p>
+                <p class="text-xs text-on-surface-variant">Peças, periféricos e fotos cadastrados neste perfil — clique no coração para curtir uma peça.</p>
               </div>
               ${isOwner ? `
                 <button id="btn-add-spec" type="button" class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg bg-electric-blue text-on-electric-blue text-xs font-semibold hover:bg-electric-blue-hover transition-colors">
@@ -1222,6 +1308,27 @@
                 ${isOwner ? 'Nenhum hardware vinculado ao avaliador. Clique em <strong>Sincronizar do navegador</strong> ou configure em <a href="/" class="text-on-electric-blue-muted hover:underline">Configurar PC</a>.' : "Nenhum PC vinculado ao avaliador."}
               </div>
             `}
+          </section>
+
+          <!-- Amigos, Seguindo e Perfis Curtidos -->
+          <section class="bg-surface-container border border-outline-variant rounded-2xl p-6 flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-semibold text-on-surface">Conexões &amp; Perfis Curtidos</h2>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-slist="friends" class="social-list-tab px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                  activeSocialList === "friends" ? "border-electric-blue/40 bg-electric-blue-muted text-on-electric-blue-muted" : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface"
+                }">Amigos (${friends.length})</button>
+                <button type="button" data-slist="following" class="social-list-tab px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                  activeSocialList === "following" ? "border-electric-blue/40 bg-electric-blue-muted text-on-electric-blue-muted" : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface"
+                }">Seguindo (${following.length})</button>
+                <button type="button" data-slist="liked" class="social-list-tab px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+                  activeSocialList === "liked" ? "border-electric-blue/40 bg-electric-blue-muted text-on-electric-blue-muted" : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface"
+                }">Perfis curtidos (${likedProfiles.length})</button>
+              </div>
+            </div>
+            <div id="social-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${renderActiveSocialGrid()}
+            </div>
           </section>
 
           <!-- Lista de Desejos + Busca Rápida -->
@@ -1316,6 +1423,55 @@
 
       switchMainArea(activeArea);
       if (isOwner) loadSteamSection();
+
+      // Seguir / Amigos
+      document.getElementById("btn-toggle-follow")?.addEventListener("click", async () => {
+        if (!window.CitiAuth?.getUser()) return window.CitiAuth?.openModal();
+        const r = await fetch(`/api/profile/${u.id}/follow`, { method: "POST" });
+        if (r.ok) loadProfile();
+      });
+
+      // Curtir Perfil
+      document.getElementById("btn-toggle-like-profile")?.addEventListener("click", async () => {
+        if (!window.CitiAuth?.getUser()) return window.CitiAuth?.openModal();
+        const r = await fetch(`/api/profile/${u.id}/like`, { method: "POST" });
+        if (r.ok) loadProfile();
+      });
+
+      // Abas Amigos / Seguindo / Perfis curtidos
+      document.querySelectorAll(".social-list-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeSocialList = btn.dataset.slist;
+          document.querySelectorAll(".social-list-tab").forEach(b => {
+            const on = b === btn;
+            b.className = `social-list-tab px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+              on ? "border-electric-blue/40 bg-electric-blue-muted text-on-electric-blue-muted" : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface"
+            }`;
+          });
+          document.getElementById("social-list-grid").innerHTML = renderActiveSocialGrid();
+        });
+      });
+
+      // Curtir Peça (Spec)
+      document.querySelectorAll(".like-spec-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!window.CitiAuth?.getUser()) return window.CitiAuth?.openModal();
+          const itemId = btn.dataset.likeSpec;
+          const r = await fetch(`/api/profile/setup-items/${itemId}/like`, { method: "POST" });
+          if (r.ok) {
+            const resData = await r.json();
+            const countEl = btn.querySelector(".spec-like-count");
+            const iconEl = btn.querySelector(".material-symbols-outlined");
+            if (countEl) countEl.textContent = String(resData.likes_count);
+            if (iconEl) iconEl.textContent = resData.liked ? "favorite" : "favorite_border";
+            btn.className = `like-spec-btn inline-flex items-center gap-1 px-2 h-7 rounded border font-mono text-[11px] tabular-nums transition-colors ${
+              resData.liked
+                ? "border-error/50 bg-error/15 text-error"
+                : "border-outline-variant bg-surface-container text-on-surface-variant hover:text-on-surface hover:border-outline"
+            }`;
+          }
+        });
+      });
 
       // Alternar entre Setup e Jogos
       document.querySelectorAll(".main-area-tab").forEach(btn => {
@@ -1664,7 +1820,6 @@
     document.getElementById("game-close").addEventListener("click", closeGameModal);
     document.getElementById("game-cancel").addEventListener("click", closeGameModal);
 
-    // Autocomplete com /api/games/search para puxar capa da Steam automaticamente
     let gameSearchTimer = null;
     document.getElementById("pg-title").addEventListener("input", (e) => {
       const q = e.target.value.trim();

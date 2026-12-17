@@ -79,7 +79,7 @@ class SetupItemRequest(BaseModel):
     price: float | None = Field(default=None, ge=0, le=999999)
     buy_url: str | None = None
     image_url: str | None = None
-    image_data: str | None = None  # Base64 opcional para upload direto
+    image_data: str | None = None
     remove_image: bool = False
     sort_order: int = 0
 
@@ -90,7 +90,7 @@ class ProfileGameRequest(BaseModel):
     status: str = Field(default="playing", pattern="^(playing|favorite|beaten|wishlist)$")
     fps_notes: str | None = Field(default=None, max_length=200)
     cover_url: str | None = None
-    image_data: str | None = None  # Base64 opcional se quiser capa própria
+    image_data: str | None = None
     remove_image: bool = False
     sort_order: int = 0
 
@@ -149,6 +149,7 @@ def _sanitize_optional_url(url: str | None, monetize: bool = False) -> str | Non
 
 
 def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
+    vid = viewer_id or 0
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
@@ -185,12 +186,15 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
 
         cur.execute(
             """
-            SELECT id, category, name, notes, image_url, price, buy_url, sort_order, created_at
-            FROM user_setup_items
-            WHERE user_id = %s
-            ORDER BY sort_order ASC, id ASC
+            SELECT
+                si.id, si.category, si.name, si.notes, si.image_url, si.price, si.buy_url, si.sort_order, si.created_at,
+                (SELECT COUNT(*) FROM user_setup_item_likes l WHERE l.setup_item_id = si.id)::int AS likes_count,
+                EXISTS(SELECT 1 FROM user_setup_item_likes l WHERE l.setup_item_id = si.id AND l.user_id = %s) AS user_liked
+            FROM user_setup_items si
+            WHERE si.user_id = %s
+            ORDER BY si.sort_order ASC, si.id ASC
             """,
-            (target_user_id,),
+            (vid, target_user_id),
         )
         setup_items = cur.fetchall()
         for item in setup_items:
@@ -240,13 +244,84 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
                 (SELECT COUNT(*) FROM forum_votes fv WHERE fv.post_id = fp.id)::int AS votes_count
             FROM forum_posts fp
             LEFT JOIN games gm ON gm.slug = fp.game_slug
-            WHERE fp.user_id = %s
+            WHERE fp.user_id = %s AND fp.is_hidden = FALSE
             ORDER BY fp.created_at DESC
             LIMIT 20
             """,
             (target_user_id,),
         )
         posts = cur.fetchall()
+
+        # Contadores e estado social
+        cur.execute(
+            """
+            SELECT
+                (SELECT COUNT(*) FROM user_follows WHERE following_id = %s)::int AS followers_count,
+                (SELECT COUNT(*) FROM user_follows WHERE follower_id = %s)::int AS following_count,
+                (SELECT COUNT(*) FROM user_follows f1
+                 JOIN user_follows f2 ON f1.following_id = f2.follower_id AND f1.follower_id = f2.following_id
+                 WHERE f1.follower_id = %s)::int AS friends_count,
+                (SELECT COUNT(*) FROM user_profile_likes WHERE target_user_id = %s)::int AS profile_likes_count,
+                EXISTS(SELECT 1 FROM user_follows WHERE follower_id = %s AND following_id = %s) AS viewer_follows,
+                EXISTS(SELECT 1 FROM user_follows WHERE follower_id = %s AND following_id = %s) AS follows_viewer,
+                EXISTS(SELECT 1 FROM user_profile_likes WHERE liker_id = %s AND target_user_id = %s) AS viewer_liked_profile
+            """,
+            (
+                target_user_id, target_user_id, target_user_id, target_user_id,
+                vid, target_user_id, target_user_id, vid, vid, target_user_id,
+            ),
+        )
+        social = cur.fetchone()
+        social["is_friend"] = bool(social["viewer_follows"] and social["follows_viewer"])
+
+        # Lista de Amigos (seguidores mútuos)
+        cur.execute(
+            """
+            SELECT u.id, u.username, u.avatar_url, g.chipset AS gpu_name
+            FROM user_follows f1
+            JOIN user_follows f2 ON f1.following_id = f2.follower_id AND f1.follower_id = f2.following_id
+            JOIN users u ON u.id = f1.following_id
+            LEFT JOIN user_rigs ur ON ur.user_id = u.id
+            LEFT JOIN gpus g ON g.id = ur.gpu_id
+            WHERE f1.follower_id = %s AND u.is_banned = FALSE
+            ORDER BY u.username ASC
+            LIMIT 50
+            """,
+            (target_user_id,),
+        )
+        friends = cur.fetchall()
+
+        # Lista de Seguindo
+        cur.execute(
+            """
+            SELECT u.id, u.username, u.avatar_url, g.chipset AS gpu_name
+            FROM user_follows f
+            JOIN users u ON u.id = f.following_id
+            LEFT JOIN user_rigs ur ON ur.user_id = u.id
+            LEFT JOIN gpus g ON g.id = ur.gpu_id
+            WHERE f.follower_id = %s AND u.is_banned = FALSE
+            ORDER BY f.created_at DESC
+            LIMIT 50
+            """,
+            (target_user_id,),
+        )
+        following = cur.fetchall()
+
+        # Lista de Perfis Curtidos por este usuário
+        cur.execute(
+            """
+            SELECT u.id, u.username, u.avatar_url, g.chipset AS gpu_name
+            FROM user_profile_likes pl
+            JOIN users u ON u.id = pl.target_user_id
+            LEFT JOIN user_rigs ur ON ur.user_id = u.id
+            LEFT JOIN gpus g ON g.id = ur.gpu_id
+            WHERE pl.liker_id = %s AND u.is_banned = FALSE
+            ORDER BY pl.created_at DESC
+            LIMIT 50
+            """,
+            (target_user_id,),
+        )
+        liked_profiles = cur.fetchall()
 
     verified_count = sum(1 for p in posts if p["is_verified_log"])
 
@@ -259,6 +334,10 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
         "games": games,
         "wishlist": wishlist,
         "posts": posts,
+        "social": social,
+        "friends": friends,
+        "following": following,
+        "liked_profiles": liked_profiles,
         "stats": {
             "verified_logs": verified_count,
             "forum_posts": len(posts),
@@ -539,6 +618,34 @@ def delete_setup_item(item_id: int, request: Request):
     return {"ok": True}
 
 
+@router.post("/setup-items/{item_id}/like")
+def toggle_setup_item_like(item_id: int, request: Request):
+    user = require_user(request)
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM user_setup_items WHERE id = %s LIMIT 1", (item_id,))
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="Peça não encontrada.")
+
+            cur.execute(
+                "DELETE FROM user_setup_item_likes WHERE user_id = %s AND setup_item_id = %s RETURNING setup_item_id",
+                (user["id"], item_id),
+            )
+            if cur.fetchone():
+                liked = False
+            else:
+                cur.execute(
+                    "INSERT INTO user_setup_item_likes (user_id, setup_item_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (user["id"], item_id),
+                )
+                liked = True
+
+            cur.execute("SELECT COUNT(*)::int AS total FROM user_setup_item_likes WHERE setup_item_id = %s", (item_id,))
+            total = cur.fetchone()["total"]
+        conn.commit()
+    return {"liked": liked, "likes_count": total}
+
+
 @router.post("/games")
 def add_profile_game(payload: ProfileGameRequest, request: Request):
     user = require_user(request)
@@ -713,6 +820,83 @@ def delete_wishlist_item(item_id: int, request: Request):
                 raise HTTPException(status_code=404, detail="Item não encontrado.")
         conn.commit()
     return {"ok": True}
+
+
+@router.post("/{target_user_id}/follow")
+def toggle_follow(target_user_id: int, request: Request):
+    user = require_user(request)
+    if user["id"] == target_user_id:
+        raise HTTPException(status_code=400, detail="Você não pode seguir a si mesmo.")
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE id = %s LIMIT 1", (target_user_id,))
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+            cur.execute(
+                "DELETE FROM user_follows WHERE follower_id = %s AND following_id = %s RETURNING following_id",
+                (user["id"], target_user_id),
+            )
+            if cur.fetchone():
+                following = False
+            else:
+                cur.execute(
+                    "INSERT INTO user_follows (follower_id, following_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (user["id"], target_user_id),
+                )
+                following = True
+
+            cur.execute("SELECT COUNT(*)::int AS total FROM user_follows WHERE following_id = %s", (target_user_id,))
+            followers_count = cur.fetchone()["total"]
+
+            cur.execute(
+                "SELECT EXISTS(SELECT 1 FROM user_follows WHERE follower_id = %s AND following_id = %s) AS back",
+                (target_user_id, user["id"]),
+            )
+            follows_back = bool(cur.fetchone()["back"])
+        conn.commit()
+
+    return {
+        "following": following,
+        "is_friend": bool(following and follows_back),
+        "followers_count": followers_count,
+    }
+
+
+@router.post("/{target_user_id}/like")
+def toggle_profile_like(target_user_id: int, request: Request):
+    user = require_user(request)
+    if user["id"] == target_user_id:
+        raise HTTPException(status_code=400, detail="Você não pode curtir o próprio perfil.")
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM users WHERE id = %s LIMIT 1", (target_user_id,))
+            if not cur.fetchone():
+                raise HTTPException(status_code=404, detail="Usuário não encontrado.")
+
+            cur.execute(
+                "DELETE FROM user_profile_likes WHERE liker_id = %s AND target_user_id = %s RETURNING target_user_id",
+                (user["id"], target_user_id),
+            )
+            if cur.fetchone():
+                liked = False
+            else:
+                cur.execute(
+                    "INSERT INTO user_profile_likes (liker_id, target_user_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
+                    (user["id"], target_user_id),
+                )
+                liked = True
+
+            cur.execute(
+                "SELECT COUNT(*)::int AS total FROM user_profile_likes WHERE target_user_id = %s",
+                (target_user_id,),
+            )
+            likes_count = cur.fetchone()["total"]
+        conn.commit()
+
+    return {"liked": liked, "likes_count": likes_count}
 
 
 @router.get("/{user_id}")

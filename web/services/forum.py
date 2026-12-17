@@ -138,7 +138,6 @@ def _admin_ids_from_env() -> set[int]:
 
 
 def _get_user_flags(cur, user_id: int | None) -> tuple[bool, bool]:
-    """Retorna (is_admin, is_banned) combinando banco e ADMIN_USER_IDS."""
     if not user_id:
         return False, False
     cur.execute("SELECT is_admin, is_banned FROM users WHERE id = %s LIMIT 1", (user_id,))
@@ -165,7 +164,6 @@ def _check_spam_content(text: str):
 
 
 def _send_mod_webhook(message: str):
-    """Envia alerta assíncrono para Discord (MOD_WEBHOOK_URL) sem atrasar a API."""
     webhook = os.getenv("MOD_WEBHOOK_URL", "").strip()
     if not webhook:
         return
@@ -446,6 +444,7 @@ def list_posts(
     promo_kind: str = Query("all", pattern="^(all|hardware|game)$"),
     sort: str = Query("recent", pattern="^(votes|recent|unanswered)$"),
     verified_only: bool = Query(False),
+    following_only: bool = Query(False),
     include_hidden: bool = Query(False),
     limit: int = Query(30, ge=1, le=60),
 ):
@@ -460,6 +459,13 @@ def list_posts(
 
         if not (is_admin and include_hidden):
             clauses.append("fp.is_hidden = FALSE")
+
+        if following_only:
+            if uid:
+                clauses.append("fp.user_id IN (SELECT following_id FROM user_follows WHERE follower_id = %s)")
+                params.append(uid)
+            else:
+                clauses.append("1=0")
 
         if post_type != "all":
             clauses.append("fp.post_type = %s")
@@ -1168,30 +1174,44 @@ def get_game_community_reports(
 
 @router.get("/users/search")
 def search_users(
-    q: str = Query(..., min_length=2, max_length=60),
-    limit: int = Query(10, ge=1, le=20),
+    q: str = Query("", max_length=60),
+    limit: int = Query(36, ge=1, le=60),
 ):
-    like = f"%{q.strip()}%"
+    term = q.strip()
+    clauses = ["u.provider <> 'bot'", "u.is_banned = FALSE"]
+    params: list = []
+
+    if term:
+        like = f"%{term}%"
+        clauses.append("(u.username ILIKE %s OR COALESCE(g.chipset, '') ILIKE %s)")
+        params.extend([like, like])
+
+    where_sql = " AND ".join(clauses)
+    params.append(limit)
+
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
-            """
+            f"""
             SELECT
                 u.id,
                 u.username,
                 u.avatar_url,
+                u.provider,
                 u.bio,
+                u.setup_photo_url,
+                u.created_at,
                 g.chipset AS gpu_name,
-                (SELECT COUNT(*) FROM forum_posts fp WHERE fp.user_id = u.id AND fp.is_hidden = FALSE)::int AS posts_count
+                (SELECT COUNT(*) FROM forum_posts fp WHERE fp.user_id = u.id AND fp.is_hidden = FALSE)::int AS posts_count,
+                (SELECT COUNT(*) FROM user_follows f WHERE f.following_id = u.id)::int AS followers_count,
+                (SELECT COUNT(*) FROM user_profile_likes pl WHERE pl.target_user_id = u.id)::int AS profile_likes_count
             FROM users u
             LEFT JOIN user_rigs ur ON ur.user_id = u.id
             LEFT JOIN gpus g ON g.id = ur.gpu_id
-            WHERE u.provider <> 'bot'
-              AND u.is_banned = FALSE
-              AND u.username ILIKE %s
-            ORDER BY posts_count DESC, u.username ASC
+            WHERE {where_sql}
+            ORDER BY profile_likes_count DESC, followers_count DESC, posts_count DESC, u.username ASC
             LIMIT %s
             """,
-            (like, limit),
+            params,
         )
         users = cur.fetchall()
     return {"users": users}

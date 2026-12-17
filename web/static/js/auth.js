@@ -270,25 +270,43 @@
     const headerInner = document.querySelector("header > div");
     if (headerInner) {
       headerInner.classList.remove("max-w-6xl", "md:grid", "md:grid-cols-[1fr_auto_1fr]");
-      headerInner.classList.add("max-w-7xl", "flex", "items-center", "justify-between");
+      headerInner.classList.add("max-w-7xl", "flex", "items-center", "justify-between", "gap-4");
     }
 
-    const navRig = document.getElementById("nav-rig");
+    const brandLink = document.querySelector("header > div > a");
+    if (brandLink) {
+      brandLink.classList.add("shrink-0", "whitespace-nowrap");
+    }
+
+    const navEl = document.querySelector("header nav");
+    if (navEl) {
+      navEl.classList.remove("gap-8");
+      navEl.classList.add("gap-6", "whitespace-nowrap", "shrink-0");
+      navEl.querySelectorAll("a").forEach((a) => a.classList.add("whitespace-nowrap"));
+    }
+
+    const navRig = document.getElementById("nav-rig") || document.getElementById("my-rig-text");
     if (navRig) {
       navRig.style.whiteSpace = "nowrap";
       navRig.style.maxWidth = "190px";
       navRig.style.overflow = "hidden";
       navRig.style.textOverflow = "ellipsis";
+      navRig.style.display = "inline-block";
       if (navRig.parentElement) {
         navRig.parentElement.style.flexShrink = "0";
+        navRig.parentElement.style.whiteSpace = "nowrap";
       }
+    }
+
+    const rightContainer =
+      document.querySelector("header .justify-self-end") ||
+      document.querySelector("header > div > div:last-child");
+    if (rightContainer) {
+      rightContainer.classList.add("shrink-0", "whitespace-nowrap");
     }
 
     let slot = document.getElementById("nav-auth-slot");
     if (!slot) {
-      const rightContainer =
-        document.querySelector("header .justify-self-end") ||
-        document.querySelector("header > div > div:last-child");
       if (!rightContainer) return;
       slot = document.createElement("div");
       slot.id = "nav-auth-slot";
