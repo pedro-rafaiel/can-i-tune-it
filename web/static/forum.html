@@ -53,7 +53,7 @@
         <a href="/" class="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
           <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105">
             <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
-              <line x1="6.5" y1="4.5" x2='6.5' y2='19.5' stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               <rect x="4" y="12.5" width="5" height="3" rx="0.8" fill="currentColor"/>
               <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
@@ -142,7 +142,7 @@
       <section id="filter-bar" class="p-3 rounded-xl bg-surface-container border border-outline-variant flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
         <div class="relative flex items-center flex-1">
           <span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
-          <input id="forum-search" type="search" placeholder="Buscar por jogo, peça, loja ou tópico..."
+          <input id="forum-search" type="search" placeholder="Buscar por jogo, peça, loja, nick ou tópico..."
             class="w-full h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-9 pr-3 text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
         </div>
 
@@ -186,6 +186,19 @@
 
         <!-- Sidebar -->
         <aside class="w-full min-w-0 flex flex-col gap-4 lg:sticky lg:top-20">
+          <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-[18px] text-on-electric-blue-muted">person_search</span>
+              <h2 class="text-sm font-semibold text-on-surface">Buscar Pessoas</h2>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-3 pointer-events-none">search</span>
+              <input id="people-search-input" type="search" autocomplete="off" placeholder="Digite o nick de alguém..."
+                class="w-full h-9 rounded-lg bg-surface-container-low border border-outline-variant pl-8 pr-3 text-xs text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+            </div>
+            <div id="people-search-results" class="hidden flex-col gap-1.5 max-h-64 overflow-y-auto"></div>
+          </section>
+
           <section class="bg-surface-container border border-outline-variant rounded-xl p-5 flex flex-col gap-3">
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-[18px] text-success">local_offer</span>
@@ -243,7 +256,8 @@
           </section>
         </aside>
       </div>
-
+    </main>
+  </div>
 
   <!-- Modal de Denúncia -->
   <div id="report-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -283,7 +297,7 @@
   </div>
 
   <script src="/static/js/rig.js?v=2"></script>
-  <script src="/static/js/auth.js?v=1"></script>
+  <script src="/static/js/auth.js?v=2"></script>
   <script>
     const initParams = new URLSearchParams(window.location.search);
     const initType = initParams.get("type");
@@ -811,6 +825,55 @@
     });
 
     document.getElementById("clear-gpu-pill").addEventListener("click", () => { state.gpu = ""; loadPosts(); });
+
+    // Busca de Pessoas na sidebar
+    let peopleTimer = null;
+    document.getElementById("people-search-input")?.addEventListener("input", (e) => {
+      const q = e.target.value.trim();
+      const box = document.getElementById("people-search-results");
+      clearTimeout(peopleTimer);
+
+      if (q.length < 2) {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+        box.innerHTML = "";
+        return;
+      }
+
+      box.classList.remove("hidden");
+      box.classList.add("flex");
+      box.innerHTML = `<div class="py-2 text-xs text-on-surface-variant text-center">Buscando...</div>`;
+
+      peopleTimer = setTimeout(async () => {
+        try {
+          const r = await fetch(`/api/forum/users/search?q=${encodeURIComponent(q)}`);
+          if (!r.ok) throw new Error();
+          const { users } = await r.json();
+          if (!users || !users.length) {
+            box.innerHTML = `<div class="py-2 text-xs text-on-surface-variant text-center">Ninguém encontrado com "${escapeHtml(q)}".</div>`;
+            return;
+          }
+          box.innerHTML = users.map(u => {
+            const av = u.avatar_url
+              ? `<img src="${escapeHtml(u.avatar_url)}" alt="" referrerpolicy="no-referrer" class="w-8 h-8 rounded-full object-cover border border-electric-blue/40 shrink-0">`
+              : `<span class="w-8 h-8 rounded-full bg-electric-blue-muted border border-electric-blue/40 inline-flex items-center justify-center font-mono text-xs text-on-electric-blue-muted shrink-0">${initials(u.username)}</span>`;
+            return `
+              <a href="/profile?id=${u.id}" class="p-2 rounded-lg bg-surface-container-low border border-outline-variant hover:border-electric-blue flex items-center gap-2.5 transition-colors">
+                ${av}
+                <div class="min-w-0 flex-1">
+                  <div class="text-xs font-semibold text-on-surface truncate">${escapeHtml(u.username)}</div>
+                  <div class="font-mono text-[10px] text-on-surface-variant truncate">
+                    ${u.gpu_name ? escapeHtml(u.gpu_name) : `${u.posts_count} tópico(s)`}
+                  </div>
+                </div>
+              </a>
+            `;
+          }).join("");
+        } catch {
+          box.innerHTML = `<div class="py-2 text-xs text-error text-center">Erro ao buscar pessoas.</div>`;
+        }
+      }, 260);
+    });
 
     // Modal de Denúncia
     const closeReport = () => document.getElementById("report-modal").classList.add("hidden");

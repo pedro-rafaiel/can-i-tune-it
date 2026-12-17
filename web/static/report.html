@@ -49,10 +49,10 @@
   <div class="min-h-screen flex flex-col">
 
     <!-- Navbar -->
-    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/85 backdrop-blur-md">
-      <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
-        <a href="/" class="inline-flex items-center gap-2.5 justify-self-start group">
-          <span class="w-8 h-8 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105" style="box-shadow: 0 0 18px -2px rgb(var(--electric-blue) / 0.45);">
+    <header class="sticky top-0 z-30 w-full border-b border-outline-variant bg-surface/90 backdrop-blur-md">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 flex-nowrap">
+        <a href="/" class="inline-flex items-center gap-2.5 shrink-0 whitespace-nowrap group">
+          <span class="w-8 h-8 shrink-0 rounded-lg bg-electric-blue-muted border border-electric-blue/35 inline-flex items-center justify-center text-electric-blue transition-transform duration-150 group-hover:scale-105" style="box-shadow: 0 0 18px -2px rgb(var(--electric-blue) / 0.45);">
             <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <path d="M2 13H6.5L8.5 9.5L11.5 15.5L14.5 10.5L17 13H22" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
               <line x1="6.5" y1="4.5" x2="6.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -63,21 +63,21 @@
               <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
             </svg>
           </span>
-          <span class="brand-glow text-base font-semibold tracking-tight text-on-surface">Can I Tune It?</span>
+          <span class="brand-glow text-base font-semibold tracking-tight text-on-surface whitespace-nowrap">Can I Tune It?</span>
         </a>
 
-        <nav class="hidden md:flex items-center gap-8 justify-self-center text-sm font-medium">
-          <a href="/games" data-i18n="nav.catalog" class="text-on-surface-variant hover:text-on-surface transition-colors">Catálogo de Jogos</a>
-          <a href="/" data-i18n="nav.setup" class="text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
-          <a href="/report" data-i18n="nav.report" class="text-on-surface transition-colors">Relatório</a>
-          <a href="/forum" class="text-on-surface-variant hover:text-on-surface transition-colors">Fórum</a>
-          <a href="/about" data-i18n="nav.about" class="text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
+        <nav class="hidden lg:flex items-center gap-4 xl:gap-6 shrink-0 text-[13px] xl:text-sm font-medium">
+          <a href="/games" data-i18n="nav.catalog" class="whitespace-nowrap text-on-surface transition-colors">Catálogo de Jogos</a>
+          <a href="/" data-i18n="nav.setup" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Configurar PC</a>
+          <a href="/report" data-i18n="nav.report" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Relatório</a>
+          <a href="/forum" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Fórum</a>
+          <a href="/about" data-i18n="nav.about" class="whitespace-nowrap text-on-surface-variant hover:text-on-surface transition-colors">Sobre nós</a>
         </nav>
 
-        <div class="justify-self-end flex items-center gap-2">
-          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant">
-            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline"></span>
-            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums">Meu PC: Não definido</span>
+        <div class="flex items-center gap-2 shrink-0 [&>*]:shrink-0">
+          <div class="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container border border-outline-variant min-w-0 max-w-[270px] 2xl:max-w-[340px]">
+            <span id="nav-dot" class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+            <span id="nav-rig" class="font-mono text-xs text-on-surface-variant tabular-nums whitespace-nowrap truncate">Meu PC: Não definido</span>
           </div>
         </div>
       </div>

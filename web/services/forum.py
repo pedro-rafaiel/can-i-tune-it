@@ -473,9 +473,10 @@ def list_posts(
             like = f"%{q.strip()}%"
             clauses.append(
                 "(fp.title ILIKE %s OR fp.body ILIKE %s OR COALESCE(gm.title, '') ILIKE %s "
-                "OR COALESCE(g.chipset, '') ILIKE %s OR COALESCE(fp.promo_store, '') ILIKE %s)"
+                "OR COALESCE(g.chipset, '') ILIKE %s OR COALESCE(fp.promo_store, '') ILIKE %s "
+                "OR u.username ILIKE %s)"
             )
-            params.extend([like, like, like, like, like])
+            params.extend([like, like, like, like, like, like])
 
         if gpu.strip() and gpu.strip().lower() != "all":
             clauses.append("COALESCE(g.chipset, '') ILIKE %s")
@@ -985,7 +986,6 @@ def report_post(post_id: int, payload: ReportPostRequest, request: Request):
     return {"ok": True, "open_reports": open_count}
 
 
-
 @router.patch("/posts/{post_id}/moderate")
 def moderate_post(post_id: int, payload: ModeratePostRequest, request: Request):
     with get_conn() as conn:
@@ -1164,3 +1164,34 @@ def get_game_community_reports(
         )
 
     return {"reports": rows}
+
+
+@router.get("/users/search")
+def search_users(
+    q: str = Query(..., min_length=2, max_length=60),
+    limit: int = Query(10, ge=1, le=20),
+):
+    like = f"%{q.strip()}%"
+    with get_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT
+                u.id,
+                u.username,
+                u.avatar_url,
+                u.bio,
+                g.chipset AS gpu_name,
+                (SELECT COUNT(*) FROM forum_posts fp WHERE fp.user_id = u.id AND fp.is_hidden = FALSE)::int AS posts_count
+            FROM users u
+            LEFT JOIN user_rigs ur ON ur.user_id = u.id
+            LEFT JOIN gpus g ON g.id = ur.gpu_id
+            WHERE u.provider <> 'bot'
+              AND u.is_banned = FALSE
+              AND u.username ILIKE %s
+            ORDER BY posts_count DESC, u.username ASC
+            LIMIT %s
+            """,
+            (like, limit),
+        )
+        users = cur.fetchall()
+    return {"users": users}

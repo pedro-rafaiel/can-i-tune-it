@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 import urllib.parse
@@ -20,6 +21,7 @@ SESSION_COOKIE = "citi_session"
 STATE_COOKIE = "citi_oauth_state"
 SESSION_MAX_AGE = 60 * 60 * 24 * 30  # 30 dias
 HTTP_HEADERS = {"User-Agent": "CanITuneIt/1.0 (https://canituneit.com.br)"}
+
 
 def _load_dotenv_if_present():
     env_path = Path(__file__).resolve().parents[2] / ".env"
@@ -103,22 +105,59 @@ def _http_get_json(url: str, bearer_token: str) -> dict:
         raise HTTPException(status_code=502, detail=f"Falha ao consultar perfil OAuth: {exc}")
 
 
+def _make_unique_username(cur, base_name: str) -> str:
+    clean = re.sub(r"[^A-Za-z0-9_.\-]", "", (base_name or "gamer").replace(" ", "_"))[:20]
+    if len(clean) < 3:
+        clean = "gamer"
+    candidate = clean
+    suffix = 1
+    while True:
+        cur.execute("SELECT 1 FROM users WHERE LOWER(username) = LOWER(%s) LIMIT 1", (candidate,))
+        if not cur.fetchone():
+            return candidate
+        suffix += 1
+        candidate = f"{clean[:18]}_{suffix}"
+
+
 def _upsert_user(provider: str, provider_id: str, username: str, avatar_url: str | None) -> dict:
-    clean_name = (username or "gamer").strip()[:80]
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
-                INSERT INTO users (provider, provider_id, username, avatar_url)
-                VALUES (%s, %s, %s, %s)
-                ON CONFLICT (provider, provider_id) DO UPDATE SET
-                    username = EXCLUDED.username,
-                    avatar_url = COALESCE(EXCLUDED.avatar_url, users.avatar_url)
-                RETURNING id, provider, username, avatar_url, setup_photo_url, bio, created_at
+                SELECT id, provider, username, avatar_url, setup_photo_url, bio, needs_nick_setup, created_at
+                FROM users
+                WHERE provider = %s AND provider_id = %s
+                LIMIT 1
                 """,
-                (provider, str(provider_id), clean_name, avatar_url),
+                (provider, str(provider_id)),
             )
-            user = cur.fetchone()
+            existing = cur.fetchone()
+            if existing:
+                has_custom_avatar = bool(
+                    existing.get("avatar_url") and str(existing["avatar_url"]).startswith("/static/uploads/")
+                )
+                next_avatar = existing["avatar_url"] if has_custom_avatar else (avatar_url or existing["avatar_url"])
+                cur.execute(
+                    """
+                    UPDATE users
+                    SET avatar_url = %s
+                    WHERE id = %s
+                    RETURNING id, provider, username, avatar_url, setup_photo_url, bio, needs_nick_setup, created_at
+                    """,
+                    (next_avatar, existing["id"]),
+                )
+                user = cur.fetchone()
+            else:
+                temp_name = _make_unique_username(cur, username)
+                cur.execute(
+                    """
+                    INSERT INTO users (provider, provider_id, username, avatar_url, needs_nick_setup)
+                    VALUES (%s, %s, %s, %s, TRUE)
+                    RETURNING id, provider, username, avatar_url, setup_photo_url, bio, needs_nick_setup, created_at
+                    """,
+                    (provider, str(provider_id), temp_name, avatar_url),
+                )
+                user = cur.fetchone()
         conn.commit()
     return user
 
@@ -131,7 +170,7 @@ def get_current_user(request: Request) -> dict | None:
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            SELECT id, provider, username, avatar_url, setup_photo_url, bio, created_at
+            SELECT id, provider, username, avatar_url, setup_photo_url, bio, needs_nick_setup, created_at
             FROM users
             WHERE id = %s
             LIMIT 1
@@ -206,6 +245,7 @@ def auth_me(request: Request):
             "avatar_url": user["avatar_url"],
             "setup_photo_url": user["setup_photo_url"],
             "bio": user["bio"],
+            "needs_nick_setup": bool(user.get("needs_nick_setup")),
             "created_at": user["created_at"].isoformat() if user.get("created_at") else None,
         },
         "providers": providers,

@@ -2,6 +2,7 @@
   let authState = { authenticated: false, user: null, providers: { discord: true, google: true } };
   let readyResolvers = [];
   let initialized = false;
+  let onboardingAvatarBase64 = null;
 
   function escapeHtml(str) {
     return String(str || "")
@@ -110,6 +111,156 @@
     document.getElementById("citi-auth-modal")?.classList.add("hidden");
   }
 
+  function ensureOnboardingModal() {
+    if (document.getElementById("citi-nick-modal")) return;
+
+    const modal = document.createElement("div");
+    modal.id = "citi-nick-modal";
+    modal.className = "hidden fixed inset-0 z-[60] flex items-center justify-center p-4";
+    modal.innerHTML = `
+      <div class="fixed inset-0 bg-surface/85 backdrop-blur-md"></div>
+      <form id="citi-nick-form" role="dialog" aria-modal="true" aria-labelledby="citi-nick-title"
+        class="relative z-10 w-full max-w-[420px] rounded-2xl bg-surface-container border border-outline-variant p-6 shadow-2xl flex flex-col gap-4">
+        <header class="flex flex-col items-center text-center gap-1.5">
+          <div class="relative">
+            <img id="citi-onb-avatar-img" src="" alt="" referrerpolicy="no-referrer"
+              class="hidden w-16 h-16 rounded-full object-cover border-2 border-electric-blue">
+            <span id="citi-onb-avatar-init"
+              class="w-16 h-16 rounded-full bg-electric-blue-muted border-2 border-electric-blue inline-flex items-center justify-center font-mono text-lg text-on-electric-blue-muted">U</span>
+            <label for="citi-onb-avatar-file" title="Alterar foto de perfil"
+              class="cursor-pointer absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-electric-blue text-on-electric-blue border-2 border-surface-container inline-flex items-center justify-center hover:bg-electric-blue-hover transition-colors">
+              <span class="material-symbols-outlined text-[15px]">photo_camera</span>
+            </label>
+            <input id="citi-onb-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+          </div>
+          <h2 id="citi-nick-title" class="text-lg font-semibold text-on-surface mt-1">Escolha seu nick único</h2>
+          <p class="text-xs text-on-surface-variant leading-relaxed">
+            Esse será seu nome no fórum e no seu perfil. Você pode trocar depois quando quiser.
+          </p>
+        </header>
+
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-on-surface-variant">Seu nick *</span>
+          <input id="citi-onb-nick" type="text" required minlength="3" maxlength="24" autocomplete="off"
+            placeholder="Ex: MagusAkame, pedro_dev..."
+            class="h-10 rounded-lg bg-surface-container-low border border-outline-variant px-3 font-mono text-sm text-on-surface placeholder:text-outline focus:border-electric-blue focus:ring-1 focus:ring-electric-blue">
+          <span class="text-[11px] text-on-surface-variant">3 a 24 caracteres · letras, números, _, . ou - (sem espaços)</span>
+        </label>
+
+        <div id="citi-onb-error" class="hidden px-3 py-2 rounded-lg bg-error/10 border border-error/35 text-xs text-error"></div>
+
+        <button id="citi-onb-submit" type="submit"
+          class="w-full h-10 rounded-lg bg-electric-blue text-on-electric-blue text-sm font-semibold hover:bg-electric-blue-hover transition-colors">
+          Salvar e Continuar
+        </button>
+
+        <button id="citi-onb-logout" type="button" class="text-xs text-on-surface-variant hover:text-error transition-colors">
+          Sair da conta
+        </button>
+      </form>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector("#citi-onb-logout").addEventListener("click", logout);
+
+    modal.querySelector("#citi-onb-avatar-file").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        onboardingAvatarBase64 = reader.result;
+        const img = document.getElementById("citi-onb-avatar-img");
+        const initEl = document.getElementById("citi-onb-avatar-init");
+        img.src = onboardingAvatarBase64;
+        img.classList.remove("hidden");
+        initEl.classList.add("hidden");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    modal.querySelector("#citi-nick-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nickInput = document.getElementById("citi-onb-nick");
+      const errBox = document.getElementById("citi-onb-error");
+      const btn = document.getElementById("citi-onb-submit");
+      const username = nickInput.value.trim();
+
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Salvando...";
+
+      try {
+        if (onboardingAvatarBase64) {
+          const avRes = await fetch("/api/profile/avatar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ image_data: onboardingAvatarBase64 }),
+          });
+          if (!avRes.ok) {
+            const avErr = await avRes.json().catch(() => ({}));
+            throw new Error(avErr.detail || "Erro ao enviar foto de perfil.");
+          }
+        }
+
+        const res = await fetch("/api/profile/username", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || "Não foi possível salvar o nick.");
+
+        onboardingAvatarBase64 = null;
+        await refreshUser();
+        modal.classList.add("hidden");
+        if (window.location.pathname === "/profile") window.location.reload();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Salvar e Continuar";
+      }
+    });
+  }
+
+  function openOnboardingModal() {
+    ensureOnboardingModal();
+    const u = authState.user;
+    if (!u) return;
+
+    const img = document.getElementById("citi-onb-avatar-img");
+    const initEl = document.getElementById("citi-onb-avatar-init");
+    if (u.avatar_url) {
+      img.src = u.avatar_url;
+      img.classList.remove("hidden");
+      initEl.classList.add("hidden");
+    } else {
+      initEl.textContent = initials(u.username);
+      initEl.classList.remove("hidden");
+      img.classList.add("hidden");
+    }
+
+    const nickInput = document.getElementById("citi-onb-nick");
+    nickInput.value = u.username || "";
+    document.getElementById("citi-onb-error").classList.add("hidden");
+    document.getElementById("citi-nick-modal").classList.remove("hidden");
+    setTimeout(() => {
+      nickInput.focus();
+      nickInput.select();
+    }, 50);
+  }
+
+  async function refreshUser() {
+    try {
+      const res = await fetch("/api/auth/me");
+      if (res.ok) authState = await res.json();
+    } catch {}
+    renderNavbarSlot();
+    window.dispatchEvent(new CustomEvent("citi:userupdated", { detail: authState }));
+    return authState;
+  }
+
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     window.location.reload();
@@ -133,10 +284,11 @@
       }
     }
 
-
     let slot = document.getElementById("nav-auth-slot");
     if (!slot) {
-      const rightContainer = document.querySelector("header .justify-self-end");
+      const rightContainer =
+        document.querySelector("header .justify-self-end") ||
+        document.querySelector("header > div > div:last-child");
       if (!rightContainer) return;
       slot = document.createElement("div");
       slot.id = "nav-auth-slot";
@@ -196,7 +348,6 @@
     document.addEventListener("click", () => menu.classList.add("hidden"));
   }
 
-
   async function init() {
     try {
       const res = await fetch("/api/auth/me");
@@ -204,6 +355,9 @@
     } catch {}
     initialized = true;
     renderNavbarSlot();
+    if (authState.authenticated && authState.user?.needs_nick_setup) {
+      openOnboardingModal();
+    }
     readyResolvers.forEach((fn) => fn(authState));
     readyResolvers = [];
     window.dispatchEvent(new CustomEvent("citi:authready", { detail: authState }));
@@ -213,6 +367,7 @@
     getState: () => authState,
     getUser: () => authState.user,
     ready: () => (initialized ? Promise.resolve(authState) : new Promise((r) => readyResolvers.push(r))),
+    refreshUser,
     openModal,
     closeModal,
     logout,
@@ -257,7 +412,8 @@
     if (document.getElementById("citi-notif-wrap")) return;
     const container =
       document.querySelector("header .justify-self-end") ||
-      document.getElementById("nav-rig")?.closest("div")?.parentElement;
+      document.getElementById("nav-rig")?.closest("div")?.parentElement ||
+      document.querySelector("header > div > div:last-child");
     if (!container) return;
 
     const wrap = document.createElement("div");

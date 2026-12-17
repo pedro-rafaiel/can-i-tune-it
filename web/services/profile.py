@@ -5,6 +5,7 @@ import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
+from psycopg2 import errors as pg_errors
 from psycopg2.extras import Json
 from pydantic import BaseModel, Field
 
@@ -18,12 +19,14 @@ STATIC_ROOT = Path(__file__).resolve().parents[1] / "static"
 UPLOADS_DIR = STATIC_ROOT / "uploads" / "setups"
 SPECS_UPLOADS_DIR = STATIC_ROOT / "uploads" / "specs"
 GAMES_UPLOADS_DIR = STATIC_ROOT / "uploads" / "profile_games"
+AVATARS_UPLOADS_DIR = STATIC_ROOT / "uploads" / "avatars"
 
-for _d in (UPLOADS_DIR, SPECS_UPLOADS_DIR, GAMES_UPLOADS_DIR):
+for _d in (UPLOADS_DIR, SPECS_UPLOADS_DIR, GAMES_UPLOADS_DIR, AVATARS_UPLOADS_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
 DATA_URL_RE = re.compile(r"^data:image/(jpeg|jpg|png|webp);base64,([A-Za-z0-9+/=\s]+)$", re.IGNORECASE)
 HEX_COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_.\-]{3,24}$")
 
 DEFAULT_THEME = {
     "bg": "#0e0e11",
@@ -48,6 +51,14 @@ class SaveRigRequest(BaseModel):
 
 
 class UploadSetupPhotoRequest(BaseModel):
+    image_data: str = Field(..., min_length=50)
+
+
+class UpdateUsernameRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=24)
+
+
+class UploadAvatarRequest(BaseModel):
     image_data: str = Field(..., min_length=50)
 
 
@@ -262,6 +273,64 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
 def get_my_profile(request: Request):
     user = require_user(request)
     return _build_profile_payload(user["id"], user["id"])
+
+
+@router.put("/username")
+def update_username(payload: UpdateUsernameRequest, request: Request):
+    user = require_user(request)
+    new_name = payload.username.strip()
+
+    if not USERNAME_RE.match(new_name):
+        raise HTTPException(
+            status_code=400,
+            detail="O nick deve ter entre 3 e 24 caracteres (apenas letras, números, _, . ou - sem espaços).",
+        )
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id FROM users WHERE LOWER(username) = LOWER(%s) AND id <> %s LIMIT 1",
+                (new_name, user["id"]),
+            )
+            if cur.fetchone():
+                raise HTTPException(status_code=409, detail="Esse nick já está em uso. Escolha outro.")
+
+            try:
+                cur.execute(
+                    """
+                    UPDATE users
+                    SET username = %s, needs_nick_setup = FALSE
+                    WHERE id = %s
+                    RETURNING id, username, needs_nick_setup
+                    """,
+                    (new_name, user["id"]),
+                )
+                row = cur.fetchone()
+            except pg_errors.UniqueViolation:
+                conn.rollback()
+                raise HTTPException(status_code=409, detail="Esse nick já está em uso. Escolha outro.")
+        conn.commit()
+
+    return {"ok": True, "username": row["username"], "needs_nick_setup": row["needs_nick_setup"]}
+
+
+@router.post("/avatar")
+def upload_avatar(payload: UploadAvatarRequest, request: Request):
+    user = require_user(request)
+    new_url = _save_base64_image(payload.image_data, AVATARS_UPLOADS_DIR, "avatars", f"av_{user['id']}", max_mb=3)
+    new_url = f"{new_url}?v={int(time.time())}"
+
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT avatar_url FROM users WHERE id = %s", (user["id"],))
+            old = cur.fetchone()
+            cur.execute("UPDATE users SET avatar_url = %s WHERE id = %s", (new_url, user["id"]))
+        conn.commit()
+
+    if old and old.get("avatar_url"):
+        _delete_local_upload(old["avatar_url"])
+
+    return {"ok": True, "avatar_url": new_url}
 
 
 @router.put("/theme")
