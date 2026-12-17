@@ -266,6 +266,67 @@
     window.location.reload();
   }
 
+  function ensureLanguageToggle(container) {
+    if (document.getElementById("citi-lang-toggle") || !window.CitiI18n) return;
+    const current = (window.CitiI18n.getLang?.() || document.documentElement.lang || "pt")
+      .toLowerCase()
+      .startsWith("en")
+      ? "en"
+      : "pt";
+    const wrap = document.createElement("div");
+    wrap.id = "citi-lang-toggle";
+    wrap.className =
+      "inline-flex items-center rounded-full bg-surface-container border border-outline-variant p-0.5 text-[11px] font-mono shrink-0";
+    wrap.innerHTML = `
+      <button type="button" data-lang="pt" class="px-2 h-6 rounded-full transition-colors ${
+        current === "pt"
+          ? "bg-electric-blue text-on-electric-blue font-semibold"
+          : "text-on-surface-variant hover:text-on-surface"
+      }">PT</button>
+      <button type="button" data-lang="en" class="px-2 h-6 rounded-full transition-colors ${
+        current === "en"
+          ? "bg-electric-blue text-on-electric-blue font-semibold"
+          : "text-on-surface-variant hover:text-on-surface"
+      }">EN</button>
+    `;
+    wrap.querySelectorAll("button[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lang = btn.dataset.lang;
+        window.CitiI18n.setLang?.(lang);
+        wrap.querySelectorAll("button[data-lang]").forEach((b) => {
+          const active = b.dataset.lang === lang;
+          b.className = `px-2 h-6 rounded-full transition-colors ${
+            active
+              ? "bg-electric-blue text-on-electric-blue font-semibold"
+              : "text-on-surface-variant hover:text-on-surface"
+          }`;
+        });
+      });
+    });
+    container.appendChild(wrap);
+  }
+
+  function ensureThemeButton(container) {
+    if (document.getElementById("citi-theme-btn") || !window.CitiTheme) return;
+    const btn = document.createElement("button");
+    btn.id = "citi-theme-btn";
+    btn.type = "button";
+    btn.title = "Alternar tema";
+    btn.setAttribute("aria-label", "Alternar tema");
+    btn.className =
+      "inline-flex items-center gap-1.5 px-2.5 h-8 rounded-full bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface hover:border-electric-blue transition-colors shrink-0";
+    btn.innerHTML = `
+      <span class="w-2.5 h-2.5 rounded-full bg-electric-blue shrink-0"></span>
+      <span class="material-symbols-outlined text-[16px]">palette</span>
+    `;
+    btn.addEventListener("click", () => {
+      if (typeof window.CitiTheme.cycle === "function") window.CitiTheme.cycle();
+      else if (typeof window.CitiTheme.toggle === "function") window.CitiTheme.toggle();
+      else if (typeof window.CitiTheme.openModal === "function") window.CitiTheme.openModal();
+    });
+    container.appendChild(btn);
+  }
+
   function renderNavbarSlot() {
     const headerInner = document.querySelector("header > div");
     if (headerInner) {
@@ -285,6 +346,22 @@
       navEl.querySelectorAll("a").forEach((a) => a.classList.add("whitespace-nowrap"));
     }
 
+    const rightContainer =
+      document.querySelector("header .justify-self-end") ||
+      document.querySelector("header > div > div:last-child");
+    if (!rightContainer) return;
+    rightContainer.classList.add("flex", "items-center", "gap-2", "shrink-0", "whitespace-nowrap");
+
+    ensureLanguageToggle(rightContainer);
+    ensureThemeButton(rightContainer);
+
+    const rigPill =
+      document.getElementById("nav-rig")?.closest("div") ||
+      document.getElementById("my-rig-text")?.closest("div");
+    if (rigPill && rigPill.parentElement !== rightContainer) {
+      rightContainer.appendChild(rigPill);
+    }
+
     const navRig = document.getElementById("nav-rig") || document.getElementById("my-rig-text");
     if (navRig) {
       navRig.style.whiteSpace = "nowrap";
@@ -298,19 +375,18 @@
       }
     }
 
-    const rightContainer =
-      document.querySelector("header .justify-self-end") ||
-      document.querySelector("header > div > div:last-child");
-    if (rightContainer) {
-      rightContainer.classList.add("shrink-0", "whitespace-nowrap");
+    const bellWrap = document.getElementById("citi-notif-wrap");
+    if (bellWrap && bellWrap.parentElement !== rightContainer) {
+      rightContainer.appendChild(bellWrap);
     }
 
     let slot = document.getElementById("nav-auth-slot");
     if (!slot) {
-      if (!rightContainer) return;
       slot = document.createElement("div");
       slot.id = "nav-auth-slot";
       slot.className = "relative flex items-center shrink-0";
+    }
+    if (slot.parentElement !== rightContainer) {
       rightContainer.appendChild(slot);
     }
 
@@ -423,6 +499,9 @@
   function iconForKind(kind) {
     if (kind === "promo_game") return { name: "sports_esports", cls: "text-success" };
     if (kind === "promo_hardware") return { name: "local_offer", cls: "text-success" };
+    if (kind === "friend") return { name: "group", cls: "text-success" };
+    if (kind === "follow") return { name: "person_add", cls: "text-on-electric-blue-muted" };
+    if (kind === "profile_like" || kind === "spec_like") return { name: "favorite", cls: "text-error" };
     return { name: "chat_bubble", cls: "text-on-electric-blue-muted" };
   }
 
@@ -457,10 +536,12 @@
       </div>
     `;
 
-    // Insere antes do botão de perfil (último item) se existir, senão no final
-    const authSlot = container.lastElementChild;
-    if (authSlot) container.insertBefore(wrap, authSlot);
-    else container.appendChild(wrap);
+    const authSlot = document.getElementById("nav-auth-slot") || container.lastElementChild;
+    if (authSlot && authSlot.parentElement === container) {
+      container.insertBefore(wrap, authSlot);
+    } else {
+      container.appendChild(wrap);
+    }
 
     const btn = document.getElementById("citi-notif-btn");
     const panel = document.getElementById("citi-notif-panel");

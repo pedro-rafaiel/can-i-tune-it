@@ -148,6 +148,37 @@ def _sanitize_optional_url(url: str | None, monetize: bool = False) -> str | Non
     return u
 
 
+def _create_social_notification(
+    cur,
+    recipient_user_id: int,
+    kind: str,
+    title: str,
+    body: str,
+    link: str,
+):
+    if not recipient_user_id:
+        return
+    try:
+        cur.execute(
+            """
+            INSERT INTO notifications (user_id, kind, title, body, link, is_read)
+            VALUES (%s, %s, %s, %s, %s, FALSE)
+            """,
+            (recipient_user_id, kind, title[:160], body[:280], link[:240]),
+        )
+    except Exception:
+        try:
+            cur.execute(
+                """
+                INSERT INTO notifications (user_id, kind, title, body, link)
+                VALUES (%s, %s, %s, %s, %s)
+                """,
+                (recipient_user_id, kind, title[:160], body[:280], link[:240]),
+            )
+        except Exception:
+            pass
+
+
 def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
     vid = viewer_id or 0
     with get_conn() as conn, conn.cursor() as cur:
@@ -252,7 +283,6 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
         )
         posts = cur.fetchall()
 
-        # Contadores e estado social
         cur.execute(
             """
             SELECT
@@ -274,7 +304,6 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
         social = cur.fetchone()
         social["is_friend"] = bool(social["viewer_follows"] and social["follows_viewer"])
 
-        # Lista de Amigos (seguidores mútuos)
         cur.execute(
             """
             SELECT u.id, u.username, u.avatar_url, g.chipset AS gpu_name
@@ -291,7 +320,6 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
         )
         friends = cur.fetchall()
 
-        # Lista de Seguindo
         cur.execute(
             """
             SELECT u.id, u.username, u.avatar_url, g.chipset AS gpu_name
@@ -307,7 +335,6 @@ def _build_profile_payload(target_user_id: int, viewer_id: int | None) -> dict:
         )
         following = cur.fetchall()
 
-        # Lista de Perfis Curtidos por este usuário
         cur.execute(
             """
             SELECT u.id, u.username, u.avatar_url, g.chipset AS gpu_name
@@ -623,8 +650,12 @@ def toggle_setup_item_like(item_id: int, request: Request):
     user = require_user(request)
     with get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id FROM user_setup_items WHERE id = %s LIMIT 1", (item_id,))
-            if not cur.fetchone():
+            cur.execute(
+                "SELECT id, user_id, name, category FROM user_setup_items WHERE id = %s LIMIT 1",
+                (item_id,),
+            )
+            spec = cur.fetchone()
+            if not spec:
                 raise HTTPException(status_code=404, detail="Peça não encontrada.")
 
             cur.execute(
@@ -639,6 +670,15 @@ def toggle_setup_item_like(item_id: int, request: Request):
                     (user["id"], item_id),
                 )
                 liked = True
+                if int(spec["user_id"]) != int(user["id"]):
+                    _create_social_notification(
+                        cur=cur,
+                        recipient_user_id=int(spec["user_id"]),
+                        kind="spec_like",
+                        title=f"{user['username']} curtiu sua peça",
+                        body=f"{spec['category']}: {spec['name']}",
+                        link=f"/profile?id={spec['user_id']}",
+                    )
 
             cur.execute("SELECT COUNT(*)::int AS total FROM user_setup_item_likes WHERE setup_item_id = %s", (item_id,))
             total = cur.fetchone()["total"]
@@ -830,8 +870,9 @@ def toggle_follow(target_user_id: int, request: Request):
 
     with get_conn() as conn:
         with conn.cursor() as cur:
-            cur.execute("SELECT id FROM users WHERE id = %s LIMIT 1", (target_user_id,))
-            if not cur.fetchone():
+            cur.execute("SELECT id, username FROM users WHERE id = %s LIMIT 1", (target_user_id,))
+            target_user = cur.fetchone()
+            if not target_user:
                 raise HTTPException(status_code=404, detail="Usuário não encontrado.")
 
             cur.execute(
@@ -840,6 +881,7 @@ def toggle_follow(target_user_id: int, request: Request):
             )
             if cur.fetchone():
                 following = False
+                follows_back = False
             else:
                 cur.execute(
                     "INSERT INTO user_follows (follower_id, following_id) VALUES (%s, %s) ON CONFLICT DO NOTHING",
@@ -847,14 +889,41 @@ def toggle_follow(target_user_id: int, request: Request):
                 )
                 following = True
 
+                cur.execute(
+                    "SELECT EXISTS(SELECT 1 FROM user_follows WHERE follower_id = %s AND following_id = %s) AS back",
+                    (target_user_id, user["id"]),
+                )
+                follows_back = bool(cur.fetchone()["back"])
+
+                if follows_back:
+                    _create_social_notification(
+                        cur=cur,
+                        recipient_user_id=target_user_id,
+                        kind="friend",
+                        title=f"Você e {user['username']} agora são amigos!",
+                        body="Vocês se seguem mutuamente no Can I Tune It?.",
+                        link=f"/profile?id={user['id']}",
+                    )
+                    _create_social_notification(
+                        cur=cur,
+                        recipient_user_id=user["id"],
+                        kind="friend",
+                        title=f"Você e {target_user['username']} agora são amigos!",
+                        body="Vocês se seguem mutuamente no Can I Tune It?.",
+                        link=f"/profile?id={target_user_id}",
+                    )
+                else:
+                    _create_social_notification(
+                        cur=cur,
+                        recipient_user_id=target_user_id,
+                        kind="follow",
+                        title=f"{user['username']} começou a seguir você",
+                        body="Siga de volta para virarem amigos!",
+                        link=f"/profile?id={user['id']}",
+                    )
+
             cur.execute("SELECT COUNT(*)::int AS total FROM user_follows WHERE following_id = %s", (target_user_id,))
             followers_count = cur.fetchone()["total"]
-
-            cur.execute(
-                "SELECT EXISTS(SELECT 1 FROM user_follows WHERE follower_id = %s AND following_id = %s) AS back",
-                (target_user_id, user["id"]),
-            )
-            follows_back = bool(cur.fetchone()["back"])
         conn.commit()
 
     return {
@@ -888,6 +957,14 @@ def toggle_profile_like(target_user_id: int, request: Request):
                     (user["id"], target_user_id),
                 )
                 liked = True
+                _create_social_notification(
+                    cur=cur,
+                    recipient_user_id=target_user_id,
+                    kind="profile_like",
+                    title=f"{user['username']} curtiu seu perfil",
+                    body="Veja quem curtiu seu setup e perfil.",
+                    link=f"/profile?id={user['id']}",
+                )
 
             cur.execute(
                 "SELECT COUNT(*)::int AS total FROM user_profile_likes WHERE target_user_id = %s",
