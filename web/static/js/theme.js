@@ -96,6 +96,6 @@
     updateMenuState(getSavedTheme());
   }
 
-  window.ThemeStore = { apply: applyTheme, current: getSavedTheme, list: THEMES };
+  window.ThemeStore = { apply: applyTheme, current: getSavedTheme, list: THEMES, mount: mountSwitcher };
   document.addEventListener("DOMContentLoaded", mountSwitcher);
 })();
