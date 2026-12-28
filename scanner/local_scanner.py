@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import threading
 import tkinter as tk
@@ -6,7 +7,6 @@ from tkinter import ttk
 import urllib.parse
 import urllib.request
 import webbrowser
-import os
 
 API_BASE = os.getenv("CITI_API_BASE", "https://canituneit.com.br").rstrip("/")
 
@@ -19,6 +19,16 @@ VIRTUAL_GPU_KEYWORDS = (
     "citrix",
     "luminoncore",
     "indirect display",
+)
+
+OEM_PLACEHOLDERS = (
+    "to be filled",
+    "default string",
+    "not applicable",
+    "not specified",
+    "system product",
+    "unknown",
+    "none",
 )
 
 # Paleta alinhada ao frontend (Can I Tune It)
@@ -75,18 +85,55 @@ def get_cpu() -> dict:
     return json.loads(raw) if raw else {}
 
 
-def get_motherboard() -> dict:
+def _clean_mobo_manufacturer(raw: str) -> str:
+    s = (raw or "").strip()
+    low = s.lower()
+    if not s or any(p in low for p in OEM_PLACEHOLDERS):
+        return ""
+    if "asustek" in low or low.startswith("asus"):
+        return "ASUS"
+    if "micro-star" in low or "micro star" in low or low == "msi":
+        return "MSI"
+    if "gigabyte" in low:
+        return "Gigabyte"
+    if "asrock" in low:
+        return "ASRock"
+    if "biostar" in low:
+        return "Biostar"
+    if "colorful" in low:
+        return "Colorful"
+    if "maxsun" in low:
+        return "Maxsun"
+    if "evga" in low:
+        return "EVGA"
+    if "nzxt" in low:
+        return "NZXT"
+    return s
+
+
+def get_motherboard() -> str:
     raw = run_ps(
         "Get-CimInstance Win32_BaseBoard | "
         "Select-Object -First 1 Manufacturer, Product | ConvertTo-Json -Compress"
     )
-    return json.loads(raw) if raw else {}
+    if not raw:
+        return ""
+    data = json.loads(raw)
+    brand = _clean_mobo_manufacturer(data.get("Manufacturer", ""))
+    product = str(data.get("Product") or "").strip()
+    if any(p in product.lower() for p in OEM_PLACEHOLDERS):
+        product = ""
+    if not product:
+        return ""
+    if brand and product.lower().startswith(brand.lower()):
+        return product
+    return f"{brand} {product}".strip()
 
 
 def get_ram_info(is_laptop: bool) -> dict:
     raw = run_ps(
         "Get-CimInstance Win32_PhysicalMemory | "
-        "Select-Object Capacity, Speed, SMBIOSMemoryType, DeviceLocator, BankLabel | ConvertTo-Json -Compress"
+        "Select-Object Capacity, Speed, SMBIOSMemoryType, MemoryType, DeviceLocator, BankLabel | ConvertTo-Json -Compress"
     )
     if not raw:
         return {"sticks": 1, "stick_gb": 8, "ram_type": "DDR4", "is_dual_channel": False}
@@ -101,9 +148,15 @@ def get_ram_info(is_laptop: bool) -> dict:
     ]
     stick_gb = capacities_gb[0] if capacities_gb else 8
 
-    smbios_map = {24: "DDR3", 26: "DDR4", 34: "DDR5"}
-    raw_type = sticks[0].get("SMBIOSMemoryType", 26)
-    ram_type = smbios_map.get(raw_type, "DDR4")
+    smbios_map = {
+        24: "DDR3",
+        26: "DDR4",
+        30: "DDR4",  # LPDDR4
+        34: "DDR5",
+        35: "DDR5",  # LPDDR5
+    }
+    raw_type = sticks[0].get("SMBIOSMemoryType") or sticks[0].get("MemoryType") or 26
+    ram_type = smbios_map.get(int(raw_type), "DDR4")
 
     locators = {
         f"{s.get('BankLabel', '')}|{s.get('DeviceLocator', '')}"
@@ -152,7 +205,7 @@ def collect_hardware(on_progress) -> dict:
 
     on_progress("2/4 · Lendo processador (CPU) e placa-mãe...", 45)
     cpu = get_cpu()
-    mobo = get_motherboard()
+    mobo_name = get_motherboard()
 
     on_progress("3/4 · Verificando SSD e tipo de dispositivo...", 70)
     env = get_storage_and_chassis()
@@ -163,7 +216,7 @@ def collect_hardware(on_progress) -> dict:
     return {
         "gpu_candidates": gpu_names,
         "cpu_name": cpu.get("Name", ""),
-        "motherboard_name": f"{mobo.get('Manufacturer', '')} {mobo.get('Product', '')}".strip(),
+        "motherboard_name": "" if env["is_laptop"] else mobo_name,
         "ram_type": ram["ram_type"],
         "ram_sticks": ram["sticks"],
         "ram_stick_gb": ram["stick_gb"],
@@ -185,7 +238,6 @@ def resolve_on_server(payload: dict) -> dict:
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
         return json.loads(resp.read().decode("utf-8"))
-
 
 
 class ScannerApp:
@@ -413,6 +465,7 @@ class ScannerApp:
                 0,
                 ERROR,
             )
+
             def _finish_err():
                 self.btn_cancel.config(state="normal", text="Fechar")
                 self.btn_start.config(state="normal", text="Tentar Novamente")

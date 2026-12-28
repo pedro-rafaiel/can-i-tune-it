@@ -108,6 +108,38 @@ app.include_router(steam_router)
 app.include_router(notifications_router)
 app.include_router(hw_promo_router)
 
+MOBO_BRAND_ALIASES = {
+    "asustek": "asus",
+    "asus": "asus",
+    "micro": "msi",
+    "msi": "msi",
+    "gigabyte": "gigabyte",
+    "asrock": "asrock",
+    "biostar": "biostar",
+    "evga": "evga",
+    "nzxt": "nzxt",
+    "colorful": "colorful",
+    "maxsun": "maxsun",
+    "ecs": "ecs",
+    "supermicro": "supermicro",
+}
+
+MOBO_STOPWORDS = {
+    "asustek", "asus", "computer", "inc", "corp", "corporation", "co", "ltd",
+    "limited", "technology", "technologies", "micro", "star", "international",
+    "msi", "gigabyte", "asrock", "biostar", "lenovo", "dell", "hp", "acer",
+    "samsung", "apple", "electronics", "electronic", "group", "holding",
+    "holdings", "industrial", "system", "systems", "motherboard", "mainboard",
+    "baseboard", "desktop", "board", "rev", "ver", "version", "series",
+    "to", "be", "filled", "by", "oem", "default", "string", "not", "applicable",
+    "specified", "unknown", "none", "product", "name",
+}
+
+CHIPSET_RE = re.compile(
+    r"\b([abxhzq]\d{3}[a-z0-9]{0,2}|x99|x79|x299|trx\d0|wrx\d0)\b",
+    flags=re.IGNORECASE,
+)
+
 
 def normalize(text: str) -> str:
     s = text.lower()
@@ -187,34 +219,130 @@ def _match_cpu_by_name(cur, raw_name: str):
     return None
 
 
-def _match_motherboard_by_name(cur, raw_name: str):
-    tokens = [t for t in normalize(raw_name).split() if len(t) >= 2]
+def _match_motherboard_by_name(cur, raw_name: str, ram_type: str | None = None):
+    if not raw_name:
+        return None
+
+    low_raw = raw_name.lower()
+    if any(
+        junk in low_raw
+        for junk in ("to be filled", "default string", "not specified", "not applicable", "system product")
+    ):
+        return None
+
+    norm_raw = normalize(raw_name)
+    tokens = [t for t in norm_raw.split() if len(t) >= 2]
     if not tokens:
         return None
 
-    model_tokens = [
-        t for t in tokens
-        if t not in ("asustek", "computer", "inc", "msi", "gigabyte", "asrock", "biostar", "lenovo", "dell", "hp")
-    ]
-    search_tokens = model_tokens if model_tokens else tokens
+    detected_brand = None
+    for t in tokens:
+        if t in MOBO_BRAND_ALIASES:
+            detected_brand = MOBO_BRAND_ALIASES[t]
+            break
 
-    for size in range(min(len(search_tokens), 3), 0, -1):
-        where_clauses = " AND ".join(["name ILIKE %s"] * size)
-        params = [f"%{t}%" for t in search_tokens[:size]]
+    chipset_match = CHIPSET_RE.search(norm_raw)
+    chipset_token = chipset_match.group(1).lower() if chipset_match else None
+    chipset_base = (
+        chipset_token[:-1]
+        if (chipset_token and chipset_token.endswith("m") and len(chipset_token) == 5)
+        else chipset_token
+    )
+
+    model_tokens = [t for t in tokens if t not in MOBO_STOPWORDS and not re.fullmatch(r"v\d+", t)]
+
+    if not chipset_token and len(model_tokens) < 2:
+        return None
+
+    candidates = []
+    if chipset_token:
         cur.execute(
-            f"""
+            """
             SELECT id, name, socket, form_factor, max_memory_gb, memory_slots
             FROM motherboards
-            WHERE {where_clauses}
-            ORDER BY LENGTH(name) ASC
-            LIMIT 1
+            WHERE name ILIKE %s
+            LIMIT 80
             """,
-            params,
+            (f"%{chipset_token}%",),
         )
-        row = cur.fetchone()
-        if row:
-            return row
-    return None
+        candidates = cur.fetchall()
+
+        if not candidates and chipset_base and chipset_base != chipset_token:
+            cur.execute(
+                """
+                SELECT id, name, socket, form_factor, max_memory_gb, memory_slots
+                FROM motherboards
+                WHERE name ILIKE %s
+                LIMIT 80
+                """,
+                (f"%{chipset_base}%",),
+            )
+            candidates = cur.fetchall()
+    else:
+        cur.execute(
+            """
+            SELECT id, name, socket, form_factor, max_memory_gb, memory_slots
+            FROM motherboards
+            WHERE name ILIKE %s AND name ILIKE %s
+            LIMIT 50
+            """,
+            (f"%{model_tokens[0]}%", f"%{model_tokens[1]}%"),
+        )
+        candidates = cur.fetchall()
+
+    if not candidates:
+        return None
+
+    best_row = None
+    best_score = -1
+
+    for row in candidates:
+        cand_norm = normalize(row["name"])
+        cand_tokens = set(cand_norm.split())
+
+        cand_ram = infer_mobo_ram_type(row["name"], row["socket"])
+        if ram_type and cand_ram and ram_type.upper() != cand_ram.upper():
+            continue
+
+        score = 0
+
+        if detected_brand:
+            if detected_brand in cand_tokens:
+                score += 40
+            else:
+                score -= 15
+
+        if chipset_token:
+            if chipset_token in cand_tokens:
+                score += 50
+            elif chipset_base and any(t.startswith(chipset_base) for t in cand_tokens):
+                score += 30
+            else:
+                continue
+
+        matched_model = 0
+        for mt in model_tokens:
+            if mt == chipset_token:
+                continue
+            if mt in cand_tokens:
+                score += 18
+                matched_model += 1
+            elif len(mt) >= 4 and any(mt in ct or ct in mt for ct in cand_tokens if len(ct) >= 4):
+                score += 8
+                matched_model += 1
+
+        extra_tokens = len(cand_tokens - set(model_tokens) - ({detected_brand} if detected_brand else set()))
+        score -= extra_tokens * 2
+
+        if not chipset_token and matched_model < 2:
+            continue
+
+        if score > best_score:
+            best_score = score
+            best_row = row
+
+    min_score = 45 if chipset_token else 35
+    return best_row if (best_row and best_score >= min_score) else None
 
 
 @app.get("/")
@@ -456,7 +584,15 @@ def resolve_scanner_payload(payload: ScannerResolveRequest):
                     best_gpu = candidate
 
         cpu = _match_cpu_by_name(cur, payload.cpu_name) if payload.cpu_name else None
-        mobo = _match_motherboard_by_name(cur, payload.motherboard_name) if payload.motherboard_name else None
+        is_laptop = bool(
+            payload.is_laptop
+            or (best_gpu and best_gpu["is_laptop"])
+            or (cpu and cpu["is_laptop"])
+        )
+
+        mobo = None
+        if not is_laptop and payload.motherboard_name:
+            mobo = _match_motherboard_by_name(cur, payload.motherboard_name, ram_type=payload.ram_type)
 
     ram_type = payload.ram_type
     if mobo and not payload.ram_type:
@@ -478,7 +614,7 @@ def resolve_scanner_payload(payload: ScannerResolveRequest):
         "ram_stick_gb": payload.ram_stick_gb,
         "is_dual_channel": payload.is_dual_channel,
         "has_ssd": payload.has_ssd,
-        "is_laptop": bool(payload.is_laptop or (best_gpu and best_gpu["is_laptop"])),
+        "is_laptop": is_laptop,
         "raw_detected": {
             "gpu_candidates": payload.gpu_candidates,
             "cpu_name": payload.cpu_name,
