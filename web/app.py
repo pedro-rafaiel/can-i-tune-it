@@ -110,6 +110,21 @@ app.include_router(hw_promo_router)
 
 GPU_VARIANT_TOKENS = {"ti", "super", "xt", "xtx", "gre", "se", "le", "max", "pro"}
 
+AMD_IGPU_BY_CPU = [
+    (re.compile(r"\b(8700g|7840\w*|7940\w*|8840\w*|8845\w*|8945\w*|z1\s*extreme)\b", re.I), "Radeon 780M"),
+    (re.compile(r"\b(8600g|7640\w*|8640\w*|8645\w*)\b", re.I), "Radeon 760M"),
+    (re.compile(r"\b(8500g|7540\w*|7440\w*)\b", re.I), "Radeon 740M"),
+    (re.compile(r"\b(6800\w*|6900\w*|6980\w*|7735\w*)\b", re.I), "Radeon 680M"),
+    (re.compile(r"\b(6600\w*|7535\w*)\b", re.I), "Radeon 660M"),
+    (re.compile(r"\b(7320u|7520u|7220u)\b", re.I), "Radeon 610M"),
+    (re.compile(r"\b(5700g|5700ge|5700u|5800u|5800h\w*|5825u|5900h\w*|5980h\w*|4700g|4800u|4800h|4900h|7730u)\b", re.I), "Radeon Vega 8"),
+    (re.compile(r"\b(5600g|5600ge|5500u|5600u|5600h\w*|5625u|4600g|4600u|4600h|4700u|7530u)\b", re.I), "Radeon Vega 7"),
+    (re.compile(r"\b(5300g|5300u|5425u|4300g|4500u|7330u)\b", re.I), "Radeon Vega 6"),
+    (re.compile(r"\b(3400g|2400g)\b", re.I), "Radeon RX Vega 11"),
+    (re.compile(r"\b(3200g|2200g|3500u|2500u)\b", re.I), "Radeon Vega 8"),
+    (re.compile(r"\b(3700u|2700u)\b", re.I), "Radeon RX Vega 10"),
+]
+
 MOBO_BRAND_ALIASES = {
     "asustek": "asus",
     "asus": "asus",
@@ -160,6 +175,15 @@ def infer_mobo_ram_type(name: str | None, socket: str | None) -> str | None:
     if "ddr3" in low or re.search(r"\bd3\b", low) or sock in ("AM3+", "AM3", "FM2+", "FM2", "LGA1150", "LGA1155"):
         return "DDR3"
     return None
+
+
+def _infer_amd_igpu_from_cpu(raw_gpu: str, cpu_name: str) -> str:
+    low_gpu = normalize(raw_gpu)
+    if low_gpu in ("amd radeon graphics", "radeon graphics", "amd radeon tm graphics"):
+        for pat, igpu_name in AMD_IGPU_BY_CPU:
+            if pat.search(cpu_name or ""):
+                return igpu_name
+    return raw_gpu
 
 
 def _match_gpu_by_name(cur, raw_name: str, is_laptop: bool | None = None):
@@ -222,9 +246,9 @@ def _match_gpu_by_name(cur, raw_name: str, is_laptop: bool | None = None):
         # Prioriza notebook vs. desktop corretamente
         if is_laptop is not None or wants_laptop:
             if bool(row["is_laptop"]) == wants_laptop:
-                score += 25
+                score += 40
             else:
-                score -= 25
+                score -= 40
 
         # Prefere o nome mais próximo sem palavras sobrando
         noise = {"nvidia", "amd", "intel", "geforce", "radeon", "graphics"}
@@ -653,19 +677,18 @@ def search_hardware(
 def resolve_scanner_payload(payload: ScannerResolveRequest):
     """Recebe telemetria bruta do Scanner Local e resolve os IDs nas tabelas do Postgres."""
     with get_conn() as conn, conn.cursor() as cur:
+        cpu = _match_cpu_by_name(cur, payload.cpu_name) if payload.cpu_name else None
+        inferred_laptop = bool(payload.is_laptop or (cpu and cpu["is_laptop"]))
+
         best_gpu = None
         for raw_gpu in payload.gpu_candidates:
-            candidate = _match_gpu_by_name(cur, raw_gpu, is_laptop=payload.is_laptop)
+            resolved_gpu_name = _infer_amd_igpu_from_cpu(raw_gpu, payload.cpu_name)
+            candidate = _match_gpu_by_name(cur, resolved_gpu_name, is_laptop=inferred_laptop)
             if candidate:
                 if best_gpu is None or (candidate["benchmark_score"] or 0) > (best_gpu["benchmark_score"] or 0):
                     best_gpu = candidate
 
-        cpu = _match_cpu_by_name(cur, payload.cpu_name) if payload.cpu_name else None
-        is_laptop = bool(
-            payload.is_laptop
-            or (best_gpu and best_gpu["is_laptop"])
-            or (cpu and cpu["is_laptop"])
-        )
+        is_laptop = bool(inferred_laptop or (best_gpu and best_gpu["is_laptop"]))
 
         mobo = None
         if not is_laptop and payload.motherboard_name:

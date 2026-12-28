@@ -101,11 +101,20 @@
 
           <!-- Barra de Scanner Local -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
-            <div class="flex flex-wrap items-center gap-3">
-              <a href="https://github.com/pedro-rafaiel/can-i-tune-it/releases/latest/download/CanITuneIt-Scanner.exe" rel="noopener noreferrer" title="Baixe e execute para detectar GPU, CPU, Placa-Mãe, RAM (Dual Channel) e SSD automaticamente" class="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
-                <span class="material-symbols-outlined text-[18px]">download</span>
-                <span data-i18n="home.download_scanner">Baixar Scanner (.exe)</span>
-              </a>
+            <div class="flex flex-col gap-2">
+              <div class="flex flex-wrap items-center gap-3">
+                <a href="https://github.com/pedro-rafaiel/can-i-tune-it/releases/latest/download/CanITuneIt-Scanner.exe" rel="noopener noreferrer" title="Baixe e execute para detectar GPU, CPU, Placa-Mãe, RAM (Dual Channel) e SSD automaticamente" class="inline-flex items-center gap-2 px-4 h-10 rounded-lg bg-electric-blue text-on-electric-blue font-semibold text-sm glow-electric hover:bg-electric-blue-hover transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">download</span>
+                  <span data-i18n="home.download_scanner">Baixar Scanner (.exe)</span>
+                </a>
+              </div>
+              <p class="text-[11px] text-on-surface-variant flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span>Somente leitura · Sem instalação</span>
+                <span aria-hidden="true">·</span>
+                <a href="https://github.com/pedro-rafaiel/can-i-tune-it/blob/main/scanner/local_scanner.py" target="_blank" rel="noopener noreferrer" class="text-on-electric-blue-muted hover:underline">Código-fonte</a>
+                <span aria-hidden="true">·</span>
+                <a href="https://github.com/pedro-rafaiel/can-i-tune-it/releases/latest" target="_blank" rel="noopener noreferrer" class="text-on-electric-blue-muted hover:underline">SHA-256 &amp; VirusTotal</a>
+              </p>
             </div>
             <span id="detect-status" data-i18n="home.scanner_hint" class="font-mono text-xs text-on-surface-variant tabular-nums">
               Use o scanner ou digite suas peças abaixo
