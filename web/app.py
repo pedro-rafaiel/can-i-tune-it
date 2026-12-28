@@ -108,6 +108,8 @@ app.include_router(steam_router)
 app.include_router(notifications_router)
 app.include_router(hw_promo_router)
 
+GPU_VARIANT_TOKENS = {"ti", "super", "xt", "xtx", "gre", "se", "le", "max", "pro"}
+
 MOBO_BRAND_ALIASES = {
     "asustek": "asus",
     "asus": "asus",
@@ -160,9 +162,9 @@ def infer_mobo_ram_type(name: str | None, socket: str | None) -> str | None:
     return None
 
 
-def _match_gpu_by_name(cur, raw_name: str):
+def _match_gpu_by_name(cur, raw_name: str, is_laptop: bool | None = None):
     cleaned = re.sub(
-        r"\b(nvidia|amd|intel|geforce|radeon|graphics|family|corporation)\b",
+        r"\b(nvidia|amd|intel|geforce|radeon|graphics|family|corporation|series)\b",
         " ",
         raw_name,
         flags=re.IGNORECASE,
@@ -171,22 +173,70 @@ def _match_gpu_by_name(cur, raw_name: str):
     if not tokens:
         return None
 
+    input_set = set(tokens)
+    input_variants = input_set & GPU_VARIANT_TOKENS
+    wants_laptop = bool(is_laptop) or any(t in input_set for t in ("laptop", "mobile"))
+
+    candidates = []
     for size in range(min(len(tokens), 4), 0, -1):
         pattern = "%" + "%".join(tokens[:size]) + "%"
         cur.execute(
             """
-            SELECT id, chipset AS label, vram_gb, benchmark_score, is_laptop, is_integrated
+            SELECT id, chipset AS label, normalized_name, vram_gb, benchmark_score, is_laptop, is_integrated
             FROM gpus
             WHERE normalized_name LIKE %s
-            ORDER BY benchmark_score DESC NULLS LAST, id ASC
-            LIMIT 1
+            ORDER BY LENGTH(normalized_name) ASC, id ASC
+            LIMIT 40
             """,
             (pattern,),
         )
-        row = cur.fetchone()
-        if row:
-            return row
-    return None
+        candidates = cur.fetchall()
+        if candidates:
+            break
+
+    if not candidates:
+        return None
+
+    best_row = None
+    best_key = None
+
+    for row in candidates:
+        cand_tokens = set(normalize(row["label"] or row["normalized_name"] or "").split())
+        cand_variants = cand_tokens & GPU_VARIANT_TOKENS
+
+        score = 0
+        # Match exato de cada token do modelo (evita 7600 casar com 7600m)
+        for t in tokens:
+            if t in cand_tokens:
+                score += 35
+            elif any(t in ct for ct in cand_tokens):
+                score += 5
+
+        # Penalidade pesada se a GPU do banco tiver sufixo (XT, Ti, SUPER, etc.) que o PC não tem
+        extra_variants = cand_variants - input_variants
+        missing_variants = input_variants - cand_variants
+        score -= len(extra_variants) * 100
+        score -= len(missing_variants) * 80
+        score += len(cand_variants & input_variants) * 50
+
+        # Prioriza notebook vs. desktop corretamente
+        if is_laptop is not None or wants_laptop:
+            if bool(row["is_laptop"]) == wants_laptop:
+                score += 25
+            else:
+                score -= 25
+
+        # Prefere o nome mais próximo sem palavras sobrando
+        noise = {"nvidia", "amd", "intel", "geforce", "radeon", "graphics"}
+        extra_tokens = len((cand_tokens - noise) - input_set)
+        score -= extra_tokens * 6
+
+        sort_key = (score, -extra_tokens, row["benchmark_score"] or 0, -row["id"])
+        if best_key is None or sort_key > best_key:
+            best_key = sort_key
+            best_row = row
+
+    return best_row
 
 
 def _match_cpu_by_name(cur, raw_name: str):
@@ -201,22 +251,49 @@ def _match_cpu_by_name(cur, raw_name: str):
     if not tokens:
         return None
 
+    input_set = set(tokens)
+    candidates = []
     for size in range(min(len(tokens), 4), 0, -1):
         pattern = "%" + "%".join(tokens[:size]) + "%"
         cur.execute(
             """
-            SELECT id, name AS label, core_count, boost_clock_ghz, benchmark_score, is_laptop
+            SELECT id, name AS label, normalized_name, core_count, boost_clock_ghz, benchmark_score, is_laptop
             FROM cpus
             WHERE normalized_name LIKE %s
-            ORDER BY benchmark_score DESC NULLS LAST, id ASC
-            LIMIT 1
+            ORDER BY LENGTH(normalized_name) ASC, id ASC
+            LIMIT 40
             """,
             (pattern,),
         )
-        row = cur.fetchone()
-        if row:
-            return row
-    return None
+        candidates = cur.fetchall()
+        if candidates:
+            break
+
+    if not candidates:
+        return None
+
+    best_row = None
+    best_key = None
+
+    for row in candidates:
+        cand_tokens = set(normalize(row["label"] or row["normalized_name"] or "").split())
+        score = 0
+        for t in tokens:
+            if t in cand_tokens:
+                score += 40
+            elif any(t in ct for ct in cand_tokens):
+                score += 5
+
+        noise = {"intel", "amd", "core", "processor", "cpu"}
+        extra_tokens = len((cand_tokens - noise) - input_set)
+        score -= extra_tokens * 10
+
+        sort_key = (score, -extra_tokens, row["benchmark_score"] or 0, -row["id"])
+        if best_key is None or sort_key > best_key:
+            best_key = sort_key
+            best_row = row
+
+    return best_row
 
 
 def _match_motherboard_by_name(cur, raw_name: str, ram_type: str | None = None):
@@ -578,7 +655,7 @@ def resolve_scanner_payload(payload: ScannerResolveRequest):
     with get_conn() as conn, conn.cursor() as cur:
         best_gpu = None
         for raw_gpu in payload.gpu_candidates:
-            candidate = _match_gpu_by_name(cur, raw_gpu)
+            candidate = _match_gpu_by_name(cur, raw_gpu, is_laptop=payload.is_laptop)
             if candidate:
                 if best_gpu is None or (candidate["benchmark_score"] or 0) > (best_gpu["benchmark_score"] or 0):
                     best_gpu = candidate
