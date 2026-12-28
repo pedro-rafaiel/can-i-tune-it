@@ -60,7 +60,7 @@
               <line x1="12" y1="4.5" x2="12" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
               <rect x="9.5" y="9.5" width="5" height="3" rx="0.8" fill="currentColor"/>
               <line x1="17.5" y1="4.5" x2="17.5" y2="19.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <rect x="15" y="7" width="5" height="3" rx="0.8" fill="currentColor"/>
+              <rect x="15" y="7" width="5" height='3' rx="0.8" fill="currentColor"/>
             </svg>
           </span>
           <span class="brand-glow text-base font-semibold tracking-tight text-on-surface whitespace-nowrap">Can I Tune It?</span>
@@ -236,7 +236,7 @@
       } else {
         const res = await fetch("/api/games");
         const raw = await res.json();
-        catalog = raw.map(g => ({ ...g, estimated_fps: null, resolution: "—", verdict_level: "playable", graphics_api: "DX12" }));
+        catalog = raw.map(g => ({ ...g, estimated_fps: null, resolution: "—", verdict_level: "playable", graphics_api: null }));
       }
       render();
     }
@@ -341,7 +341,7 @@
               <div>
                 <h2 class="text-sm font-semibold text-on-surface mb-2">${escapeHtml(g.title)}</h2>
                 <div class="flex flex-wrap gap-1.5">
-                  <span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">${escapeHtml(g.graphics_api)}</span>
+                  ${g.graphics_api ? `<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">${escapeHtml(g.graphics_api)}</span>` : ""}
                   ${g.requires_ssd ? `<span class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant font-mono text-[11px] text-on-surface-variant">SSD</span>` : ""}
                   ${isOwned ? `<span class="px-2 py-0.5 rounded bg-success/10 border border-success/30 font-mono text-[11px] text-success">Na Steam</span>` : ""}
                   ${isWishlisted ? `<span class="px-2 py-0.5 rounded bg-electric-blue-muted border border-electric-blue/35 font-mono text-[11px] text-on-electric-blue-muted">Wishlist</span>` : ""}

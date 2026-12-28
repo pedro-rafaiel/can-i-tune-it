@@ -30,6 +30,36 @@ def _step_setting(value: str, direction: int) -> str:
     return v
 
 
+def _estimate_realistic_fps(
+    effective_gpu: float,
+    rec_gpu_score: float,
+    cpu_score: float,
+    ram_multiplier: float,
+    is_integrated: bool,
+) -> int:
+    """Curva não-linear realista que evita FPS inflado em iGPUs e jogos leves."""
+    ratio = effective_gpu / max(rec_gpu_score, 1)
+
+    if ratio < 1.0:
+        base_fps = 58.0 * (ratio ** 1.18)
+    else:
+        exp = 0.48 if is_integrated else 0.62
+        anchor = 55.0 if is_integrated else 60.0
+        base_fps = anchor * (ratio ** exp)
+
+    fps = round(base_fps * ram_multiplier)
+
+    # Teto físico coerente com CPU e largura de banda de iGPU
+    cpu_cap = max(55, min(240, round(cpu_score * 2.2)))
+    if is_integrated:
+        igpu_cap = 144 if rec_gpu_score <= 6 else 110
+        fps = min(fps, igpu_cap, cpu_cap)
+    else:
+        fps = min(fps, cpu_cap, 240)
+
+    return max(12, fps)
+
+
 def _apply_fps_target(
     fps_target: str,
     estimated_fps: int,
@@ -41,6 +71,7 @@ def _apply_fps_target(
     effective_gpu: float,
     vram: float,
     ram_below_min: bool,
+    supports_upscaler: bool,
     en: bool,
 ):
     """Recalibra resolução, upscaler, settings e FPS conforme o alvo do jogador."""
@@ -53,7 +84,6 @@ def _apply_fps_target(
     fps = estimated_fps
 
     if fps_target == "quality":
-        # Prioriza nitidez, resolução e fidelidade visual visando 30+ FPS estáveis
         if res == "1280x720" and effective_gpu >= 28 and not ram_below_min:
             res = "1920x1080"
             fps = round(fps * 0.72)
@@ -63,12 +93,11 @@ def _apply_fps_target(
         else:
             fps = round(fps * 0.82)
 
-        if "performance" in (up or "").lower():
-            up = "FSR / DLSS Quality"
-        elif "balanced" in (up or "").lower():
-            up = "FSR / DLSS Quality"
-        elif "quality" in (up or "").lower() and effective_gpu >= 65:
-            up = "Native / DLAA" if en else "Nativo / DLAA"
+        if supports_upscaler:
+            if "performance" in (up or "").lower() or "balanced" in (up or "").lower():
+                up = "FSR / DLSS Quality"
+            elif "quality" in (up or "").lower() and effective_gpu >= 65:
+                up = "Native / DLAA" if en else "Nativo / DLAA"
 
         for key, val in list(new_settings.items()):
             k = key.lower()
@@ -76,7 +105,7 @@ def _apply_fps_target(
                 if effective_gpu >= 75 and vram >= 8 and not ram_below_min:
                     new_settings[key] = "On (Medium)" if "off" in str(val).lower() else val
             elif "texture" in k and vram < 6:
-                continue  # evita estourar VRAM em placas de 4GB
+                continue
             else:
                 new_settings[key] = _step_setting(str(val), +1)
 
@@ -89,7 +118,6 @@ def _apply_fps_target(
         return fps, res, up, new_settings, notes + extra_note
 
     if fps_target == "competitive":
-        # Prioriza responsividade, menor input lag e 120+ FPS
         if res == "2560x1440":
             res = "1920x1080"
             fps = round(fps * 1.48)
@@ -97,9 +125,10 @@ def _apply_fps_target(
             res = "1280x720"
             fps = round(fps * 1.45)
         else:
-            fps = round(fps * 1.38)
+            fps = round(fps * 1.32)
 
-        up = "FSR / DLSS Performance" if effective_gpu < 78 else "FSR / DLSS Balanced"
+        if supports_upscaler:
+            up = "FSR / DLSS Performance" if effective_gpu < 78 else "FSR / DLSS Balanced"
 
         for key, val in list(new_settings.items()):
             k = key.lower()
@@ -114,8 +143,7 @@ def _apply_fps_target(
             else:
                 new_settings[key] = _step_setting(str(val), -1)
 
-        # Teto realista imposto pela CPU para evitar 240 FPS irreais em processadores antigos
-        cpu_fps_cap = max(55, min(240, round(cpu_score * 2.4)))
+        cpu_fps_cap = max(55, min(240, round(cpu_score * 2.2)))
         fps = max(15, min(cpu_fps_cap, fps))
         extra_note = (
             " Competitive Mode (120+ FPS): lowers heavy lighting/shadow effects to maximize framerate and minimize input lag (enable Reflex / Anti-Lag if available)."
@@ -144,13 +172,18 @@ def evaluate_game_for_rig(
 
     gpu_score = gpu["benchmark_score"] or 20
     cpu_score = (cpu["benchmark_score"] or 45) if cpu else 50
+    is_integrated = bool(gpu.get("is_integrated"))
+    is_laptop_gpu = bool(gpu.get("is_laptop") or rig.is_laptop)
     total_ram = rig.total_ram_gb
     ram_below_min = total_ram < game["min_ram_gb"]
 
     # Multiplicador de largura de banda (Single Channel penaliza fortemente iGPUs e 1% lows)
     channel_multiplier = 1.0
     if not rig.is_dual_channel:
-        channel_multiplier = 0.72 if gpu["is_integrated"] else 0.90
+        channel_multiplier = 0.72 if is_integrated else 0.90
+
+    # Eficiência real em jogos sustentados (iGPUs sofrem limite de TDP e memória compartilhada)
+    platform_multiplier = 0.72 if is_integrated else (0.90 if is_laptop_gpu else 1.0)
 
     # Penalidade severa de paginação/stuttering quando a RAM está abaixo do mínimo do jogo
     ram_multiplier = 1.0
@@ -158,11 +191,13 @@ def evaluate_game_for_rig(
         ram_ratio = total_ram / max(game["min_ram_gb"], 1)
         ram_multiplier = max(0.35, min(0.65, ram_ratio * 0.75))
 
+    effective_gpu = gpu_score * channel_multiplier * platform_multiplier
+
     # Diagnóstico de saúde por componente (sem jargão interno de score)
     health_checks = []
     bottlenecks = []
 
-    if gpu_score < game["min_gpu_score"]:
+    if effective_gpu < game["min_gpu_score"]:
         msg = (
             f"Below the minimum required for {game['title']}. You'll need to lower resolution and graphics to minimum."
             if en
@@ -170,7 +205,7 @@ def evaluate_game_for_rig(
         )
         bottlenecks.append(msg)
         health_checks.append({"component": "GPU", "label": gpu["chipset"], "status": "error", "detail": msg})
-    elif gpu_score < game["rec_gpu_score"]:
+    elif effective_gpu < game["rec_gpu_score"]:
         health_checks.append({
             "component": "GPU",
             "label": gpu["chipset"],
@@ -295,10 +330,10 @@ def evaluate_game_for_rig(
         health_checks.append({"component": "RAM", "label": ram_label, "status": "error", "detail": msg})
     elif not rig.is_dual_channel:
         if en:
-            impacto = "up to 28% lower FPS on integrated graphics" if gpu["is_integrated"] else "1% low drops (~10% FPS)"
+            impacto = "up to 28% lower FPS on integrated graphics" if is_integrated else "1% low drops (~10% FPS)"
             msg = f"Single Channel detected ({impacto}). Adding a 2nd {rig.ram_stick_gb}GB {rig.ram_type} stick enables Dual Channel."
         else:
-            impacto = "até 28% menos FPS em vídeo integrado" if gpu["is_integrated"] else "quedas nos 1% lows (~10% FPS)"
+            impacto = "até 28% menos FPS em vídeo integrado" if is_integrated else "quedas nos 1% lows (~10% FPS)"
             msg = f"Single Channel detectado ({impacto}). Adicionar um 2º pente de {rig.ram_stick_gb}GB {rig.ram_type} ativa Dual Channel."
         bottlenecks.append(msg)
         health_checks.append({"component": "RAM", "label": ram_label, "status": "warning", "detail": msg})
@@ -336,7 +371,6 @@ def evaluate_game_for_rig(
         })
 
     # Veredito inicial baseado nos requisitos
-    effective_gpu = gpu_score * channel_multiplier
     if effective_gpu >= game["rec_gpu_score"] and not ram_below_min and (rig.has_ssd or not game["requires_ssd"]):
         verdict = "RUNS SMOOTHLY" if en else "RODA LISO"
         verdict_level = "great"
@@ -359,43 +393,62 @@ def evaluate_game_for_rig(
         ORDER BY (gp.gpu_id = %s) DESC, ABS(COALESCE(g.benchmark_score, 50) - %s) ASC
         LIMIT 1
         """,
-        (game["id"], bool(gpu["is_integrated"]), gpu_score, gpu["id"], gpu_score),
+        (game["id"], is_integrated, gpu_score, gpu["id"], gpu_score),
     )
     profile = cur.fetchone()
     vram = float(gpu["vram_gb"] or 0)
 
     if profile:
-        ref_score = profile["profile_gpu_score"] or gpu_score
-        ratio = max(0.45, min(1.75, effective_gpu / max(ref_score, 1)))
+        ref_score = (profile["profile_gpu_score"] or gpu_score) * platform_multiplier
+        ratio = max(0.45, min(1.65, effective_gpu / max(ref_score, 1)))
         estimated_fps = max(12, min(240, round(profile["estimated_fps"] * ratio * ram_multiplier)))
         settings = dict(profile["settings_json"])
         resolution = profile["target_resolution"]
-        api = profile["graphics_api"]
-        upscaler = profile["upscaler"]
+        api = profile["graphics_api"] or None
+        upscaler = profile["upscaler"] or ("Native" if en else "Nativo")
+        supports_upscaler = bool(
+            upscaler and not any(w in upscaler.lower() for w in ("n/a", "none", "nenhum"))
+        )
         notes = profile["tweaks_notes"]
         exact_profile = profile["gpu_id"] == gpu["id"]
     else:
-        ratio = effective_gpu / max(game["rec_gpu_score"], 1)
-        estimated_fps = max(12, min(240, round(65 * ratio * ram_multiplier)))
+        rec_score = float(game["rec_gpu_score"] or 20)
+        is_light_game = rec_score <= 15 and int(game["min_ram_gb"] or 8) <= 8 and not bool(game["requires_ssd"])
+        is_heavy_aaa = rec_score >= 42 or (bool(game["requires_ssd"]) and rec_score >= 30)
+        supports_upscaler = not is_light_game
+
+        estimated_fps = _estimate_realistic_fps(
+            effective_gpu=effective_gpu,
+            rec_gpu_score=rec_score,
+            cpu_score=cpu_score,
+            ram_multiplier=ram_multiplier,
+            is_integrated=is_integrated,
+        )
 
         if estimated_fps < 28 or verdict_level == "low":
-            resolution = "1280x720" if effective_gpu < game["rec_gpu_score"] else "1920x1080"
+            resolution = "1280x720" if effective_gpu < rec_score else "1920x1080"
             preset = "Low"
-            upscaler = "FSR / DLSS Performance" if effective_gpu < game["rec_gpu_score"] else "FSR / DLSS Quality"
+            upscaler = (
+                ("FSR / DLSS Performance" if effective_gpu < rec_score else "FSR / DLSS Quality")
+                if supports_upscaler
+                else ("Native" if en else "Nativo")
+            )
         elif effective_gpu >= 85 and not ram_below_min:
             resolution = "2560x1440"
             preset = "Ultra"
-            upscaler = "Native / DLAA" if en else "Nativo / DLAA"
-        elif effective_gpu >= game["rec_gpu_score"]:
+            upscaler = ("Native / DLAA" if en else "Nativo / DLAA") if supports_upscaler else ("Native" if en else "Nativo")
+        elif effective_gpu >= rec_score:
             resolution = "1920x1080"
             preset = "High"
             upscaler = "Native" if en else "Nativo"
         else:
             resolution = "1280x720"
             preset = "Low / Medium"
-            upscaler = "FSR / DLSS Quality"
+            upscaler = "FSR / DLSS Quality" if supports_upscaler else ("Native" if en else "Nativo")
 
-        api = "DX12 / Vulkan"
+        # Sem perfil verificado, não afirma DX12 / Vulkan indevidamente
+        api = None
+
         if ram_below_min or estimated_fps < 28:
             tex_quality = "Low" if (vram < 6 or ram_below_min) else "Medium"
             shadow_quality = "Low"
@@ -411,9 +464,12 @@ def evaluate_game_for_rig(
             "Preset Base": preset,
             "Texture Quality": tex_quality,
             "Shadow Quality": shadow_quality,
-            "Volumetric Lighting": vol_quality,
-            "Ray Tracing": rt_setting,
         }
+        if not is_light_game:
+            settings["Volumetric Lighting"] = vol_quality
+        if is_heavy_aaa:
+            settings["Ray Tracing"] = rt_setting
+
         notes = (
             "Settings automatically tailored to your GPU performance level, VRAM, and system memory."
             if en
@@ -433,6 +489,7 @@ def evaluate_game_for_rig(
         effective_gpu=effective_gpu,
         vram=vram,
         ram_below_min=ram_below_min,
+        supports_upscaler=supports_upscaler,
         en=en,
     )
 
@@ -440,6 +497,9 @@ def evaluate_game_for_rig(
     if estimated_fps < 28:
         verdict = "BELOW MINIMUM" if en else "ABAIXO DO MÍNIMO"
         verdict_level = "low"
+    elif estimated_fps < 50 and verdict_level == "great":
+        verdict = "PLAYABLE WITH TWEAKS" if en else "JOGÁVEL COM AJUSTES"
+        verdict_level = "playable"
 
     if ram_below_min:
         notes += (
@@ -469,6 +529,7 @@ def evaluate_game_for_rig(
         "game": game["title"],
         "steam_appid": game["steam_appid"],
         "is_steam_estimate": is_steam_estimate,
+        "supports_upscaler": supports_upscaler,
         "fps_target": fps_target,
         "verdict": verdict,
         "verdict_level": verdict_level,

@@ -855,7 +855,7 @@
               </div>
               <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
                 <span class="block text-xs text-on-surface-variant">${en ? "Graphics API" : "API Gráfica"}</span>
-                <strong class="font-mono text-base">${data.graphics_api}</strong>
+                <strong class="font-mono text-base">${data.graphics_api || (en ? "Standard" : "Padrão")}</strong>
               </div>
               <div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant">
                 <span class="block text-xs text-on-surface-variant">Upscaler</span>
@@ -911,6 +911,7 @@
                   </span>
                   <div class="flex flex-wrap gap-1.5">${resButtonsHtml}</div>
                 </div>
+                ${data.supports_upscaler !== false ? `
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <span class="text-xs font-medium text-on-surface-variant inline-flex items-center gap-1.5">
                     <span class="material-symbols-outlined text-[15px] text-on-electric-blue-muted">auto_fix_high</span>
@@ -918,6 +919,7 @@
                   </span>
                   <div class="flex flex-wrap gap-1.5">${upscalerButtonsHtml}</div>
                 </div>
+                ` : ""}
               </div>
 
               <!-- Alerta Dinâmico de VRAM -->

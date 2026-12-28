@@ -71,7 +71,6 @@ def _estimate_fallback_gpu_score(
     """Estima um score realista quando a Steam não cita um modelo específico de GPU."""
     low = (graphics_line or "").lower()
 
-    # 1. VRAM citada diretamente na linha de Graphics ("256 MB", "2 GB VRAM", etc.)
     m_mb = re.search(r"(\d+)\s*mb", low)
     if m_mb:
         mb = int(m_mb.group(1))
@@ -87,25 +86,27 @@ def _estimate_fallback_gpu_score(
         if gb <= 2:
             return 8
         if gb <= 4:
-            return 16
+            return 18
         if gb <= 6:
-            return 28
-        return 38
+            return 30
+        return 42
 
-    # 2. Pistas de placa integrada ou requisito genérico de API
     if any(k in low for k in ("integrated", "onboard", "shader model", "opengl", "directx 9", "directx 10")):
         return 3
 
-    # 3. Tamanho em disco + RAM como proxy de peso real do jogo
     if storage_gb is not None:
         if storage_gb <= 2.0:
             return 3
         if storage_gb <= 8.0 and min_ram_gb <= 8:
             return 6 if is_light_genre else 10
+        if storage_gb >= 60.0:
+            return 32
+        if storage_gb >= 35.0:
+            return 24
 
     if min_ram_gb <= 4:
         return 4
-    return 10 if is_light_genre else 14
+    return 10 if is_light_genre else 16
 
 
 def _lookup_gpu_score(cur, graphics_line: str, fallback_score: int) -> tuple[int, bool]:
@@ -139,7 +140,7 @@ def _lookup_gpu_score(cur, graphics_line: str, fallback_score: int) -> tuple[int
                 f"""
                 SELECT benchmark_score FROM gpus
                 WHERE {where} AND benchmark_score IS NOT NULL AND is_laptop = FALSE
-                ORDER BY benchmark_score ASC
+                ORDER BY benchmark_score DESC
                 LIMIT 1
                 """,
                 params,
@@ -174,7 +175,7 @@ def _lookup_cpu_score(cur, processor_line: str, default_score: int = 20) -> int:
                 f"""
                 SELECT benchmark_score FROM cpus
                 WHERE {where} AND benchmark_score IS NOT NULL
-                ORDER BY benchmark_score ASC
+                ORDER BY benchmark_score DESC
                 LIMIT 1
                 """,
                 params,
@@ -205,7 +206,7 @@ def search_steam_store(term: str, limit: int = 10) -> list[dict]:
     ]
 
 
-def import_steam_game(cur, appid: int) -> dict:
+def import_steam_game(cur, appid: int, _depth: int = 0) -> dict:
     # 1. Já existe no cache do Postgres?
     cur.execute("SELECT * FROM games WHERE steam_appid = %s LIMIT 1", (appid,))
     existing = cur.fetchone()
@@ -220,6 +221,18 @@ def import_steam_game(cur, appid: int) -> dict:
         raise HTTPException(status_code=404, detail="Jogo não encontrado na Steam.")
 
     game_data = entry["data"]
+    app_type = (game_data.get("type") or "").lower()
+
+    # Filtra DLCs, trilhas sonoras, demos e vídeos (redireciona DLC para o jogo base se houver)
+    if app_type != "game":
+        base_appid = (game_data.get("fullgame") or {}).get("appid")
+        if base_appid and str(base_appid).isdigit() and _depth == 0:
+            return import_steam_game(cur, int(base_appid), _depth=1)
+        raise HTTPException(
+            status_code=400,
+            detail="Este item da Steam não é um jogo base (DLC, trilha sonora ou demo).",
+        )
+
     title = game_data.get("name", f"Steam App {appid}").strip()
     pc_req = game_data.get("pc_requirements") or {}
     if isinstance(pc_req, list):
@@ -242,17 +255,25 @@ def import_steam_game(cur, appid: int) -> dict:
     min_fallback = _estimate_fallback_gpu_score(min_gpu_line, storage_gb, min_ram, is_light_genre)
     min_gpu_score, min_matched = _lookup_gpu_score(cur, min_gpu_line, fallback_score=min_fallback)
 
-    # Recomendado proporcional quando não há modelo explícito (evita piso artificial de 42)
-    proportional_rec = min(95, max(min_gpu_score + 4, round(min_gpu_score * 1.65)))
+    proportional_rec = min(95, max(min_gpu_score + 6, round(min_gpu_score * 1.65)))
     rec_gpu_score, rec_matched = _lookup_gpu_score(cur, rec_gpu_line, fallback_score=proportional_rec)
 
     if rec_gpu_score < min_gpu_score:
         rec_gpu_score = proportional_rec
 
-    # Proteção contra jogos muito leves (<= 4GB em disco e Indie/Casual) com requisito exagerado na Steam
+    # Piso realista para jogos AAA pesados em disco
+    if storage_gb is not None:
+        if storage_gb >= 70.0:
+            min_gpu_score = max(min_gpu_score, 26)
+            rec_gpu_score = max(rec_gpu_score, 44)
+        elif storage_gb >= 40.0:
+            min_gpu_score = max(min_gpu_score, 22)
+            rec_gpu_score = max(rec_gpu_score, 34)
+
+    # Proteção contra jogos muito leves (<= 4GB em disco e Indie/Casual) com requisito exagerado
     if is_light_genre and storage_gb is not None and storage_gb <= 4.0 and min_matched:
         min_gpu_score = min(min_gpu_score, 14)
-        rec_gpu_score = min(rec_gpu_score, 28)
+        rec_gpu_score = min(rec_gpu_score, 26)
 
     default_cpu = 12 if min_gpu_score <= 6 else 22
     min_cpu_score = _lookup_cpu_score(cur, min_cpu_line, default_score=default_cpu)
